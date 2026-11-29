@@ -13,6 +13,7 @@ from html.parser import HTMLParser
 from functools import lru_cache
 from build_cases import CARDS, EXHIBIT, SPECIAL, case_path
 from case_exhibits import PATHWAYS
+from nbsp import self_check as check_typography
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
@@ -106,7 +107,7 @@ class Element:
             yield from child.descendants()
 
     def text(self):
-        return " ".join(self.parts + [child.text() for child in self.children]).strip()
+        return " ".join(self.parts + [child.text() for child in self.children]).strip().replace("\u00a0", " ")
 
     def within(self, parent):
         node = self.parent
@@ -554,10 +555,12 @@ def check_case_summary(doc, label):
 
 
 def check_case_exhibits():
-    # A chart is a rendering of its existing client result. Both values must be traceable to that text.
-    benchmarks = {"case-yandex-client-development": ((130, 115), 150), "case-b2b-saas": ((24, 120), 120)}
+    # Direct comparisons use the source amounts. The EBITDA target is an index of the starting value.
+    benchmarks = {"case-yandex-client-development": ((130, 115), 150), "case-b2b-saas": ((24, 120), 120),
+                  "case-glonass-strategy": ((1, 3), 3)}
     price_case = "case-nationwide-price-monitoring"
-    illustrated = set(PATHWAYS) | set(benchmarks) | {price_case}
+    distribution_case = "case-agri-market-model"
+    illustrated = set(PATHWAYS) | set(benchmarks) | {price_case, distribution_case}
     reused = {"case-glonass-office", "case-glonass-incentives", "case-developer-workforce",
               "case-it-pricing-benchmark", "case-rocket-vet-forms"}
     proof_figure = re.compile(r'<figure class="proof-visual(?: [^"]*)?">.*?</figure>', re.S)
@@ -597,6 +600,22 @@ def check_case_exhibits():
             result = source.classes("fact--result")[0].text()
             if len(headings) != 1 or not headings[0]:
                 note(f"Дефект {label}: у иллюстрации требуется подпись")
+            if key == distribution_case:
+                rows = [n.text() for group in fig.classes("distribution-origins") for n in group.children if n.tag == "li"]
+                outcome = [raw_text(n.text()) for n in fig.classes("distribution-outcome")]
+                origin_labels = ["China", "Poland"] if prefix else ["Китай", "Польша"]
+                inputs = ("China", "Poland") if prefix else ("Китая", "Польши")
+                estimate = "Up to 10" if prefix else "до 10"
+                forecast = "potential" if prefix else "расчётн"
+                action = source.classes("fact--action")[0].text()
+                market = "Russia" if prefix else "Россия"
+                markets = [n.text() for n in fig.classes("distribution-market") if n.tag == "b"]
+                if (rows != origin_labels or any(word not in action for word in inputs)
+                        or markets != [market]
+                        or raw_text(estimate) not in raw_text(result) or len(outcome) != 1
+                        or raw_text(estimate) not in outcome[0] or forecast not in outcome[0]):
+                    note(f"Дефект {label}: сверьте обе страны поставок и верхнюю оценку потенциала маржи")
+                continue
             if key == price_case:
                 squares = [n for grid in fig.classes("price-register-grid") for n in grid.children if n.tag == "path"]
                 fields = [n for group in fig.classes("price-quote-fields") for n in group.children if n.tag == "li" and n.text()]
@@ -618,8 +637,14 @@ def check_case_exhibits():
             for row, amount in zip(rows, amounts):
                 values = [n.text() for n in row.children if n.tag == "em"]
                 widths = [re.fullmatch(r"width:([\d.]+)%", n.attrs.get("style", "")) for n in row.descendants() if n.tag == "i"]
-                expected = str(amount) + ("%" if key == "case-yandex-client-development" else "")
-                if not re.search(r"(?<!\d)" + expected + r"(?!\d)", result) or values != [expected]:
+                if key == "case-glonass-strategy":
+                    expected = f"{amount}×"
+                    phrase = "target to triple EBITDA" if prefix else "Цель: утроение EBITDA"
+                    linked = raw_text(phrase) in raw_text(result) and row.has_class("case-target") == (amount == 3)
+                else:
+                    expected = str(amount) + ("%" if key == "case-yandex-client-development" else "")
+                    linked = re.search(r"(?<!\d)" + expected + r"(?!\d)", result)
+                if not linked or values != [expected]:
                     note(f"Дефект {label}: подпись диаграммы должна совпадать с исходным результатом")
                 if len(widths) != 1 or not widths[0] or abs(float(widths[0][1]) - amount / ceiling * 100) > .011:
                     note(f"Дефект {label}: столбец должен начинаться с нуля и отражать значение на общей шкале")
@@ -741,7 +766,7 @@ def check_partner_note(rel, html):
     notes = {"career/index.html": "RocketTech – один из партнёров моей независимой практики",
              "en/career/index.html": "RocketTech is one of my independent consulting partners"}
     # Keep the legacy external links into the home and career anchors working.
-    public_copy = re.sub(r' id="(?:case-rockettech-portfolio|experience-rockettech)"', "", html)
+    public_copy = re.sub(r' id="(?:case-rockettech-portfolio|experience-rockettech)"', "", html).replace("\u00a0", " ")
     if rel in notes:
         notice = '<p class="career-partner-delivery">' + notes[rel] + '</p>'
         if public_copy.count(notice) != 1:
@@ -777,6 +802,7 @@ for page in [p for p in ROOT.rglob("*.html") if ".git" not in p.parts]:
     check_partner_note(page.relative_to(ROOT).as_posix(), html)
 
 if "--self-check" in sys.argv:
+    check_typography()
     start = len(defects)
     checked = []
 

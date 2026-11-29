@@ -44,9 +44,39 @@ def decision_figure(heading, pairs):
     return f'<figure class="case-exhibit"><figcaption>{escape(heading)}</figcaption><ol role="list">{"".join(steps)}</ol></figure>'
 
 
+def distribution_figure(lang):
+    if lang == "en":
+        heading = "What drove the choice of distribution channel?"
+        supply, demand = "Supply routes", "Market demand"
+        origins, domestic = ("China", "Poland"), "Russia"
+        gain, interpretation = "Up to 10 pp", "Potential increase in the distribution margin under the recommended model"
+    else:
+        heading = "От чего зависел выбор канала дистрибуции"
+        supply, demand = "Поставки", "Рынок сбыта"
+        origins, domestic = ("Китай", "Польша"), "Россия"
+        gain, interpretation = "До 10 п. п.", "Расчётный прирост маржи дистрибуции при выбранной модели"
+
+    routes = ''.join(f'<li>{name}</li>' for name in origins)
+    return (
+        '<figure class="case-exhibit distribution-figure">'
+        f'<figcaption>{heading}</figcaption><div class="distribution-layout">'
+        f'<div class="distribution-routes"><small class="distribution-supply-label">{supply}</small>'
+        f'<ul role="list" class="distribution-origins">{routes}</ul>'
+        '<svg class="distribution-merge" viewBox="0 0 48 64" preserveAspectRatio="none" '
+        'width="48" height="64" aria-hidden="true" focusable="false">'
+        '<path d="M1 13C22 13 17 32 31 32H45M1 51C22 51 17 32 31 32"/>'
+        '<circle cx="44" cy="32" r="2.5"/></svg>'
+        f'<small class="distribution-market-label">{demand}</small><b class="distribution-market">{domestic}</b></div>'
+        '<div class="distribution-outcome">'
+        f'<b>{gain}</b><small>{interpretation}</small></div></div></figure>'
+    )
+
+
 def case_exhibit(key, lang):
     if key == "case-nationwide-price-monitoring":
         return price_monitor_exhibit(lang)
+    if key == "case-agri-market-model":
+        return distribution_figure(lang)
     en = lang == "en"
     if key in PATHWAYS:
         heading, *labels = PATHWAYS[key][int(en)]
@@ -55,16 +85,21 @@ def case_exhibit(key, lang):
         heading = "Sales plan attainment" if en else "Выполнение плана продаж"
         labels = ("Programme clients", "Comparison group") if en else ("Клиенты программы", "Группа сравнения")
         values, ceiling, unit = (130, 115), 150, "%"
+        axis = "Scale: 0 to 150%" if en else "Шкала от 0 до 150%"
     elif key == "case-b2b-saas":
         heading = "Revenue ambition approved by shareholders, USD million" if en else "Цель по выручке, утверждённая акционерами, млн долларов"
         labels = ("Baseline", "2030 target") if en else ("Стартовая выручка", "Цель на 2030 год")
         values, ceiling, unit = (24, 120), 120, ""
+        axis = "Scale: 0 to 120 USD million" if en else "Шкала от 0 до 120 млн долларов"
+    elif key == "case-glonass-strategy":
+        heading = "EBITDA target in the diversification strategy" if en else "Цель по EBITDA в стратегии диверсификации"
+        labels = ("Starting EBITDA", "Year five target") if en else ("Исходная EBITDA", "Цель через пять лет")
+        values, ceiling, unit = (1, 3), 3, "×"
+        axis = "Relative to starting EBITDA (1×)" if en else "За единицу принята исходная EBITDA"
     else:
         return ""
     bars = []
     for index, (label, value) in enumerate(zip(labels, values)):
-        variant = ' class="case-target"' if key == "case-b2b-saas" and index == 1 else ''
+        variant = ' class="case-target"' if key in ("case-b2b-saas", "case-glonass-strategy") and index == 1 else ''
         bars.append(f'<li{variant}><b>{label}</b><div class="case-scale" aria-hidden="true"><i style="width:{100 * value / ceiling:.2f}%"></i></div><em>{value}{unit}</em></li>')
-    axis = ((f"Scale: 0 to {ceiling}{unit}" if en else f"Шкала от 0 до {ceiling}{unit}") if unit else
-            ("Scale: 0 to 120 USD million" if en else "Шкала от 0 до 120 млн долларов"))
     return f'<figure class="case-exhibit case-comparison"><figcaption>{heading}</figcaption><ul role="list">{"".join(bars)}</ul><small class="case-axis">{axis}</small></figure>'

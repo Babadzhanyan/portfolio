@@ -249,7 +249,7 @@
   let tooltipClickOwner = null;
   const positionTooltip = (owner) => {
     if (!tooltip || !owner) return;
-    tooltip.textContent = owner.dataset.definition || "";
+    tooltip.textContent = document.getElementById(owner.getAttribute("aria-describedby"))?.textContent || owner.dataset.definition || "";
     tooltip.classList.add("show");
     tooltip.setAttribute("aria-hidden", "false");
     tooltip.style.left = "0px";
@@ -606,10 +606,10 @@
     const streamOf = (card) => tags(card, "categories")[0] || "";
     const siblings = () => visibleCases();
     const labelOf = (slug) => document.querySelector(`.stream-tab[data-stream="${slug}"] .stream-tab-name`)?.textContent.trim() || ({
-      strategy: english ? "Strategy and growth" : "Стратегия и рост",
+      strategy: english ? "Strategy and growth" : "Стратегия и\u00a0рост",
       transformation: english ? "Transformation" : "Трансформация",
       efficiency: english ? "Operational efficiency" : "Операционная эффективность",
-      deals: english ? "Deals and investment" : "Сделки и инвестиции"
+      deals: english ? "Deals and investment" : "Сделки и\u00a0инвестиции"
     }[slug] || "");
 
     // Lead with the outcome when the four STAR columns become a vertical story.
@@ -754,8 +754,8 @@
         const page = current?.querySelector('a[href^="cases/"], a[href^="../cases/"]');
         const url = page?.href || window.location.href;
         const copying = navigator.clipboard?.writeText(url);
-        if (copying) copying.then(() => report(english ? "Link copied" : "Ссылка скопирована"), () => report(english ? "Copy the address from your browser" : "Скопируйте адрес из строки браузера"));
-        else report(english ? "Copy the address from your browser" : "Скопируйте адрес из строки браузера");
+        if (copying) copying.then(() => report(english ? "Link copied" : "Ссылка скопирована"), () => report(english ? "Copy the address from your browser" : "Скопируйте адрес из\u00a0строки браузера"));
+        else report(english ? "Copy the address from your browser" : "Скопируйте адрес из\u00a0строки браузера");
       });
     }
 

@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
+from nbsp import typeset
 from build_cases import SPECIAL, case_page, case_path, link_catalogue, sitemap_with_cases
 
 ROOT = Path(__file__).resolve().parent
@@ -176,7 +177,14 @@ def main():
             pages[sitemap] = sitemap_with_cases(sitemap.read_text(), cards, PUBLIC)
         for slug in FACTS:
             pages[folder / "services" / slug / "index.html"] = page(slug, lang)
+        if lang == "ru":
+            # These pages are edited directly and share the same publication checks.
+            for target in [ROOT / "cases/product-mix-margin/index.html", *ROOT.glob("*.html"), *ROOT.glob("blog/**/index.html")]:
+                if target not in pages:
+                    pages[target] = target.read_text()
         for target, html in pages.items():
+            if lang == "ru":
+                html = typeset(html)
             if target.is_file() and target.read_text() == html:
                 continue
             if check:

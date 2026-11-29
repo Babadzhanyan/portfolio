@@ -1,84 +1,78 @@
-#!/usr/bin/env python3
-"""Неразрывные пробелы по правилам русской типографики.
-
-Короткие предлоги, союзы и частицы не остаются в конце строки; число не
-отрывается от единицы измерения; тире не переносится в начало строки.
-Идемпотентно: повторный запуск ничего не меняет.
-
-Запуск: python3 nbsp.py
-"""
+"""Keep short Russian prepositions and their complements together in rendered HTML."""
 import re
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).parent
-NB = " "
-
-_RU_BASE = ("в во с со к ко о об обо у из изо за на по до от ото при для над "
-            "под про без не ни и а но да же бы ль ли то как что это или чем уж "
-            "их его её мы вы он я")
-# предлог с большой буквы в начале предложения ловится тем же правилом
-RU_SHORT = " ".join(_RU_BASE.split() + [w.capitalize() for w in _RU_BASE.split()])
-# по-английски связывать все артикли вредно: строки становятся жёсткими
-# и рвут узкие колонки. Держим только неразрывные пары, которые реально ломались.
-EN_SHORT = ""
-
-UNITS = ("млн млрд тыс руб лет года год году дней дня день недель недели неделю "
+NB = "\u00a0"
+SHORT = ("а и в во к ко с со у о об обо на по до за от из под над при про без для "
+         "изо ото подо надо из-за из-под перед через")
+UNITS = ("млн млрд тыс руб рублей лет года год году дней дня день недель недели неделю "
          "месяцев месяца месяц сотрудников сотрудника человек проектов проекта "
-         "проект часов часа рублей раз мин сек кг км м % ₽ "
-         "bn m k years year months month weeks week days day people projects project hours")
+         "проект часов часа раз мин сек кг км м")
+BREAKABLE = r"[ \t\r\n]+"
+PAIRS = re.compile(
+    rf"(?<![\w/-])(?:{'|'.join(SHORT.split())})\b(?P<after>{BREAKABLE})(?=[\w«„“(\d$])"
+    rf"|(?<=\d)(?P<unit>{BREAKABLE})(?=(?:{'|'.join(UNITS.split())})\b|%)"
+    rf"|(?P<dash> )(?=– )", re.I)
+TOKEN = re.compile(r"""<!--.*?-->|<(?P<skip>script|style|svg|pre|code|textarea)\b[^>]*>.*?</(?P=skip)\s*>|</?[a-z](?:[^>"']|"[^"]*"|'[^']*')*>""", re.I | re.S)
+INLINE = re.compile(r"</?(?:a|b|strong|em|i|span|small|time|sup|sub|abbr|mark)\b", re.I)
 
 
-def protect(text, shorts):
-    words = "|".join(sorted(shorts.split(), key=len, reverse=True))
-    # короткое слово + пробел -> неразрывный пробел
-    text = re.sub(rf"(?<![^\s >(«\"„–—-]) ?\b({words})\b ",
-                  lambda m: (m.group(0)[0] if m.group(0)[0] == " " else "") + m.group(1) + NB,
-                  text)
-    # число и единица держатся вместе
-    units = "|".join(sorted(UNITS.split(), key=len, reverse=True))
-    text = re.sub(rf"(\d) ({units})\b", rf"\1{NB}\2", text)
-    text = re.sub(r"(\d) (тыс|млн|млрд)", rf"\1{NB}\2", text)
-    # тире не уезжает в начало строки
-    text = text.replace(" – ", NB + "– ")
-    return text
+def protect_flow(parts):
+    # Inline markup can split either half of a pair, including the space itself.
+    visible = "".join(part for part in parts if not part.startswith("<"))
+    edits = {}
+    for match in PAIRS.finditer(visible):
+        start, end = match.span(match.lastgroup)
+        edits[start] = NB
+        edits.update((i, "") for i in range(start + 1, end))
+    if not edits:
+        return "".join(parts)
+    result, pos = [], 0
+    for part in parts:
+        if not part.startswith("<"):
+            part_len = len(part)
+            part = "".join(edits.get(i, char) for i, char in enumerate(part, pos))
+            pos += part_len
+        result.append(part)
+    return "".join(result)
 
 
-SKIP = re.compile(r"(?is)<(script|style|svg)\b.*?</\1>")
+def typeset(html):
+    if not re.search(r'<html\b[^>]*\blang=["\']ru["\']', html, re.I):
+        return html
+    head = re.search(r"<body\b[^>]*>", html, re.I)
+    if not head:
+        return html
+    pos, flow, out = head.end(), [], [html[:head.end()]]
+    for tag in TOKEN.finditer(html, pos):
+        flow.append(html[pos:tag.start()])
+        if INLINE.match(tag[0]):
+            flow.append(tag[0])
+        else:
+            out.extend((protect_flow(flow), tag[0]))
+            flow = []
+        pos = tag.end()
+    flow.append(html[pos:])
+    return "".join(out) + protect_flow(flow)
 
 
-def walk(html, shorts):
-    parts, last = [], 0
-    for block in SKIP.finditer(html):
-        parts.append((html[last:block.start()], True))
-        parts.append((block.group(0), False))
-        last = block.end()
-    parts.append((html[last:], True))
-
-    out = []
-    for chunk, editable in parts:
-        if not editable:
-            out.append(chunk)
-            continue
-        pieces, pos = [], 0
-        for tag in re.finditer(r"<[^>]+>", chunk):
-            pieces.append(protect(chunk[pos:tag.start()], shorts))
-            pieces.append(tag.group(0))
-            pos = tag.end()
-        pieces.append(protect(chunk[pos:], shorts))
-        out.append("".join(pieces))
-    return "".join(out)
+def self_check():
+    sample = ('<html lang="ru"><body><p>Работа с <b>данными</b> и\n  с командой</p>'
+              '<p><em>До</em> <a href="/по ссылке">встречи</a>, из-за спроса</p>'
+              '<p>130 % за 3 года</p><p>в</p> <p>команде</p><pre>в тексте</pre>'
+              '<svg><text>по точкам</text></svg><script>var v = "из файла"</script></body></html>')
+    expected = (sample.replace("с <b>", "с" + NB + "<b>").replace("и\n  с ", "и" + NB + "с" + NB)
+                .replace("</em> <a", "</em>" + NB + "<a").replace("из-за ", "из-за" + NB)
+                .replace("130 % за 3 года", "130" + NB + "% за" + NB + "3" + NB + "года"))
+    assert typeset(sample) == typeset(expected) == expected
+    english = sample.replace('lang="ru"', 'lang="en"')
+    assert typeset(english) == english
 
 
-changed = 0
-for page in sorted(p for p in ROOT.rglob("*.html") if ".git" not in p.parts):
-    html = page.read_text(encoding="utf-8")
-    shorts = EN_SHORT if "/en/" in page.as_posix() else RU_SHORT
-    new = walk(html, shorts)
-    if new != html:
-        page.write_text(new, encoding="utf-8")
-        changed += 1
-        print(f"{page.relative_to(ROOT)}: +{new.count(NB) - html.count(NB)} неразрывных")
-
-print(f"страниц изменено: {changed}")
-sys.exit(0)
+if __name__ == "__main__":
+    self_check()
+    for page in Path(__file__).parent.rglob("*.html"):
+        original = page.read_text()
+        updated = typeset(original)
+        if updated != original:
+            page.write_text(updated)
