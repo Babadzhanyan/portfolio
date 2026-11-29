@@ -104,7 +104,7 @@ body.service-page {
 
 /* Cases lead with the outcome. Context and mandate sit together, followed by the consultant's work. */
 .case-study { max-width: 930px; }
-.case-study h1 { max-width: 23ch; text-wrap: balance; }
+.case-study h1 { max-width: 100%; }
 .case-outcome { margin-top: clamp(18px, 3vw, 32px); padding: clamp(18px, 3vw, 32px); border-radius: var(--editorial-radius, 8px); background: #124735; color: white; }
 .case-outcome-label, .case-phase dt { margin: 0 0 .4rem; color: #37614d; font: 600 .96rem/1.2 "Source Sans Pro", Arial, sans-serif; }
 .case-outcome-label { color: #d5eadc; }
