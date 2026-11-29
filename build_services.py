@@ -6,6 +6,8 @@ from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
+from build_cases import SPECIAL, case_page, case_path, link_catalogue, sitemap_with_cases
+
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
 FACTS = json.loads((ROOT / "services/content.json").read_text())
@@ -40,14 +42,10 @@ def page(slug, lang):
     en = lang == "en"
     data = FACTS[slug][lang]
     label = LABELS[lang]
-    root = "../../../" if en else "../../"
     path = f"services/{slug}/"
-    url_ru, url_en = PUBLIC + path, PUBLIC + "en/" + path
-    url = url_en if en else url_ru
-    alt_path = "../../../" + path if en else "../../en/" + path
+    url = PUBLIC + ("en/" if en else "") + path
     title = f"{data['search_title']} | {label['name']}"
     description = data["lead"]
-    share = PUBLIC + f"share-portfolio-{lang}-20261121.jpg"
     mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(data["name"])
     tg = "https://t.me/kostya_younker?text=" + quote(data["contact"])
     graph = {
@@ -66,38 +64,10 @@ def page(slug, lang):
     outputs = "".join(f"<li><h3>{escape(name)}</h3><p>{escape(detail)}</p></li>" for name, detail in data["outputs"])
     examples = []
     for key, name, detail in data["proof"]:
-        href = "../../cases/product-mix-margin/" if key == "case-rocket-margin" else f"../../?areas={slug}#{key}"
+        href = "../../" + case_path(key)
         examples.append(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="{href}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>')
-    related = "".join(f'<a href="../{key}/">{escape(val[lang]["name"])}</a>' for key, val in FACTS.items() if key != slug)
-    alternate = "ru" if en else "en"
-    language_links = "".join(
-        f'<span aria-current="page">{code.upper()}</span>' if code == lang else
-        f'<a hreflang="{alternate}" lang="{alternate}" href="{alt_path}">{code.upper()}</a>'
-        for code in ("ru", "en")
-    )
-    styles = "\n".join(f'<link rel="stylesheet" href="{root}assets/{name}.css?v={VERSION}">' for name in ("site", "editorial", "typography", "service-page"))
     article = '<a href="../../blog/proverka-prognoza-prodavtsa/">Как проверить прогноз продавца перед покупкой бизнеса</a>' if slug == "deals" and not en else ""
-    return f'''<!doctype html>
-<html lang="{lang}"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#124b38">
-<title>{escape(title)}</title><meta name="description" content="{escape(description)}">
-<link rel="canonical" href="{url}"><link rel="alternate" hreflang="ru" href="{url_ru}"><link rel="alternate" hreflang="en" href="{url_en}"><link rel="alternate" hreflang="x-default" href="{url_ru}">
-<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{share}"><meta property="og:image:alt" content="{label["photograph"]}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{root}favicon.ico?v={VERSION}">
-<link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16.png?v={VERSION}">
-<link rel="icon" type="image/png" sizes="32x32" href="{root}favicon-32.png?v={VERSION}">
-<link rel="apple-touch-icon" sizes="180x180" href="{root}apple-touch-icon.png?v={VERSION}">
-{styles}
-<script defer src="{root}assets/site.js?v={VERSION}"></script>
-<script type="application/ld+json">{json.dumps(graph, ensure_ascii=False, indent=2)}</script>
-</head><body class="design-system editorial-site service-page">
-<a class="service-skip" href="#main">{label["skip"]}</a>
-<header class="service-nav"><div class="wrap">
-<a class="service-brand" href="../../"><span>{label["name"]}</span><span>{label["short"]}</span></a>
-<nav aria-label="{label["nav"]}"><a href="../../career/">{label["resume"]}</a><span class="service-lang" role="group" aria-label="{label["lang"]}">{language_links}</span></nav>
-</div></header>
-<main id="main" tabindex="-1"><div class="wrap">
-<div class="service-intro">
+    body = f'''<div class="service-intro">
 <div><a class="service-parent" href="../../#advisory">{label["services"]}</a>
 <h1>{escape(data["name"])}</h1><p class="service-lead">{escape(description)}</p>
 <a class="service-button" href="#contact">{label["discuss"]}</a></div>
@@ -106,8 +76,47 @@ def page(slug, lang):
 <section class="service-scope"><h2>{label["outputs"]}</h2><ul>{outputs}</ul></section>
 <section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>
 <section class="service-contact" id="contact"><div><h2>{escape(data["ask"])}</h2><p>{escape(data["brief"])}</p></div>
-<div class="service-actions"><a class="service-button" data-event="contact_click" data-channel="telegram" data-placement="service-{slug}" href="{tg}">{label["telegram"]}</a><a data-event="contact_click" data-channel="email" data-placement="service-{slug}" href="{mail}">{label["email"]}</a></div></section>
-</div></main>
+<div class="service-actions"><a class="service-button" data-event="contact_click" data-channel="telegram" data-placement="service-{slug}" href="{tg}">{label["telegram"]}</a><a data-event="contact_click" data-channel="email" data-placement="service-{slug}" href="{mail}">{label["email"]}</a></div></section>'''
+    return document(lang, path, title, description, graph, body, "website", slug)
+
+
+def document(lang, path, title, description, graph, body, og_type, slug):
+    en = lang == "en"
+    root = "../../../" if en else "../../"
+    label = LABELS[lang]
+    url_ru, url_en = PUBLIC + path, PUBLIC + "en/" + path
+    url = url_en if en else url_ru
+    alt_path = "../../../" + path if en else "../../en/" + path
+    share = PUBLIC + f"share-portfolio-{lang}-20261121.jpg"
+    schema_json = json.dumps(graph, ensure_ascii=False, indent=2).replace("<", "\\u003c")
+    related = "".join(f'<a href="../../services/{key}/">{escape(val[lang]["name"])}</a>' for key, val in FACTS.items() if key != slug)
+    alternate = "ru" if en else "en"
+    language_links = "".join(
+        f'<span aria-current="page">{code.upper()}</span>' if code == lang else
+        f'<a hreflang="{alternate}" lang="{alternate}" href="{alt_path}">{code.upper()}</a>'
+        for code in ("ru", "en")
+    )
+    styles = "\n".join(f'<link rel="stylesheet" href="{root}assets/{name}.css?v={VERSION}">' for name in ("site", "editorial", "typography", "service-page"))
+    return f'''<!doctype html>
+<html lang="{lang}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#124b38">
+<title>{escape(title)}</title><meta name="description" content="{escape(description)}">
+<link rel="canonical" href="{url}"><link rel="alternate" hreflang="ru" href="{url_ru}"><link rel="alternate" hreflang="en" href="{url_en}"><link rel="alternate" hreflang="x-default" href="{url_ru}">
+<meta property="og:type" content="{og_type}"><meta property="og:url" content="{url}"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{share}"><meta property="og:image:alt" content="{label["photograph"]}"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{root}favicon.ico?v={VERSION}">
+<link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16.png?v={VERSION}">
+<link rel="icon" type="image/png" sizes="32x32" href="{root}favicon-32.png?v={VERSION}">
+<link rel="apple-touch-icon" sizes="180x180" href="{root}apple-touch-icon.png?v={VERSION}">
+{styles}
+<script defer src="{root}assets/site.js?v={VERSION}"></script>
+<script type="application/ld+json">{schema_json}</script>
+</head><body class="design-system editorial-site service-page">
+<a class="service-skip" href="#main">{label["skip"]}</a>
+<header class="service-nav"><div class="wrap">
+<a class="service-brand" href="../../"><span>{label["name"]}</span><span>{label["short"]}</span></a>
+<nav aria-label="{label["nav"]}"><a href="../../career/">{label["resume"]}</a><span class="service-lang" role="group" aria-label="{label["lang"]}">{language_links}</span></nav>
+</div></header>
+<main id="main" tabindex="-1"><div class="wrap">{body}</div></main>
 <footer class="service-footer"><nav class="wrap" aria-label="{label["other"]}"><strong>{label["other"]}</strong>{related}</nav>
 <nav class="wrap" aria-label="{label["legal"]}"><a href="{root}oferta.html">{label["terms"]}</a><a href="{root}privacy.html">{label["privacy"]}</a></nav></footer>
 </body></html>
@@ -128,6 +137,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="verify rendered files against their source")
     check = parser.parse_args().check
     stale = []
+    expected_cases = None
     for lang in LABELS:
         folder = ROOT / ("en" if lang == "en" else "")
         home = folder / "index.html"
@@ -151,6 +161,19 @@ def main():
                                          lambda match: match[1] + chart + match[2], markup, flags=re.S)
             if count != 1:
                 raise ValueError(f"Expected one P&L chart in {path}")
+        pages[home], cards = link_catalogue(pages[home], lang, False, PUBLIC)
+        pages[career], career_cards = link_catalogue(pages[career], lang, True, PUBLIC)
+        if set(cards) != set(career_cards) or (expected_cases is not None and set(cards) != expected_cases):
+            raise ValueError("The home and career catalogues must cover the same cases in both languages")
+        expected_cases = set(cards)
+        if len({case_path(key) for key in cards}) != len(cards):
+            raise ValueError("Duplicate case address")
+        for key, data in cards.items():
+            if key != SPECIAL:
+                pages[folder / case_path(key) / "index.html"] = case_page(data, lang, PUBLIC, FACTS, LABELS[lang]['name'], document)
+        if lang == "en":
+            sitemap = ROOT / "sitemap.xml"
+            pages[sitemap] = sitemap_with_cases(sitemap.read_text(), cards, PUBLIC)
         for slug in FACTS:
             pages[folder / "services" / slug / "index.html"] = page(slug, lang)
         for target, html in pages.items():

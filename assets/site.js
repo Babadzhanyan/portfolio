@@ -751,7 +751,8 @@
         }, 1800);
       };
       share.addEventListener("click", () => {
-        const url = window.location.href;
+        const page = current?.querySelector('a[href^="cases/"], a[href^="../cases/"]');
+        const url = page?.href || window.location.href;
         const copying = navigator.clipboard?.writeText(url);
         if (copying) copying.then(() => report(english ? "Link copied" : "Ссылка скопирована"), () => report(english ? "Copy the address from your browser" : "Скопируйте адрес из строки браузера"));
         else report(english ? "Copy the address from your browser" : "Скопируйте адрес из строки браузера");

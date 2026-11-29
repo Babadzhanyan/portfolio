@@ -16,7 +16,7 @@
 import pathlib, re, sys
 
 OLD = "https://babadzhanyan.github.io/portfolio"
-KEEP_NOINDEX = {"oferta.html", "privacy.html", "og-card.html"}
+KEEP_NOINDEX = {"oferta.html", "privacy.html", "og-card.html", "og-card-en.html", "404.html"}
 
 def main(domain):
     root = pathlib.Path(__file__).resolve().parent

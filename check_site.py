@@ -10,6 +10,8 @@ import sys
 import subprocess
 from collections import Counter
 from html.parser import HTMLParser
+from functools import lru_cache
+from build_cases import case_path
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
@@ -478,15 +480,19 @@ missing = sorted(used - declared)
 if missing:
     note(f"Дефект переменные требуют объявления: {missing}")
 
+@lru_cache(maxsize=256)
+def link_targets(path, modified):
+    doc = Document(path.read_text(encoding="utf-8"))
+    canonical = next((n.attrs.get("href", "") for n in doc.elements
+                      if n.tag == "link" and n.attrs.get("rel") == "canonical"), "")
+    return urlsplit(canonical).path.rstrip("/"), set(doc.ids)
+
+
 def check_links(root, page, html):
     root = root.resolve()
     page = page.resolve()
     home = root / "index.html"
-    base_path = ""
-    if home.exists():
-        canonical = next((node.attrs.get("href", "") for node in Document(home.read_text(encoding="utf-8")).elements
-                          if node.tag == "link" and node.attrs.get("rel") == "canonical"), "")
-        base_path = urlsplit(canonical).path.rstrip("/")
+    base_path = link_targets(home, home.stat().st_mtime_ns)[0] if home.exists() else ""
     for node in Document(html).elements:
         href = node.attrs.get("href")
         if href is None:
@@ -506,8 +512,35 @@ def check_links(root, page, html):
             target = target / "index.html"
         if not target.exists():
             note(f"Дефект {rel}: ссылка требует существующей цели {href}")
-        elif frag and target.suffix.lower() == ".html" and frag not in Document(target.read_text(encoding="utf-8")).ids:
+        elif frag and target.suffix.lower() == ".html" and frag not in link_targets(target, target.stat().st_mtime_ns)[1]:
             note(f"Дефект {rel}: требуется якорь {href}")
+
+
+def check_case_summary(doc, label):
+    article = doc.classes("case-study")
+    if len(article) != 1:
+        note(f"Дефект {label}: требуется одна статья")
+        return
+    blocks = list(article[0].descendants())
+    summaries = [n for n in blocks if n.has_class("case-study-summary")]
+    if len(summaries) != 1 or summaries[0].tag != "p" or not summaries[0].text():
+        note(f"Дефект {label}: требуется один вводный вывод по кейсу")
+    texts = [" ".join(n.text().casefold().split()).rstrip(".!?") for n in blocks if n.tag in ("h1", "p", "strong", "span")]
+    counts = Counter(t for t in texts if t)
+    if any(number > 1 for number in counts.values()):
+        note(f"Дефект {label}: повтор текста в видимой статье")
+
+
+def check_portfolio_metric(lang, source, doc):
+    figure = doc.classes("service-evidence")
+    values = [(n.tag, n.text()) for f in figure for n in f.descendants() if n.tag in ("strong", "figcaption")]
+    if values != [("strong", source["metric"]), ("figcaption", source["caption"])]:
+        note(f"Дефект transformation/{lang}: цифра и подпись должны совпадать с источником")
+    # Only the portfolio-value metric is relevant here. Other proof metrics have their own scope.
+    if re.search(r"\$\s*1(?:[,.]0)?\s*(?:m|млн)\b", source["metric"], re.I):
+        caption = source["caption"].casefold()
+        if not ("практик" in caption or "practice" in caption) or re.search(r"одн\w* клиент|одн\w* заказчик|(?:one|single) (?:client|customer)", caption):
+            note(f"Дефект transformation/{lang}: стоимость портфеля относится ко всей независимой практике")
 
 
 def check_search_pages():
@@ -519,6 +552,7 @@ def check_search_pages():
     brand_names = {lang: " ".join(n.text() for n in document.classes("practice-kicker"))
                    for lang, document in (("ru", root_page), ("en", Document(en)))}
     listed = set()
+    resumes = {code: base + f"files/CV_Babadzhanyan_{code.upper()}.pdf" for code in ("ru", "en")}
     for entry in sitemap.findall("sm:url", ns):
         url = entry.findtext("sm:loc", "", ns)
         if not url.startswith(base) or url in listed or urlsplit(url).query or urlsplit(url).fragment:
@@ -526,6 +560,14 @@ def check_search_pages():
             continue
         listed.add(url)
         path = url[len(base):]
+        if path.endswith(".pdf"):
+            mapped = {n.get("hreflang"): n.get("href") for n in entry.findall("x:link", ns)}
+            if url not in resumes.values() or mapped != dict(resumes, **{"x-default": resumes["ru"]}):
+                note(f"Дефект sitemap.xml: проверьте языковые версии резюме {url}")
+            pdf = ROOT / path
+            if not pdf.is_file() or not pdf.read_bytes().startswith(b"%PDF-"):
+                note(f"Дефект sitemap.xml: требуется доступное резюме в формате PDF {url}")
+            continue
         page = ROOT / path / "index.html"
         if not page.is_file():
             note(f"Дефект sitemap.xml: указанная страница отсутствует {url}")
@@ -542,6 +584,11 @@ def check_search_pages():
         alternate = {a["hreflang"]: a.get("href") for a in links if a.get("rel") == "alternate" and "hreflang" in a}
         mapped = {n.get("hreflang"): n.get("href") for n in entry.findall("x:link", ns)}
         section = path.removeprefix("en/")
+        if section.startswith("cases/") and section != "cases/product-mix-margin/":
+            check_case_summary(doc, page.relative_to(ROOT))
+        if section == "services/transformation/":
+            lang = "en" if path.startswith("en/") else "ru"
+            check_portfolio_metric(lang, json.loads(read("services/content.json"))["transformation"][lang], doc)
         if section == "" or section.startswith("services/"):
             graphs = [json.loads(n.text()) for n in doc.elements
                       if n.tag == "script" and n.attrs.get("type") == "application/ld+json"]
@@ -561,6 +608,15 @@ def check_search_pages():
             pair = {"ru": base + section, "en": base + "en/" + section, "x-default": base + section}
             if alternate != pair or mapped != pair:
                 note(f"Дефект {page.relative_to(ROOT)}: проверьте языковую пару страницы и карты сайта")
+    expected_files = {ROOT / prefix / case_path(key) / "index.html"
+                      for key in CASE_IDS for prefix in ("", "en/")}
+    actual_files = {page for prefix in ("", "en/") for page in (ROOT / prefix / "cases").rglob("index.html")}
+    if actual_files != expected_files:
+        differing = sorted(str(page.relative_to(ROOT)) for page in actual_files ^ expected_files)
+        note(f"Дефект каталога: состав страниц кейсов расходится с реестром {differing}")
+    required = {base + lang + case_path(key) for key in CASE_IDS for lang in ("", "en/")} | set(resumes.values())
+    if missing := sorted(required - listed):
+        note(f"Дефект sitemap.xml: отсутствуют открытые кейсы или резюме {missing}")
     for prefix in ("", "en/"):
         home = base + prefix
         career = home + "career/"
@@ -580,6 +636,25 @@ def check_search_pages():
                 if services != offers:
                     note(f"Дефект {address}: услуги должны вести на четыре страницы практики")
 
+
+
+def check_public_boundaries(rel, markup):
+    doc = Document(markup)
+    robots = {v.strip().lower() for n in doc.elements if n.attrs.get("name") == "robots"
+              for v in n.attrs.get("content", "").split(",")}
+    if not ({"noindex", "none"} & robots):
+        note(f"Дефект {rel}: требуется noindex на служебной странице")
+    if rel == "oferta.html":
+        # Plain HTML text may place whitespace or markup between the label and its value.
+        body = re.sub(r"<[^>]+>", " ", markup).replace("&nbsp;", " ")
+        if re.search(r"(?<!\d)\d(?:[\s-]*\d){19}(?!\d)|\bБИК\s*[:№]?\s*\d[\d\s-]{7,}\d", body, re.I):
+            note("Дефект оферты: платёжные реквизиты в публичном тексте")
+
+
+for rel in ("oferta.html", "privacy.html", "og-card.html", "og-card-en.html"):
+    check_public_boundaries(rel, read(rel))
+if (ROOT / "files/CV_Babadzhanyan_RU_2026-10.pdf").read_bytes() != (ROOT / "files/CV_Babadzhanyan_RU.pdf").read_bytes():
+    note("Дефект исторического адреса резюме: требуется текущая русская версия PDF")
 
 check_search_pages()
 for page in [p for p in ROOT.rglob("*.html") if ".git" not in p.parts]:
@@ -601,9 +676,23 @@ if "--self-check" in sys.argv:
             del defects[start:]
 
     try:
+        editorial = '<article class="case-study"><h1>Project</h1><p class="case-study-summary">Outcome</p><section><p>Action</p></section></article>'
+        detects("дубль вывода", lambda markup: check_case_summary(Document(markup), "case"), editorial,
+                ">Action<", ">Outcome<", "повтор текста")
+        metric = "≈ $1m"
+        caption = "combined project portfolio value across the practice"
+        def proof(value):
+            fig = Document(f'<figure class="service-evidence"><strong>{metric}</strong><figcaption>{value}</figcaption></figure>')
+            check_portfolio_metric("en", {"metric": metric, "caption": value}, fig)
+        detects("отнесение портфеля к одному клиенту", proof, caption, caption, "value for one client", "ко всей независимой практике")
         home = lambda source: check_home("index.html", source)
         career = lambda source: check_career("career/index.html", source)
         career_html = read("career/index.html")
+        restriction = lambda markup: check_public_boundaries("oferta.html", markup)
+        sample = '<meta name="robots" content="noindex"><p>Документ</p>'
+        detects("индексация служебного документа", restriction, sample, "noindex", "index", "требуется noindex")
+        detects("публичный банковский счёт", restriction, sample, "Документ", "0" * 20, "платёжные реквизиты")
+        detects("публичный БИК", restriction, sample, "Документ", "БИК: " + "0" * 9, "платёжные реквизиты")
         title_span = '<span class="section-title-text">'
         for label, checker, source in (("главная", home, ru), ("резюме", career, career_html)):
             detects(f"номер раздела ({label})", checker, source, title_span,

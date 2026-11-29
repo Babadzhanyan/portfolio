@@ -79,6 +79,30 @@
     <loc>https://babadzhanyan.github.io/portfolio/blog/proverka-prognoza-prodavtsa/</loc>
   </url>
   <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/agribusiness-digital-portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/agribusiness-digital-portfolio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/agribusiness-digital-portfolio/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/agribusiness-digital-portfolio/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/agribusiness-digital-portfolio/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/agribusiness-digital-portfolio/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/agribusiness-digital-portfolio/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/agribusiness-digital-portfolio/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/manufacturing-management-reporting/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/manufacturing-management-reporting/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/manufacturing-management-reporting/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/manufacturing-management-reporting/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/manufacturing-management-reporting/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/manufacturing-management-reporting/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/manufacturing-management-reporting/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/manufacturing-management-reporting/" />
+  </url>
+  <url>
     <loc>https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/</loc>
     <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/product-mix-margin/" />
@@ -89,5 +113,521 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/product-mix-margin/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/veterinary-records/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/veterinary-records/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/veterinary-records/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/veterinary-records/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/veterinary-records/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/veterinary-records/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/veterinary-records/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/veterinary-records/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/procurement-ai/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/procurement-ai/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/procurement-ai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/procurement-ai/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/procurement-ai/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/procurement-ai/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/procurement-ai/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/procurement-ai/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/online-sales-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/online-sales-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/online-sales-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/online-sales-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/online-sales-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/online-sales-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/online-sales-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/online-sales-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/ai-recruitment/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/ai-recruitment/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/ai-recruitment/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/ai-recruitment/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/ai-recruitment/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/ai-recruitment/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/ai-recruitment/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/ai-recruitment/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/nationwide-price-monitoring/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/nationwide-price-monitoring/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/nationwide-price-monitoring/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/nationwide-price-monitoring/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/nationwide-price-monitoring/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/nationwide-price-monitoring/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/nationwide-price-monitoring/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/nationwide-price-monitoring/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/fmcg-buy-side/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/fmcg-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/fmcg-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/fmcg-buy-side/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/fmcg-buy-side/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/fmcg-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/fmcg-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/fmcg-buy-side/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/apparel-sell-side/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/apparel-sell-side/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/apparel-sell-side/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/apparel-sell-side/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/apparel-sell-side/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/apparel-sell-side/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/apparel-sell-side/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/apparel-sell-side/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/consumer-buy-side/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/consumer-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/consumer-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/consumer-buy-side/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/consumer-buy-side/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/consumer-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/consumer-buy-side/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/consumer-buy-side/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/hotel-valuation/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/hotel-valuation/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/hotel-valuation/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/hotel-valuation/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/hotel-valuation/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/hotel-valuation/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/hotel-valuation/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/hotel-valuation/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/b2b-saas/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/b2b-saas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/b2b-saas/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/b2b-saas/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/b2b-saas/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/b2b-saas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/b2b-saas/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/b2b-saas/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/it-pricing-benchmark/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/it-pricing-benchmark/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/it-pricing-benchmark/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/it-pricing-benchmark/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/it-pricing-benchmark/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/it-pricing-benchmark/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/it-pricing-benchmark/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/it-pricing-benchmark/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/video-streaming-product-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/video-streaming-product-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/video-streaming-product-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/video-streaming-product-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/video-streaming-product-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/video-streaming-product-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/video-streaming-product-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/video-streaming-product-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/agri-market-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/agri-market-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/agri-market-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/agri-market-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/agri-market-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/agri-market-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/agri-market-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/agri-market-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/middle-east-sustainability/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/middle-east-sustainability/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/middle-east-sustainability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/middle-east-sustainability/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/middle-east-sustainability/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/middle-east-sustainability/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/middle-east-sustainability/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/middle-east-sustainability/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/regional-transport-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/regional-transport-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/regional-transport-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/regional-transport-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/regional-transport-strategy/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/regional-transport-strategy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/regional-transport-strategy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/regional-transport-strategy/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/taxi-launch-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/taxi-launch-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/taxi-launch-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/taxi-launch-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/taxi-launch-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/taxi-launch-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/taxi-launch-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/taxi-launch-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/yandex-sales/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/steel-transformation/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/steel-transformation/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/steel-transformation/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/steel-transformation/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/steel-transformation/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/steel-transformation/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/steel-transformation/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/steel-transformation/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/telecom-analyst-training/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/telecom-analyst-training/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/telecom-analyst-training/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/telecom-analyst-training/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/telecom-analyst-training/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/telecom-analyst-training/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/telecom-analyst-training/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/telecom-analyst-training/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-incentives/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-incentives/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-incentives/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-incentives/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-incentives/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-incentives/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-incentives/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-incentives/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/developer-workforce/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/developer-workforce/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/developer-workforce/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/developer-workforce/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/developer-workforce/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/developer-workforce/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/developer-workforce/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/developer-workforce/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/uzbek-bank-kpi/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/uzbek-bank-kpi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/uzbek-bank-kpi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/uzbek-bank-kpi/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/uzbek-bank-kpi/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/uzbek-bank-kpi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/uzbek-bank-kpi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/uzbek-bank-kpi/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/kazakhstan-media-bi/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/kazakhstan-media-bi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/kazakhstan-media-bi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/kazakhstan-media-bi/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/kazakhstan-media-bi/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/kazakhstan-media-bi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/kazakhstan-media-bi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/kazakhstan-media-bi/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-office/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-office/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-office/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-office/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-office/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-office/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-office/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-office/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-satellite/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-satellite/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-satellite/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-satellite/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-satellite/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-satellite/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-satellite/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-satellite/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-uav/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-uav/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-uav/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-uav/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-uav/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-uav/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-uav/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-uav/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-logistics/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-logistics/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-logistics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-logistics/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-logistics/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-logistics/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-logistics/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-logistics/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/glonass-international/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-international/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-international/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-international/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/glonass-international/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/glonass-international/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/glonass-international/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/glonass-international/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/yandex-client-portfolios/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-portfolios/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-client-portfolios/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-portfolios/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/yandex-client-portfolios/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-portfolios/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-client-portfolios/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-portfolios/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/yandex-sales-efficiency/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales-efficiency/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales-efficiency/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-sales-efficiency/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/yandex-client-development/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-development/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-client-development/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-development/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/yandex-client-development/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-development/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/yandex-client-development/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/yandex-client-development/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/qsr-customer-experience/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/qsr-customer-experience/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/qsr-customer-experience/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/qsr-customer-experience/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/qsr-customer-experience/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/qsr-customer-experience/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/qsr-customer-experience/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/qsr-customer-experience/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/coal-fleet-efficiency/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/coal-fleet-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/coal-fleet-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/coal-fleet-efficiency/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/coal-fleet-efficiency/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/coal-fleet-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/coal-fleet-efficiency/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/coal-fleet-efficiency/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/pulp-hse-workforce/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/pulp-hse-workforce/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/pulp-hse-workforce/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/pulp-hse-workforce/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/pulp-hse-workforce/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/pulp-hse-workforce/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/pulp-hse-workforce/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/pulp-hse-workforce/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/bank-lean-construction/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/bank-lean-construction/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/bank-lean-construction/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/bank-lean-construction/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/bank-lean-construction/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/bank-lean-construction/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/bank-lean-construction/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/bank-lean-construction/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/development-financial-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/development-financial-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/development-financial-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/development-financial-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/development-financial-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/development-financial-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/development-financial-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/development-financial-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/warehouse-sublease-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/warehouse-sublease-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/warehouse-sublease-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/warehouse-sublease-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/warehouse-sublease-model/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/warehouse-sublease-model/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/warehouse-sublease-model/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/warehouse-sublease-model/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/bakery-distributor-bi/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/bakery-distributor-bi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/bakery-distributor-bi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/bakery-distributor-bi/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/bakery-distributor-bi/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/bakery-distributor-bi/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/bakery-distributor-bi/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/bakery-distributor-bi/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/mos-product-funnel/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/mos-product-funnel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/mos-product-funnel/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/mos-product-funnel/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/mos-product-funnel/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/mos-product-funnel/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/mos-product-funnel/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/mos-product-funnel/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/defi-fundraising/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/defi-fundraising/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/defi-fundraising/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/defi-fundraising/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/defi-fundraising/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/defi-fundraising/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/defi-fundraising/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/defi-fundraising/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/boutique-competitive-research/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/boutique-competitive-research/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/boutique-competitive-research/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/boutique-competitive-research/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/boutique-competitive-research/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/boutique-competitive-research/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/boutique-competitive-research/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/boutique-competitive-research/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_RU.pdf</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_RU.pdf" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_EN.pdf" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_RU.pdf" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_EN.pdf</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_RU.pdf" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_EN.pdf" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/files/CV_Babadzhanyan_RU.pdf" />
   </url>
 </urlset>

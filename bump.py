@@ -33,6 +33,12 @@ for page in PAGES:
     if updated != text:
         page.write_text(updated, encoding="utf-8")
 
+# The dated URL still circulates in applications and serves the current Russian CV.
+resume = (ROOT / "files/CV_Babadzhanyan_RU.pdf").read_bytes()
+legacy = ROOT / "files/CV_Babadzhanyan_RU_2026-10.pdf"
+if not legacy.is_file() or legacy.read_bytes() != resume:
+    legacy.write_bytes(resume)
+
 version_file = ROOT / "version.json"
 metadata = json.loads(version_file.read_text(encoding="utf-8"))
 metadata.update(assets=new, version=new)
