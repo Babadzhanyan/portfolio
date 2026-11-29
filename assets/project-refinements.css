@@ -151,3 +151,39 @@ body.editorial-site #caseModal .case-modal-claims .claim {
 body.editorial-site #caseModal .case-modal-claims .claim > span:last-child {
   font-weight: 400;
 }
+
+/* The two production routes use the same input batch and margin measure */
+body.editorial-site .case-artifact-list--mapped .batch-choice {
+  margin: 8px 0 0;
+  gap: 6px;
+}
+body.editorial-site .batch-choice figcaption {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--editorial-forest);
+}
+body.editorial-site .case-artifact-list--mapped .batch-choice .artifact-components {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+body.editorial-site .case-artifact-list--mapped .batch-choice .artifact-components > li {
+  display: grid;
+  place-items: center;
+  padding: 7px 5px;
+  border-radius: var(--editorial-radius);
+  background: white;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.25;
+}
+body.editorial-site .case-artifact-list--mapped .batch-choice .artifact-components > li::before {
+  display: none;
+}
+body.editorial-site .artifact-copy .batch-choice .artifact-purpose {
+  padding: 6px;
+  border-radius: var(--editorial-radius);
+  background: var(--editorial-forest);
+  color: white;
+  text-align: center;
+}
