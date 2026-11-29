@@ -187,3 +187,5 @@ body.editorial-site .artifact-copy .batch-choice .artifact-purpose {
   color: white;
   text-align: center;
 }
+body.editorial-site #caseModal .case-exhibit-slot > dd { margin: 0; max-width: none; font-weight: 400; }
+body.editorial-site #caseModal .case-exhibit-slot figure { margin: 0; }

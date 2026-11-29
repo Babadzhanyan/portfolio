@@ -80,3 +80,46 @@
 .pnl-study .pnl-next { display: flex; gap: 12px 24px; flex-wrap: wrap; margin-top: 28px; }
 .pnl-next a { padding-block: 6px; }
 @media (min-width: 760px) { .pnl-study .pnl-result { grid-template-columns: 1.15fr 1fr; } }
+
+.pnl-study .pnl-choice {
+  margin: 20px 0 0;
+  color: #193e2c;
+}
+.pnl-choice figcaption {
+  margin: 0;
+  padding: 0 0 9px;
+  color: #315b44;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.pnl-choice dl { display: grid; margin: 0; min-width: 0; }
+.pnl-choice dt, .pnl-choice dd { margin: 0; color: inherit; }
+.pnl-routes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: #f0f5f1;
+  border-radius: 8px;
+}
+.pnl-routes > div { padding: clamp(12px, 2.4vw, 24px); }
+.pnl-routes dt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: clamp(1.04rem, 1.8vw, 1.3rem);
+  font-weight: 600;
+  line-height: 1.18;
+}
+.pnl-routes svg { width: 46px; height: 34px; fill: #30694c; }
+.pnl-routes dd { max-width: 35ch; margin-top: 5px; font-size: 1rem; line-height: 1.34; }
+.pnl-choice .pnl-criteria {
+  margin-top: clamp(16px, 2.5vw, 26px);
+  gap: 15px clamp(20px, 4vw, 48px);
+}
+.pnl-criteria dt { font-size: 1rem; font-weight: 600; color: #52685b; }
+.pnl-criteria dd { max-width: 52ch; margin-top: 4px; font-size: 1rem; line-height: 1.42; color: #213a2b; }
+.pnl-criteria strong { display: block; margin-bottom: 4px; color: #123d29; font: 600 1.14rem/1.25 "Source Sans Pro", Arial, sans-serif; }
+.pnl-study .pnl-waterfall + .pnl-notes { margin-top: 16px; }
+@media (min-width: 640px) {
+  .pnl-criteria { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pnl-routes dt { flex-direction: row; align-items: center; gap: 10px; }
+}

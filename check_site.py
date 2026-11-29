@@ -11,7 +11,8 @@ import subprocess
 from collections import Counter
 from html.parser import HTMLParser
 from functools import lru_cache
-from build_cases import case_path
+from build_cases import CARDS, EXHIBIT, SPECIAL, case_path
+from case_exhibits import PATHWAYS
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
@@ -525,10 +526,103 @@ def check_case_summary(doc, label):
     summaries = [n for n in blocks if n.has_class("case-study-summary")]
     if len(summaries) != 1 or summaries[0].tag != "p" or not summaries[0].text():
         note(f"Дефект {label}: требуется один вводный вывод по кейсу")
-    texts = [" ".join(n.text().casefold().split()).rstrip(".!?") for n in blocks if n.tag in ("h1", "p", "strong", "span")]
+    language = "en" if str(label).startswith("en/") else "ru"
+    stories = doc.classes("case-story")
+    pairs = [(child.tag, child.text()) for story in stories for phase in story.children for child in phase.children]
+    labels = ("Context", "Mandate", "My contribution") if language == "en" else ("Ситуация", "Задача", "Мой вклад")
+    if (len(stories) != 1 or stories[0].tag != "dl" or tuple(t for tag, t in pairs if tag == "dt") != labels
+            or [tag for tag, _ in pairs] != ["dt", "dd"] * 3 or any(len(t.split()) < 3 for tag, t in pairs if tag == "dd")):
+        note(f"Дефект {label}: требуются три смысловые пары ситуации, задачи и личного вклада")
+    result = summaries[0].text() if summaries else ""
+    expected_label = "Outcome" if language == "en" else "Результат"
+    labels_out = doc.classes("case-outcome-label")
+    if len(labels_out) != 1 or labels_out[0].text() != expected_label:
+        note(f"Дефект {label}: требуется обозначить результат в верхнем блоке")
+    metadata = [n.attrs.get("content", "") for n in doc.elements if n.tag == "meta"
+                and (n.attrs.get("name") == "description" or n.attrs.get("property") == "og:description")]
+    graph = [entity for n in doc.elements if n.tag == "script" and n.attrs.get("type") == "application/ld+json"
+             for entity in json.loads(n.text()).get("@graph", []) if entity.get("@type") == "CreativeWork"]
+    # The reader's outcome is also the snippet. Control labels and figure text belong in the body.
+    repeated = [part.casefold().strip() for part in re.split(r"[.!?]+(?:\s+|$)", result) if len(part.strip()) > 16]
+    polluted = ("Открыть страницу проекта" in result or "Open case study" in result or len(set(repeated)) < len(repeated))
+    if polluted or metadata != [result, result] or len(graph) != 1 or graph[0].get("description") != result:
+        note(f"Дефект {label}: сниппет и разметка должны содержать ровно один авторский результат")
+    texts = [" ".join(n.text().casefold().split()).rstrip(".!?") for n in blocks if n.tag in ("h1", "p", "dd", "strong", "span")]
     counts = Counter(t for t in texts if t)
     if any(number > 1 for number in counts.values()):
         note(f"Дефект {label}: повтор текста в видимой статье")
+
+
+def check_case_exhibits():
+    # A chart is a rendering of its existing client result. Both values must be traceable to that text.
+    benchmarks = {"case-yandex-client-development": ((130, 115), 150), "case-b2b-saas": ((24, 120), 120)}
+    price_case = "case-nationwide-price-monitoring"
+    illustrated = set(PATHWAYS) | set(benchmarks) | {price_case}
+    reused = {"case-glonass-office", "case-glonass-incentives", "case-developer-workforce",
+              "case-it-pricing-benchmark", "case-rocket-vet-forms"}
+    proof_figure = re.compile(r'<figure class="proof-visual(?: [^"]*)?">.*?</figure>', re.S)
+    for prefix in ("", "en/"):
+        catalogues = []
+        for view in ("", "career/"):
+            markup = read(prefix + view + "index.html")
+            catalogues.append({re.search(r'<details\b[^>]*\bid="([^"]+)"', m[0])[1]: m[0] for m in CARDS.finditer(markup)})
+        for key in CASE_IDS - {SPECIAL}:
+            label = prefix + case_path(key)
+            standalone = read(label + "index.html")
+            main_card = catalogues[0][key]
+            if key in reused:
+                proof = [proof_figure.findall(markup) for markup in (main_card, catalogues[1][key], standalone)]
+                if len(proof[0]) != 1 or not proof[0] == proof[1] == proof[2]:
+                    note(f"Дефект {label}: исходная схема должна совпадать в каталогах и на отдельной странице")
+            originals = [EXHIBIT.findall(x) for x in (main_card, catalogues[1][key], standalone)]
+            if originals[0] != originals[1] or originals[0] != originals[2] or len(originals[0]) != int(key in illustrated):
+                note(f"Дефект {label}: иллюстрация должна совпадать в обоих каталогах и на странице кейса")
+                continue
+            if key not in illustrated:
+                continue
+            for html_card in (main_card, catalogues[1][key]):
+                card_doc = Document(html_card)
+                slots = card_doc.classes("fact--visual")
+                exhibit = card_doc.classes("case-exhibit")
+                if (len(slots) != 1 or len(exhibit) != 1 or not slots[0].has_class("case-exhibit-slot")
+                        or not exhibit[0].within(slots[0])):
+                    note(f"Дефект {label}: диаграмме требуется одно отдельное поле на всю ширину")
+            fig = Document(originals[0][0])
+            headings = [n.text() for n in fig.elements if n.tag == "figcaption"]
+            raw_text = lambda value: re.sub(r"[^\w%]+", "", value.casefold())
+            summary = Document(standalone).classes("case-study-summary")[0].text()
+            if raw_text(fig.classes("case-exhibit")[0].text()) in raw_text(summary):
+                note(f"Дефект {label}: текст диаграммы продублирован в поисковом сниппете")
+            source = Document(EXHIBIT.sub("", main_card))
+            result = source.classes("fact--result")[0].text()
+            if len(headings) != 1 or not headings[0]:
+                note(f"Дефект {label}: у иллюстрации требуется подпись")
+            if key == price_case:
+                squares = [n for grid in fig.classes("price-register-grid") for n in grid.children if n.tag == "path"]
+                fields = [n for group in fig.classes("price-quote-fields") for n in group.children if n.tag == "li" and n.text()]
+                criteria = [n for group in fig.classes("price-source-criteria") for n in group.children if n.tag == "li" and n.text()]
+                record = [n.text() for count in fig.classes("price-study-count") for n in count.children if n.tag == "strong"]
+                if (len(squares) != 1 or squares[0].attrs.get("d", "").count("M") != 109 or record != ["109"]
+                        or "109" not in source.classes("case-context")[0].text() or len(fields) != 4 or len(criteria) != 4):
+                    note(f"Дефект {label}: проверьте 109 записей исследования, четыре поля наблюдения и четыре критерия")
+                continue
+            if key not in benchmarks:
+                if len([n for n in fig.elements if n.tag == "li"]) != 3:
+                    note(f"Дефект {label}: для схемы решения требуются три шага")
+                continue
+            amounts, ceiling = benchmarks[key]
+            rows = [n for n in fig.elements if n.tag == "li"]
+            if len(rows) != len(amounts):
+                note(f"Дефект {label}: сопоставьте число рядов диаграммы с исходным результатом")
+                continue
+            for row, amount in zip(rows, amounts):
+                values = [n.text() for n in row.children if n.tag == "em"]
+                widths = [re.fullmatch(r"width:([\d.]+)%", n.attrs.get("style", "")) for n in row.descendants() if n.tag == "i"]
+                expected = str(amount) + ("%" if key == "case-yandex-client-development" else "")
+                if not re.search(r"(?<!\d)" + expected + r"(?!\d)", result) or values != [expected]:
+                    note(f"Дефект {label}: подпись диаграммы должна совпадать с исходным результатом")
+                if len(widths) != 1 or not widths[0] or abs(float(widths[0][1]) - amount / ceiling * 100) > .011:
+                    note(f"Дефект {label}: столбец должен начинаться с нуля и отражать значение на общей шкале")
 
 
 def check_portfolio_metric(lang, source, doc):
@@ -588,7 +682,12 @@ def check_search_pages():
             check_case_summary(doc, page.relative_to(ROOT))
         if section == "services/transformation/":
             lang = "en" if path.startswith("en/") else "ru"
-            check_portfolio_metric(lang, json.loads(read("services/content.json"))["transformation"][lang], doc)
+            source = json.loads(read("services/content.json"))["transformation"][lang]
+            check_portfolio_metric(lang, source, doc)
+            proof = next((entry[2] for entry in source["proof"] if entry[0] == "case-rocket-it-strategy"), "")
+            leadership = r"руковожу командой примерно из 20 специалистов" if lang == "ru" else r"I lead a team of about 20 specialists"
+            if not re.search(leadership, proof, re.I) or not any(re.search(leadership, n.text(), re.I) for n in doc.elements if n.tag == "p"):
+                note(f"Дефект {url}: требуется личная роль руководителя команды и приблизительная численность")
         if section == "" or section.startswith("services/"):
             graphs = [json.loads(n.text()) for n in doc.elements
                       if n.tag == "script" and n.attrs.get("type") == "application/ld+json"]
@@ -638,6 +737,20 @@ def check_search_pages():
 
 
 
+def check_partner_note(rel, html):
+    notes = {"career/index.html": "RocketTech – один из партнёров моей независимой практики",
+             "en/career/index.html": "RocketTech is one of my independent consulting partners"}
+    # Keep the legacy external links into the home and career anchors working.
+    public_copy = re.sub(r' id="(?:case-rockettech-portfolio|experience-rockettech)"', "", html)
+    if rel in notes:
+        notice = '<p class="career-partner-delivery">' + notes[rel] + '</p>'
+        if public_copy.count(notice) != 1:
+            note(f"Дефект {rel}: требуется одна справка о партнёре практики")
+        public_copy = public_copy.replace(notice, "")
+    if re.search(r"rocket[\s-]*tech|rocktech\.me", public_copy, re.I):
+        note(f"Дефект {rel}: бренд партнёра вне справки о независимой практике")
+
+
 def check_public_boundaries(rel, markup):
     doc = Document(markup)
     robots = {v.strip().lower() for n in doc.elements if n.attrs.get("name") == "robots"
@@ -657,8 +770,11 @@ if (ROOT / "files/CV_Babadzhanyan_RU_2026-10.pdf").read_bytes() != (ROOT / "file
     note("Дефект исторического адреса резюме: требуется текущая русская версия PDF")
 
 check_search_pages()
+check_case_exhibits()
 for page in [p for p in ROOT.rglob("*.html") if ".git" not in p.parts]:
-    check_links(ROOT, page, page.read_text(encoding="utf-8"))
+    html = page.read_text(encoding="utf-8")
+    check_links(ROOT, page, html)
+    check_partner_note(page.relative_to(ROOT).as_posix(), html)
 
 if "--self-check" in sys.argv:
     start = len(defects)
@@ -677,6 +793,13 @@ if "--self-check" in sys.argv:
 
     try:
         editorial = '<article class="case-study"><h1>Project</h1><p class="case-study-summary">Outcome</p><section><p>Action</p></section></article>'
+        case_html = read("cases/nationwide-price-monitoring/index.html")
+        case_check = lambda markup: check_case_summary(Document(markup), "cases/nationwide-price-monitoring/index.html")
+        detects("пропуск задачи STAR", case_check, case_html, "<dt>Задача</dt>", "<span>Задача</span>", "три смысловые пары")
+        detects("повтор заголовка в сниппете", case_check, case_html, '<meta name="description" content="',
+                '<meta name="description" content="Повтор заголовка. ', "один авторский результат")
+        detects("бренд партнёра в метаданных", lambda markup: check_partner_note("index.html", markup),
+                '<meta name="description" content="Practice">', "Practice", "With RocketTech", "бренд партнёра вне справки")
         detects("дубль вывода", lambda markup: check_case_summary(Document(markup), "case"), editorial,
                 ">Action<", ">Outcome<", "повтор текста")
         metric = "≈ $1m"

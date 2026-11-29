@@ -285,3 +285,147 @@ body.refined.portfolio.editorial-site #contact .home-reading-contact-link>svg:no
   }
   body.refined.portfolio.editorial-site .hero-proof { grid-column: 1 / -1; }
 }
+
+/* Decision exhibits work in both the full article and the catalogue dialog. */
+figure.case-exhibit {
+  margin: 14px 0;
+  padding: clamp(16px, 2.5vw, 26px);
+  border-radius: 8px;
+  background: #edf3ee;
+  color: #193b2c;
+  text-align: start;
+}
+figure.case-exhibit figcaption { margin: 0 0 14px; color: #183f2e; font: 600 1.1rem/1.28 "Source Sans Pro", Arial, sans-serif; }
+figure.case-exhibit :is(ol, ul) { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+figure.case-exhibit ol { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+figure.case-exhibit li, .case-study figure.case-exhibit li + li { min-width: 0; margin: 0; padding: 0; }
+figure.case-exhibit ol li { display: grid; gap: 5px; align-content: start; }
+figure.case-exhibit svg { display: block; fill: #edf3ee; stroke: #275940; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.55; margin: 0 0 3px; }
+figure.case-exhibit b { color: #1d4231; font: 600 1rem/1.25 "Source Sans Pro", Arial, sans-serif; }
+figure.case-exhibit small { color: #344c40; font: 400 1rem/1.35 "Source Sans Pro", Arial, sans-serif; overflow-wrap: break-word; }
+figure.case-comparison li { display: grid; grid-template-columns: minmax(8rem, .9fr) minmax(4rem, 1.7fr) minmax(3rem, auto); gap: 12px; align-items: center; }
+figure.case-comparison em { color: #193b2c; font: 600 1.1rem/1.2 "Source Sans Pro", Arial, sans-serif; text-align: end; font-variant-numeric: tabular-nums; }
+.case-scale { display: flex; height: 14px; background: #d8e4da; border-radius: 3px; overflow: hidden; }
+.case-scale i { display: block; height: 100%; background: #2b6145; }
+.case-target .case-scale i { background: repeating-linear-gradient(125deg, #6c8e78 0 4px, #c2d5c6 4px 8px); }
+@media (max-width: 38rem) {
+  figure.case-exhibit ol { grid-template-columns: 1fr; gap: 12px; }
+  figure.case-exhibit ol li { grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; }
+  figure.case-exhibit svg { grid-row: span 2; }
+  figure.case-exhibit small { grid-column: 2; }
+  figure.case-comparison li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  figure.case-comparison .case-scale { grid-row: 2; grid-column: 1 / -1; }
+}
+@media print { figure.case-exhibit { break-inside: avoid; print-color-adjust: exact; } }
+
+/* The same price study can sit in a narrow dialog or a full article. */
+figure.price-study-figure {
+  container-type: inline-size;
+  background: #edf3ee;
+  padding: clamp(14px, 3vw, 24px);
+}
+figure.price-study-figure figcaption {
+  margin-block: 0 16px;
+  font-size: 1.15rem;
+}
+.price-study-layout {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.price-study-register, .price-study-quote {
+  border-radius: 6px;
+  padding: clamp(14px, 2vw, 20px);
+}
+.price-study-register { background: #123c30; color: #fff; }
+.price-study-count {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.price-study-count strong {
+  color: #fff;
+  font: 600 clamp(2.55rem, 6vw, 3.5rem)/1 "Source Serif 4", Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+figure.price-study-figure .price-register-grid {
+  width: 38%;
+  max-width: 106px;
+  height: auto;
+  margin: 0;
+  stroke: none;
+  fill: #a9cbb8;
+}
+.price-register-label, .price-quote-heading, .price-decision-heading {
+  display: block;
+  font: 600 1.04rem/1.25 "Source Sans Pro", Arial, sans-serif;
+}
+.price-register-label { margin-top: 5px; color: #fff; }
+figure.price-study-figure .price-study-note,
+figure.price-study-figure .price-quote-channel {
+  margin: 8px 0 0;
+  font: 400 1rem/1.32 "Source Sans Pro", Arial, sans-serif;
+}
+figure.price-study-figure .price-study-note { color: #dbeae0; }
+.price-study-quote { background: #fff; color: #183f2e; }
+figure.price-study-figure .price-quote-channel { color: #425b4b; }
+figure.price-study-figure .price-quote-fields,
+figure.price-study-figure .price-source-criteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0 0;
+}
+figure.case-exhibit.price-study-figure .price-quote-fields li,
+figure.price-study-figure .price-source-criteria li {
+  padding: 4px 8px;
+  margin: 0;
+  border-radius: 4px;
+  background: #edf3ee;
+  color: #183f2e;
+  font: 600 .96rem/1.26 "Source Sans Pro", Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+.price-study-decision { padding: 15px 0 0; color: #183f2e; }
+figure.price-study-figure .price-source-criteria {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin-top: 10px;
+}
+figure.price-study-figure .price-source-criteria li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+figure.price-study-figure .price-source-criteria svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  fill: none;
+  stroke: #275940;
+  stroke-width: 1.6;
+}
+@container (min-width: 38rem) {
+  figure.price-study-figure .price-source-criteria { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 34rem) {
+  .price-study-layout { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+}
+@media print {
+  .price-study-register { print-color-adjust: exact; }
+}
+figure.case-exhibit { container: case-figure / inline-size; }
+figure.case-exhibit .case-axis { display: block; margin-top: 10px; color: #455f50; font-size: .88rem; }
+@container case-figure (max-width: 32rem) {
+  figure.case-exhibit ol { grid-template-columns: 1fr; gap: 12px; }
+  figure.case-exhibit ol li { grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; }
+  figure.case-exhibit ol svg { grid-row: span 2; }
+  figure.case-exhibit ol small { grid-column: 2; }
+  figure.case-comparison li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+  figure.case-comparison .case-scale { grid-row: 2; grid-column: 1 / -1; }
+}
