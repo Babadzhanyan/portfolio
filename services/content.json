@@ -34,7 +34,8 @@
       ],
       "ask": "Какое направление роста вы оцениваете?",
       "brief": "Для первого разговора достаточно назвать варианты, которые рассматриваете, и срок инвестиционного решения",
-      "contact": "Хочу обсудить стратегию роста"
+      "contact": "Хочу обсудить стратегию роста",
+      "search_title": "Стратегия роста и выбор рынков для инвестиций"
     },
     "en": {
       "name": "Growth strategy",
@@ -70,7 +71,8 @@
       ],
       "ask": "Which growth opportunity are you evaluating?",
       "brief": "Share the options under consideration and the date of your investment decision",
-      "contact": "I’d like to discuss a growth strategy project"
+      "contact": "I’d like to discuss a growth strategy project",
+      "search_title": "Growth strategy and market entry consulting"
     }
   },
   "deals": {
@@ -108,7 +110,8 @@
       ],
       "ask": "Вы покупаете или продаёте бизнес?",
       "brief": "Укажите отрасль, стадию переговоров и ближайшее решение. Название компании можно обсудить при знакомстве",
-      "contact": "Хочу обсудить сопровождение сделки"
+      "contact": "Хочу обсудить сопровождение сделки",
+      "search_title": "Сопровождение сделок M&A, оценка бизнеса и due diligence"
     },
     "en": {
       "name": "M&A advisory",
@@ -144,7 +147,8 @@
       ],
       "ask": "Are you evaluating an acquisition or preparing a sale?",
       "brief": "Share the sector, the stage of discussions and the next decision. We can discuss the company’s identity in person",
-      "contact": "I’d like to discuss M&A advisory"
+      "contact": "I’d like to discuss M&A advisory",
+      "search_title": "M&A advisory, business valuation and due diligence"
     }
   },
   "efficiency": {
@@ -187,7 +191,8 @@
       ],
       "ask": "Какой процесс вы хотите улучшить?",
       "brief": "Назовите показатель, который вас беспокоит, и участок, за который отвечает ваша команда",
-      "contact": "Хочу обсудить операционную эффективность"
+      "contact": "Хочу обсудить операционную эффективность",
+      "search_title": "Операционная эффективность и управление маржинальностью"
     },
     "en": {
       "name": "Operational improvement",
@@ -228,7 +233,8 @@
       ],
       "ask": "Which process is falling short?",
       "brief": "Share the metric you want to improve and the operation your team is responsible for",
-      "contact": "I’d like to discuss an operational improvement project"
+      "contact": "I’d like to discuss an operational improvement project",
+      "search_title": "Operations consulting and margin improvement"
     }
   },
   "transformation": {
@@ -266,7 +272,8 @@
       ],
       "ask": "Какой портфель предстоит реализовать?",
       "brief": "Расскажите, какие проекты уже идут, кто принимает решения и где требуется ваше ближайшее вмешательство",
-      "contact": "Хочу обсудить управление портфелем проектов"
+      "contact": "Хочу обсудить управление портфелем проектов",
+      "search_title": "Офис трансформации и управление портфелем проектов"
     },
     "en": {
       "name": "Transformation and PMO",
@@ -302,7 +309,8 @@
       ],
       "ask": "Which portfolio needs delivery leadership?",
       "brief": "Tell me which initiatives are under way, who owns the decisions and where progress has stalled",
-      "contact": "I’d like to discuss portfolio delivery"
+      "contact": "I’d like to discuss portfolio delivery",
+      "search_title": "Transformation office and project portfolio management"
     }
   }
 }

@@ -1,6 +1,7 @@
 """Render bilingual service pages and their links on the two portfolio homepages."""
 import argparse
 import json
+import re
 from html import escape
 from pathlib import Path
 from urllib.parse import quote
@@ -44,7 +45,7 @@ def page(slug, lang):
     url_ru, url_en = PUBLIC + path, PUBLIC + "en/" + path
     url = url_en if en else url_ru
     alt_path = "../../../" + path if en else "../../en/" + path
-    title = f"{data['name']}, {label['name']}"
+    title = f"{data['search_title']} | {label['name']}"
     description = data["lead"]
     share = PUBLIC + f"share-portfolio-{lang}-20261121.jpg"
     mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(data["name"])
@@ -63,7 +64,10 @@ def page(slug, lang):
         ]
     }
     outputs = "".join(f"<li><h3>{escape(name)}</h3><p>{escape(detail)}</p></li>" for name, detail in data["outputs"])
-    examples = "".join(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="../../?areas={slug}#{key}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>' for key, name, detail in data["proof"])
+    examples = []
+    for key, name, detail in data["proof"]:
+        href = "../../cases/product-mix-margin/" if key == "case-rocket-margin" else f"../../?areas={slug}#{key}"
+        examples.append(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="{href}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>')
     related = "".join(f'<a href="../{key}/">{escape(val[lang]["name"])}</a>' for key, val in FACTS.items() if key != slug)
     alternate = "ru" if en else "en"
     language_links = "".join(
@@ -100,7 +104,7 @@ def page(slug, lang):
 <figure class="service-evidence">{icon(slug)}<strong>{escape(data["metric"])}</strong><figcaption>{escape(data["caption"])}</figcaption></figure>
 </div>
 <section class="service-scope"><h2>{label["outputs"]}</h2><ul>{outputs}</ul></section>
-<section class="service-proof"><h2>{label["proof"]}</h2><ul>{examples}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>
+<section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>
 <section class="service-contact" id="contact"><div><h2>{escape(data["ask"])}</h2><p>{escape(data["brief"])}</p></div>
 <div class="service-actions"><a class="service-button" data-event="contact_click" data-channel="telegram" data-placement="service-{slug}" href="{tg}">{label["telegram"]}</a><a data-event="contact_click" data-channel="email" data-placement="service-{slug}" href="{mail}">{label["email"]}</a></div></section>
 </div></main>
@@ -134,7 +138,19 @@ def main():
         if not sep or end not in tail:
             raise ValueError(f"Service section markers missing from {home}")
         content = before + start + "\n" + offers(lang) + "\n" + end + tail.split(end, 1)[1]
-        pages = {home: content}
+        # The catalogue dialog and printable case share the same accessible chart.
+        article = (folder / "cases/product-mix-margin/index.html").read_text()
+        figure = re.search(r'<figure class="pnl-waterfall" id="pnl-waterfall">.*?</figure>', article, re.S)
+        if not figure:
+            raise ValueError("Management P&L case is missing its waterfall")
+        chart = figure[0].replace(' id="pnl-waterfall"', '', 1)
+        career = folder / "career/index.html"
+        pages = {home: content, career: career.read_text()}
+        for path, markup in pages.items():
+            pages[path], count = re.subn(r'(<!-- case waterfall -->).*?(<!-- /case waterfall -->)',
+                                         lambda match: match[1] + chart + match[2], markup, flags=re.S)
+            if count != 1:
+                raise ValueError(f"Expected one P&L chart in {path}")
         for slug in FACTS:
             pages[folder / "services" / slug / "index.html"] = page(slug, lang)
         for target, html in pages.items():

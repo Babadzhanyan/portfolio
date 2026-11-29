@@ -78,4 +78,16 @@
   <url>
     <loc>https://babadzhanyan.github.io/portfolio/blog/proverka-prognoza-prodavtsa/</loc>
   </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/product-mix-margin/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
+  </url>
+  <url>
+    <loc>https://babadzhanyan.github.io/portfolio/en/cases/product-mix-margin/</loc>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/cases/product-mix-margin/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/" />
+  </url>
 </urlset>
