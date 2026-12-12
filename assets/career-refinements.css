@@ -249,3 +249,73 @@
     }
   }
 }
+
+/* Shared language choices, keyboard and touch targets on both career pages. */
+@media screen {
+  body.career.design-system {
+    --career-target: 44px;
+    --career-ring: var(--forest-deep, #0b3729);
+  }
+  body.career.design-system :is(a,button,summary,[tabindex]):focus-visible {
+    outline: 3px solid var(--career-ring) !important;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px var(--paper, white);
+    scroll-margin-block: 100px;
+  }
+  body.career.design-system .career-document .resume-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+    gap: 6px 10px;
+  }
+  body.career.design-system .career-document .resume-actions a {
+    display: inline-flex;
+    min-height: var(--career-target);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 10px 14px;
+    font-size: 15px;
+    line-height: 1.3;
+    white-space: normal;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+  }
+  body.career.design-system .career-document .resume-actions .btn {
+    color: var(--paper);
+    background-color: var(--forest);
+    border: 1px solid var(--forest);
+    font-weight: 600;
+  }
+  body.career.design-system .career-document .resume-actions .btn.cv-alt {
+    background: var(--paper);
+    color: var(--forest-deep);
+  }
+  body.career.design-system .career-document .resume-actions .btn:is(:hover, :focus-visible) {
+    background: var(--forest-deep);
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  body.career.design-system .resume-actions .career-profile-link {
+    grid-column: 1 / -1;
+    text-underline-offset: .2em;
+  }
+  body.career.design-system #projects .career-project-open {
+    min-height: var(--career-target);
+    display: inline-flex;
+    align-items: center;
+  }
+  @media (max-width: 520px) {
+    body.career.design-system .career-document .resume-actions {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.career.design-system .resume-actions a,
+    body.career.design-system .career-project-card { transition: none; transform: none; }
+  }
+}
