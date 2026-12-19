@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from nbsp import typeset
-from build_cases import CARDS, SPECIAL, full_case_page, case_page, case_path, link_catalogue, sitemap_with_cases
+from build_cases import CARDS, SPECIAL, full_case_page, case_page, case_path, link_catalogue, sitemap_with_cases, telegram_link
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
@@ -184,7 +184,13 @@ def main():
             raise ValueError("Duplicate case address")
         for key, data in cards.items():
             if key == SPECIAL:
-                pages[folder / case_path(key) / "index.html"] = full_case_page(article, data)
+                link = telegram_link(lang, PUBLIC + ("en/" if lang == "en" else "") + case_path(key))
+                details = full_case_page(article, data)
+                details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>)?</header>',
+                                         lambda match: match[1] + link + "</header>", details, flags=re.S)
+                if count != 1:
+                    raise ValueError("Missing or duplicate P&L introduction")
+                pages[folder / case_path(key) / "index.html"] = details
             else:
                 pages[folder / case_path(key) / "index.html"] = case_page(data, lang, PUBLIC, FACTS, LABELS[lang]['name'], document)
         if lang == "en":

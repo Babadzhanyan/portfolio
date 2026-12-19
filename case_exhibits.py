@@ -5,6 +5,15 @@ from price_monitor_exhibit import price_monitor_exhibit
 
 # Short labels keep the same decision legible in the catalogue dialog and on a case page.
 PATHWAYS = {
+    "case-uzbek-bank-kpi": (
+        ("Как банк отслеживает отклонения", "Цель банка", "Какие показатели определяют результат", "22 направления", "Какой вклад даёт каждое подразделение", "Единый отчёт", "Где факт расходится с планом"),
+        ("How the bank tracks performance", "Bank goals", "Which measures drive results", "22 business lines", "How each unit contributes", "One report", "Where performance differs from plan")),
+    "case-taxi-launch-model": (
+        ("Как условия для водителя влияют на парк", "Условия работы", "Варианты вознаграждения водителя", "Одна поездка", "Выручка и затраты на поездку", "Весь парк", "Объём поездок и расходы парка"),
+        ("How driver pay affects fleet economics", "Driver incentives", "Alternative pay structures", "One trip", "Revenue and cost per trip", "Fleet", "Trip volume and operating costs")),
+    "case-yandex-sales-efficiency": (
+        ("Расчётный сценарий роста продаж", "Масштаб аудита", "Более 70 продавцов", "Время вне продаж", "Снижение доли на 10 п. п.", "Потенциал выручки", "Рост на 2,5%, или $30 млн в год"),
+        ("Modelled sales growth scenario", "Time audit", "More than 70 salespeople", "Time outside sales", "Share falls by 10 percentage points", "Revenue potential", "2.5% growth, or $30m a year")),
     "case-ai-recruitment": (
         ("Воронка отбора, разработанная за неделю", "Поиск", "Около 30 профильных кандидатов", "Практическая работа", "Единое задание по кадровой аналитике", "Интервью", "Отбор работ по 36 критериям"),
         ("An assessment process built in one week", "Sourcing", "About 30 specialist candidates", "Work sample", "One workforce analytics assignment", "Interviews", "Work assessed against 36 criteria to shortlist candidates")),
@@ -30,6 +39,18 @@ PATHWAYS = {
 
 # Three 24-unit line drawings per case, shared by both languages and all surfaces.
 SYMBOLS = {
+    "case-uzbek-bank-kpi": (
+        "M2 9l10-6 10 6H2Zm2 11h16M6 12v5m6-5v5m6-5v5",
+        "M9 3h6v5H9ZM12 8v5M5 16v-3h14v3M2 16h6v5H2Zm14 0h6v5h-6Z",
+        "M3 4h18v16H3ZM7 15l3-4 3 2 4-5M7 8h1"),
+    "case-taxi-launch-model": (
+        "M3 6h18v13H3ZM8 10h8m-8 5h4m4 0h1",
+        "M4 10l2-6h12l2 6m-15 8v2m14-2v2M3 10h18v8H3ZM6 14h2m8 0h2",
+        "M3 7l2-4h13l2 4M2 8h19v4H2ZM5 16l2-3h11l2 3M4 16h18v5H4ZM7 19h1m10 0h1"),
+    "case-yandex-sales-efficiency": (
+        "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6v6l4 2",
+        "M3 5h18v5H3ZM3 14h12v5H3Z",
+        "M4 3v17h17M8 16v-3m5 3V9m5 7V5"),
     "case-ai-recruitment": (
         "M16.5 16.5 22 22M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM6 14q4-5 8 0",
         "M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM4 8h16M8 17v-3m4 3v-6m4 6v-4",
