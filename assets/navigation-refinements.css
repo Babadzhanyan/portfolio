@@ -1,3 +1,4 @@
+html:has(body.editorial-site) { scroll-padding-top: var(--nav-height, 64px); }
 /* Keep navigation and its feedback inside the same gutter on every page. */
 body.editorial-site .site-nav .wrap {
   padding-inline: var(--pad);
@@ -164,6 +165,9 @@ html:has(#industryDialog[open]) { overflow: hidden; }
     padding-inline: 4px;
   }
 }
+@media (max-width: 374px) {
+  body.refined.portfolio.editorial-site #services.has-selection .stream-tab .stream-tab-count { display: none; }
+}
 /* A horizontal phone keeps one compact filter row above the results. */
 @media (min-width: 641px) and (max-width: 900px) and (max-height: 500px) {
   body.refined.portfolio.editorial-site #services:is(.has-selection, .industry-choosing) .industry-mobile-toggle {
@@ -172,10 +176,29 @@ html:has(#industryDialog[open]) { overflow: hidden; }
     align-items: center;
     min-height: 44px;
   }
-  body.refined.portfolio.editorial-site #services:is(.has-selection, .industry-choosing) .catalogue-controls {
-    padding-block: 4px;
+}
+@media (min-width: 520px) and (max-width: 1100px) and (max-height: 500px) {
+  body.editorial-site .site-nav .wrap { height: 48px; }
+  body.editorial-site { --nav-height: 48px; }
+  body.refined.portfolio.editorial-site #services.has-selection .catalogue-controls { padding-block: 4px; }
+  body.refined.portfolio.editorial-site #services.has-selection .stream-tabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
   }
-  body.refined.portfolio.editorial-site #services .catalogue-toolbar { margin-bottom: var(--space-label); }
+  body.refined.portfolio.editorial-site #services.has-selection .stream-tab {
+    display: block;
+    padding: 4px;
+    text-align: center;
+    line-height: 1.24;
+    min-height: 44px;
+  }
+  body.refined.portfolio.editorial-site #services.has-selection .stream-tab-name { font-size: clamp(.75rem, 2.25vw, .875rem); }
+  body.refined.portfolio.editorial-site #services.has-selection .stream-tab-count { display: none; }
+  body.refined.portfolio.editorial-site #services .catalogue-toolbar { margin-bottom: 6px; }
+  body.refined.portfolio.editorial-site #catalogueResults .case-card > summary { padding-block: 12px; }
+  body.refined.portfolio.editorial-site #catalogueResults .case-title { margin: 0; font-size: 18px; }
+  body.refined.portfolio.editorial-site #catalogueResults .case-context { margin-top: 6px; }
+  body.refined.portfolio.editorial-site #catalogueResults .case-more { padding-top: 8px; }
 }
 @media (max-width: 900px) and (max-height: 420px) {
   body.editorial-site .site-nav .nav-links.open {

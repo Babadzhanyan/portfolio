@@ -33,7 +33,18 @@ body.editorial-site #profile h1 {
   line-height: var(--leading-display);
 }
 body.editorial-site #top.hero h1 { font-size: var(--type-hero); }
-body.editorial-site main h2 > .section-title-text {
+body.editorial-site #top .practice-kicker { text-wrap: balance; }
+@supports (font-size: 1cqi) {
+    .portfolio #top .hero-copy { container-type: inline-size; }
+    body.editorial-site #top.hero h1 {
+      font-size: clamp(1.875rem,10.6cqi,var(--type-hero));
+      line-height: 1.045;
+    }
+    html[lang="en"] body.editorial-site #top.hero h1 {
+      font-size: clamp(1.85rem,9.5cqi,var(--type-hero));
+    }
+  }
+  body.editorial-site main h2 > .section-title-text {
   display: block;
   font-size: var(--type-section);
   line-height: var(--leading-heading);
