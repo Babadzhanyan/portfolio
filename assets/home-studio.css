@@ -258,4 +258,34 @@ body.portfolio #top .practice-label::first-letter { text-transform: uppercase; }
   @media print {
     body.refined.portfolio.editorial-site #advisory, body.portfolio #advisory .practice-offer, body.portfolio #advisory .practice-offer p { background: white; color: #18251f; }
   }
-  
+
+body.portfolio.editorial-site #about .practice-example-links a {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--editorial-forest);
+}
+body.portfolio.editorial-site #about :is(.practice-example-links a, .portfolio-case-link):is(:hover, :focus-visible) {
+  background: #edf3ee;
+  border-radius: 6px;
+}
+@media (max-width: 22.5rem) {
+  body.portfolio.editorial-site #contact .contact-shell { padding-inline: 16px; }
+  body.portfolio.editorial-site #contact .home-reading-contact-link { padding-inline: 12px; gap: 10px; }
+}
+@media (orientation: landscape) and (max-height: 430px) and (min-width: 510px) and (max-width: 989px) {
+  body.refined.portfolio.editorial-site .hero { padding-block-start: 14px; }
+  body.refined.portfolio.editorial-site #top.hero .hero-copy { --type-hero: clamp(2rem,4vw,2.125rem); }
+  body.refined.portfolio.editorial-site .hero h1 { margin-bottom: 10px; }
+  body.refined.portfolio.editorial-site .hero-lead { max-width: 62ch; font-size: 1rem; line-height: 1.37; }
+  body.refined.portfolio.editorial-site .hero-actions { margin-top: 12px; gap: 5px 12px; }
+  body.refined.portfolio.editorial-site .hero-actions :is(.btn:first-child, .hero-projects-link) { min-height: 44px; padding-block: 9px; width: auto; }
+}
+body.portfolio.editorial-site #advisory .practice-guide {
+  margin: 10px 0 0;
+  color: #d3e4da;
+  font-size: 1.03rem;
+  line-height: 1.42;
+}

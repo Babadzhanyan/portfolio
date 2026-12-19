@@ -105,3 +105,15 @@ body.design-system.post .example-calculation .post-table {
   padding-inline: 0;
   max-width: 100%;
 }
+
+@media (max-width: 34rem) {
+  .example-calculation .post-table :is(table, thead, tbody) { display: block; width: 100%; }
+  .example-calculation .post-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 3.25rem; gap: 4px 10px; padding: 12px; }
+  .example-calculation .post-table :is(th, td) { padding: 0; border: 0; text-align: left; }
+  .example-calculation .post-table :is(th, td):last-child { grid-column: 1 / -1; color: #45554d; font-size: .92em; }
+  .example-calculation .post-table .num { text-align: right; font-variant-numeric: tabular-nums; justify-self: end; }
+  .example-calculation .post-table thead tr { grid-template-columns: minmax(0, 1fr) auto; background: #edf3ee; border-radius: 6px; }
+  .example-calculation .post-table td:first-child { font-weight: 600; }
+  .example-calculation .post-table tbody tr:last-child { background: #edf3ee; border-radius: 6px; }
+  .example-calculation .post-table tbody tr:last-child td { border: 0; }
+}
