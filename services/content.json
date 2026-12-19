@@ -2,7 +2,7 @@
   "strategy": {
     "ru": {
       "name": "Стратегия роста",
-      "question": "В какой рынок, продукт или канал направить инвестиции?",
+      "question": "В какие рынки, продукты и каналы продаж инвестировать?",
       "lead": "Помогаю собственнику и генеральному директору выбрать, куда вкладывать капитал. Сопоставляю рынки, спрос и экономику вариантов в одной модели",
       "outputs": [
         [
@@ -78,7 +78,7 @@
   "deals": {
     "ru": {
       "name": "Сопровождение сделок M&A",
-      "question": "Сколько стоит бизнес и на каких условиях заключать сделку?",
+      "question": "Сколько стоит бизнес и о каких условиях договориться?",
       "lead": "Помогаю покупателю обосновать цену и условия оплаты, а собственнику подготовить бизнес к продаже. В начале проекта согласуем сторону сделки, критерии решения и состав проверки",
       "outputs": [
         [
@@ -196,7 +196,7 @@
     },
     "en": {
       "name": "Operational improvement",
-      "question": "What is holding back output, productivity or margins?",
+      "question": "Where can you raise output or improve margins?",
       "lead": "I work with operations leaders to identify losses and choose changes on the shop floor or in support functions. We agree on a baseline and how to verify the impact",
       "outputs": [
         [
@@ -240,7 +240,7 @@
   "transformation": {
     "ru": {
       "name": "Трансформация и проектный офис",
-      "question": "Как довести портфель инициатив до внедрения?",
+      "question": "Как довести изменения от решения совета директоров до внедрения?",
       "lead": "Помогаю руководителю перевести стратегию в портфель проектов. Беру на себя управление реализацией, согласую решения с заказчиком и работаю вместе с функциональными и техническими командами",
       "outputs": [
         [
@@ -277,7 +277,7 @@
     },
     "en": {
       "name": "Transformation and PMO",
-      "question": "How do you get a portfolio of initiatives into operation?",
+      "question": "How do you turn board decisions into changes on the ground?",
       "lead": "I help executives turn strategy into a portfolio of projects. I lead delivery, work through trade-offs with the sponsor and coordinate business and technical teams",
       "outputs": [
         [

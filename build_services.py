@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from nbsp import typeset
-from build_cases import SPECIAL, case_page, case_path, link_catalogue, sitemap_with_cases
+from build_cases import CARDS, SPECIAL, full_case_page, case_page, case_path, link_catalogue, sitemap_with_cases
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
@@ -21,22 +21,23 @@ LABELS = {
                nav="Навигация", legal="Правовая информация", privacy="Обработка данных", terms="Условия работы",
                photograph="Константин Бабаджанян выступает на конференции"),
     "en": dict(name="Konstantin Babadzhanyan", home="Home", short="K. Babadzhanyan", practice="Konstantin Babadzhanyan’s independent consulting practice",
-               services="Consulting services", skip="Skip to content", resume="Résumé", lang="Page language",
+               services="Consulting services", skip="Skip to content", resume="CV", lang="Page language",
                outputs="What your team receives", proof="Relevant experience", more="Explore projects in this area",
                telegram="Message on Telegram", email="Send an email", discuss="Discuss a project", other="Other services",
                nav="Navigation", legal="Legal information", privacy="Privacy policy (in Russian)", terms="Engagement terms (in Russian)",
                photograph="Konstantin Babadzhanyan speaking at a conference")
 }
+# Small, self-contained illustrations keep the same language on the service page.
 ICONS = {
-    "strategy": '<path d="M4 19V5m0 14h16M7 14l4-4 3 2 6-7m-4 0h4v4"/>',
-    "deals": '<path d="M4 9h16v11H4zM8 9V7a2 2 0 012-2h4a2 2 0 012 2v2M4 13c5 2 11 2 16 0m-9 1h2"/>',
-    "efficiency": '<path d="M5 4v8m0 4v4M12 4v2m0 4v10M19 4v10m0 4v2M2 12h6m1-6h6m1 8h6"/>',
-    "transformation": '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h5a4 4 0 014 4v5M6 9v5a4 4 0 004 4h5"/>'
+    "strategy": '<path fill="#5c9b83" d="M3 62V48l21-12v26z"/><path fill="#92d3ad" d="M29 62V35l21-12v39z"/><path d="M55 62V22l21-12v52z"/>',
+    "deals": '<circle cx="27" cy="36" r="24" fill="#6dae93"/><circle cx="53" cy="36" r="24" fill="#99cfb2"/><path d="M40 15.825a24 24 0 0 1 0 40.35 24 24 0 0 1 0-40.35Z"/>',
+    "efficiency": '<path fill="#59937f" d="M6 38a32 32 0 0 0 64 0H54a16 16 0 0 1-32 0Z"/><path fill="#9ad7b9" d="M6 34h16a16 16 0 0 1 16-16V2A32 32 0 0 0 6 34Z"/><path d="M42 2v32h32A32 32 0 0 0 42 2Z"/>',
+    "transformation": '<path fill="#5a9886" d="M3 49l37 19 37-19-37-19Z"/><path fill="#94d0ae" d="M3 34l37 19 37-19-37-19Z"/><path d="M3 19 40 1l37 18-37 19Z"/>'
 }
 
 
 def icon(key):
-    return f'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">{ICONS[key]}</svg>'
+    return f'<svg aria-hidden="true" focusable="false" width="80" height="72" viewBox="0 0 80 72" fill="#def5cf">{ICONS[key]}</svg>'
 
 
 def page(slug, lang):
@@ -125,11 +126,16 @@ def document(lang, path, title, description, graph, body, og_type, slug):
 
 
 def offers(lang):
+    titles = {
+        "ru": ("Стратегия роста", "Сделки M&A", "Эффективность", "Трансформация"),
+        "en": ("Growth strategy", "M&A advisory", "Operations", "Transformation")
+    }
+    names = dict(zip(("strategy", "deals", "efficiency", "transformation"), titles[lang]))
     links = []
     for slug, entry in FACTS.items():
         d = entry[lang]
-        links.append(f'<a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">{icon(slug)}<h3>{escape(d["name"])}</h3><p>{escape(d["question"])}</p></a>')
-    title = LABELS[lang]["services"]
+        links.append(f'<a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">{icon(slug)}<h3>{escape(names[slug])}</h3><p>{escape(d["question"])}</p></a>')
+    title = "Задачи бизнеса" if lang == "ru" else "How I can help"
     return f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2><div class="practice-offers">' + "\n".join(links) + '</div></div></section>'
 
 
@@ -162,6 +168,12 @@ def main():
                                          lambda match: match[1] + chart + match[2], markup, flags=re.S)
             if count != 1:
                 raise ValueError(f"Expected one P&L chart in {path}")
+        # Career opens the same cards locally, one directory below the home page.
+        by_id = {re.search(r'<details\b[^>]*\bid="([^"]+)"', m[0])[1]: m[0] for m in CARDS.finditer(pages[home])}
+        def career_card(match):
+            key = re.search(r'<details\b[^>]*\bid="([^"]+)"', match[0])[1]
+            return by_id[key].replace('href="cases/', 'href="../cases/')
+        pages[career] = CARDS.sub(career_card, pages[career])
         pages[home], cards = link_catalogue(pages[home], lang, False, PUBLIC)
         pages[career], career_cards = link_catalogue(pages[career], lang, True, PUBLIC)
         if set(cards) != set(career_cards) or (expected_cases is not None and set(cards) != expected_cases):
@@ -170,7 +182,9 @@ def main():
         if len({case_path(key) for key in cards}) != len(cards):
             raise ValueError("Duplicate case address")
         for key, data in cards.items():
-            if key != SPECIAL:
+            if key == SPECIAL:
+                pages[folder / case_path(key) / "index.html"] = full_case_page(article, data)
+            else:
                 pages[folder / case_path(key) / "index.html"] = case_page(data, lang, PUBLIC, FACTS, LABELS[lang]['name'], document)
         if lang == "en":
             sitemap = ROOT / "sitemap.xml"

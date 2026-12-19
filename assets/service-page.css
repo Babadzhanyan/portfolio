@@ -45,7 +45,7 @@ body.service-page {
 .service-lead { margin-block: var(--space-related, 16px) var(--space-group, 28px); max-width: 58ch; font-size: var(--type-lead, clamp(1.1rem, 1.65vw, 1.35rem)); }
 .service-evidence, .service-contact { padding: clamp(20px, 3.2vw, 44px); border-radius: var(--editorial-radius); }
 .service-evidence { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: var(--space-related, 14px); background: var(--forest-deep); color: white; }
-.service-evidence svg { margin-bottom: auto; }
+.service-evidence svg { width: 76px; height: auto; margin-bottom: auto; }
 .service-evidence strong { font-variant-numeric: lining-nums; font-size: clamp(2.7rem, 5vw, 4.9rem); line-height: 1; }
 .service-evidence figcaption { color: white; max-width: 36ch; font: inherit; }
 .service-page .service-button { display: inline-flex; justify-content: center; align-items: center; min-height: 46px; padding: .65rem 1.15rem; color: white; background: var(--editorial-forest); border-radius: var(--editorial-radius); }
@@ -79,7 +79,9 @@ body.service-page {
   .service-brand span:first-child { display: none; }
   .service-brand span:last-child { display: inline; }
   .service-nav nav { gap: 8px; }
-  .service-evidence { grid-template-columns: 1fr; gap: var(--space-label, 8px); }
+  .service-evidence { grid-template-columns: 1fr auto; gap: var(--space-label, 8px); }
+  .service-evidence svg { display: block; grid-area: 1 / 2; width: 40px; margin: 0; }
+  .service-evidence figcaption { grid-column: 1 / -1; }
 }
 @media (max-width: 22rem) {
   .service-nav .wrap { column-gap: 2px; }
@@ -104,7 +106,10 @@ body.service-page {
 
 /* Cases lead with the outcome. Context and mandate sit together, followed by the consultant's work. */
 .case-study { max-width: 930px; }
-.case-study h1 { max-width: 100%; }
+.case-study h1 { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 25rem) {
+  .case-study h1 { font-size: clamp(1.65rem, 8.5vw, 2.1rem); }
+}
 .case-outcome { margin-top: clamp(18px, 3vw, 32px); padding: clamp(18px, 3vw, 32px); border-radius: var(--editorial-radius, 8px); background: #124735; color: white; }
 .case-outcome-label, .case-phase dt { margin: 0 0 .4rem; color: #37614d; font: 600 .96rem/1.2 "Source Sans Pro", Arial, sans-serif; }
 .case-outcome-label { color: #d5eadc; }

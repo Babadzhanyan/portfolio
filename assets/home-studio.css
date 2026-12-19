@@ -13,59 +13,89 @@ body.portfolio .hero-proof .practice-proof-label {
   font-size: .875rem;
   font-weight: 400;
 }
+/* One continuous field links the four decisions to their service pages. */
 body.refined.portfolio.editorial-site #advisory {
-  padding-block: var(--space-chapter);
-  color: var(--ink);
-  background: var(--group-surface);
+  padding-block: clamp(36px,4.2vw,68px);
+  color: #fff;
+  background: #103c30;
 }
-body.portfolio #advisory h2 { margin: 0; }
+body.portfolio #advisory h2 {
+  margin: 0;
+  color: inherit;
+}
 .practice-offers {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-related) var(--grid-gap);
-  margin-top: var(--space-group);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin: clamp(26px,2.4vw,36px) 0 0;
 }
 body.portfolio #advisory .practice-offer {
-  display: grid;
-  grid-template: "icon title" auto "icon detail" auto / 1.5rem minmax(0, 1fr);
-  align-content: start;
-  align-items: start;
-  column-gap: var(--space-related);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
-  padding: var(--space-related) var(--space-group);
+  padding: 14px;
+  margin: -14px;
   border-radius: var(--editorial-radius);
-  background: var(--paper);
+  color: #fff;
   text-decoration: none;
 }
 body.portfolio #advisory .practice-offer svg {
-  grid-area: icon;
-  color: var(--editorial-forest);
-  margin-top: .12em;
+  display: block;
+  width: clamp(52px, 5vw, 72px);
+  height: auto;
+  margin-bottom: clamp(15px,1.3vw,20px);
 }
 body.portfolio #advisory .practice-offer h3 {
-  grid-area: title;
-  color: var(--editorial-forest);
-  font-size: var(--type-subhead);
+  color: inherit;
+  font-size: clamp(1.25rem,.85rem + .69vw,1.55rem);
   line-height: var(--leading-heading);
   margin: 0;
 }
 body.portfolio #advisory .practice-offer p {
-  grid-area: detail;
-  color: var(--editorial-muted);
-  line-height: var(--leading-copy);
-  font-size: 1rem;
+  color: #d3e4da;
+  line-height: 1.4;
+  font-size: 1.032rem;
   margin: var(--space-label) 0 0;
+  text-wrap: pretty;
 }
-body.portfolio #advisory .practice-offer:is(:hover, :focus-visible) {
-  background: var(--selected-surface);
+body.portfolio #advisory .practice-offer:focus-visible {
+  outline-color: #e2f5cf;
+  outline-offset: -2px;
+  background: #1d5140;
+}
+@media (hover:hover) {
+  body.portfolio #advisory .practice-offer:hover { background: #1d5140; }
+}
+@media (min-width: 641px) and (max-width: 980px) {
+  .practice-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 32px; }
+  body.portfolio #advisory .practice-offer {
+    display: grid;
+    grid-template-columns: 52px minmax(0,1fr);
+    gap: 0 14px;
+    align-content: start;
+  }
+  body.portfolio #advisory .practice-offer svg { margin: 0; grid-row: span 2; }
 }
 @media (max-width: 640px) {
-  .practice-offers { grid-template-columns: minmax(0, 1fr); gap: var(--space-label); }
+  .practice-offers {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 23px;
+  }
+  body.portfolio #advisory .practice-offer {
+    display: grid;
+    grid-template-columns: clamp(42px,12vw,52px) minmax(0,1fr);
+    gap: 0 var(--space-related);
+    padding: 8px;
+    margin: -8px;
+  }
+  body.portfolio #advisory .practice-offer svg { grid-row: span 2; width: 100%; margin: 0; }
+  body.portfolio #advisory .practice-offer p { font-size: 16px; margin-top: 4px; }
 }
 @media screen {
   body.refined.portfolio.editorial-site #about {
-    background: var(--paper);
-    padding-block: var(--space-chapter) 0;
+    background: #f5f7f4;
+    padding-block: var(--space-chapter);
   }
   body.refined.portfolio.editorial-site #faq {
     padding-block: 0 var(--space-chapter);
@@ -102,7 +132,26 @@ body.portfolio.editorial-site #field .project-photographs {
 .reportage-lead img { object-position: 42% 46%; }
 .reportage-portrait img { object-position: 50% 45%; }
 
-body.portfolio.editorial-site #about .experience-journey > li { padding-top: 0; }
+body.portfolio.editorial-site #about .experience-journey > li { padding: 0; }
+body.portfolio.editorial-site #about .evidence-date { font-weight: 600; color: var(--editorial-forest); }
+body.portfolio.editorial-site #about .experience-journey p { line-height: 1.48; }
+body.portfolio.editorial-site #about .experience-journey strong { color: var(--editorial-forest); }
+@media (min-width: 961px) {
+  body.portfolio.editorial-site #about .experience-journey {
+    grid-template-columns: 1.13fr 1fr 1fr;
+    row-gap: 0;
+  }
+  body.portfolio.editorial-site #about .experience-journey > li {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+}
+@media (max-width: 960px) {
+  body.portfolio.editorial-site #about .experience-journey { grid-template-columns: 1fr; gap: 25px; }
+  body.portfolio.editorial-site #about .experience-journey h3 { margin: 3px 0; }
+  body.portfolio.editorial-site #about .experience-journey h3 a { min-height: 0; margin: 0; }
+}
 body.portfolio.editorial-site #about .experience-journey > li::before,
 body.portfolio.editorial-site #about .experience-journey > li::after { content: none; }
 body.portfolio.editorial-site #about .practice-map {
@@ -138,7 +187,7 @@ body.portfolio.editorial-site #about .practice-metrics dd {
 body.portfolio.editorial-site #about .home-reading-foundation { margin-top: clamp(30px, 4vw, 56px); }
 body.portfolio.editorial-site #how .decision-route { align-items: stretch; gap: clamp(18px, 2vw, 30px); }
 body.portfolio.editorial-site #how .decision-route > li {
-  grid-template-columns: minmax(0,1fr) auto;
+  grid-template-columns: minmax(0,1fr);
   grid-template-rows: auto auto 1fr auto;
   padding: clamp(18px, 1.9vw, 28px);
   gap: 12px;
@@ -146,8 +195,7 @@ body.portfolio.editorial-site #how .decision-route > li {
 }
 body.portfolio.editorial-site #how .decision-route > li::before,
 body.portfolio.editorial-site #how .decision-route > li::after { content: none; }
-body.portfolio.editorial-site #how .decision-step-number { grid-area: 1 / 1; font-weight: 600; color: #476454; }
-body.portfolio.editorial-site #how li > .evidence-icon { grid-area: 1 / 2; width: 23px; height: 23px; }
+body.portfolio.editorial-site #how li > .evidence-icon { justify-self: start; grid-area: 1 / 1; width: 27px; height: 27px; color: var(--editorial-forest); }
 body.portfolio.editorial-site #how .decision-route h3 { grid-area: 2 / 1 / 3 / -1; margin: 0; }
 body.portfolio.editorial-site #how .decision-artifact { grid-area: 3 / 1 / 4 / -1; padding: 0; margin: 0; }
 body.portfolio.editorial-site #how .decision-artifact p { margin: 0; }
@@ -170,12 +218,11 @@ body.portfolio.editorial-site #contact .home-reading-contact-link:focus-visible 
   body.portfolio.editorial-site #about .practice-map { grid-template-columns: 1fr; }
   body.portfolio.editorial-site #how .decision-route { grid-template-columns: 1fr; gap: 10px; }
   body.portfolio.editorial-site #how .decision-route > li {
-    grid-template-columns: 24px minmax(0,1fr) 25px;
+    grid-template-columns: 24px minmax(0,1fr);
     grid-template-rows: auto auto auto;
     gap: 5px 12px;
   }
-  body.portfolio.editorial-site #how .decision-step-number { grid-area: 1 / 1; }
-  body.portfolio.editorial-site #how li > .evidence-icon { grid-area: 1 / 3; }
+  body.portfolio.editorial-site #how li > .evidence-icon { width: 22px; height: 22px; }
   body.portfolio.editorial-site #how .decision-route h3 { grid-area: 1 / 2; font-size: 21px; }
   body.portfolio.editorial-site #how .decision-artifact { grid-area: 2 / 2 / 3 / -1; }
   body.portfolio.editorial-site #how .decision-route li > a { grid-area: 3 / 2 / 4 / -1; }
@@ -194,3 +241,21 @@ body.portfolio.editorial-site #contact .home-reading-contact-link:focus-visible 
   body.portfolio.editorial-site #field .field-shell { background: white; color: #1a1a1a; }
   body.portfolio.editorial-site #field :is(h2, figcaption) { color: #1a1a1a; }
 }
+
+body.portfolio #top .practice-label { display: inline-block; }
+body.portfolio #top .practice-label::first-letter { text-transform: uppercase; }
+  @media (max-width: 360px) {
+    body.refined.portfolio.editorial-site .hero-actions .btn:first-child { padding-inline: 9px; font-size: 14px; }
+    body.refined.portfolio.editorial-site .hero-actions .btn svg { display: none; }
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    body.portfolio #advisory .practice-offer { transition: background-color 180ms ease-out; }
+    body.portfolio #advisory svg { transition: transform 230ms ease-out; }
+    body.portfolio #advisory a:hover svg { transform: translateY(-4px); }
+    .hero-visual img { transition: transform 750ms cubic-bezier(.22,.62,.3,1); }
+    .hero-visual:hover img { transform: scale(1.018); }
+  }
+  @media print {
+    body.refined.portfolio.editorial-site #advisory, body.portfolio #advisory .practice-offer, body.portfolio #advisory .practice-offer p { background: white; color: #18251f; }
+  }
+  

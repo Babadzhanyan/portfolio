@@ -28,18 +28,43 @@ PATHWAYS = {
         ("How an initiative enters the portfolio", "Business request", "Objective and owner of the expected benefit", "Priority", "Business case and decision to proceed", "Delivery", "The team takes the solution through acceptance"))
 }
 
-# Diagram symbols correspond to the inputs, assessment and output of each decision.
-SYMBOLS = (
-    '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="M8 2h11a2 2 0 0 1 2 2v11M6 10h7m-7 4h5"/>',
-    '<path d="M3 6h18M3 12h18M3 18h18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
-    '<path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8m-5 7 4 4 9-11"/>'
-)
+# Three 24-unit line drawings per case, shared by both languages and all surfaces.
+SYMBOLS = {
+    "case-ai-recruitment": (
+        "M16.5 16.5 22 22M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM6 14q4-5 8 0",
+        "M6 3h12q2 0 2 2v14q0 2-2 2H6q-2 0-2-2V5q0-2 2-2ZM4 8h16M8 17v-3m4 3v-6m4 6v-4",
+        "M19 3H5a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h2v4l5-4h7a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3ZM7 8h10M7 12h6"),
+    "case-apparel-sell-side": (
+        "M9 3h10q2 0 2 2v10M5 6h10q2 0 2 2v11q0 2-2 2H5q-2 0-2-2V8q0-2 2-2ZM7 11h6m-6 5h4",
+        "M4 3h10q2 0 2 2v5q0 2-2 2H9l-4 3v-3H4q-2 0-2-2V5q0-2 2-2ZM19 8h1q2 0 2 2v6q0 2-2 2h-1v3l-4-3h-4q-2 0-2-2v-1",
+        "M18 14v6q0 1-1 1H4q-1 0-1-1V4q0-1 1-1h9M6 8h4m-4 4h2M10 16l1-4 8-8 3 3-8 8-4 1Zm7-10 3 3M6 18h6"),
+    "case-fmcg-buy-side": (
+        "M2 21V10l7-4v5l6-4v5h2l1-9h3l1 18ZM6 16h1m4 0h1m4 0h1",
+        "M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2ZM8 6h8v3H8ZM8 13h.1m3.9 0h.1m3.9 0v5m-8 0h.1m3.9 0h.1",
+        "M12 2q4 3 8 3v7q0 6-8 10-8-4-8-10V5q4 0 8-3Zm-4 10 3 3 5-6"),
+    "case-steel-transformation": (
+        "M9 2h6v5H9ZM12 7v5m-7 4v-4h14v4M2 16h6v5H2Zm14 0h6v5h-6Z",
+        "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 2v5m8-5v5M3 10h18M6 17l4-3 3 2 5-3",
+        "M4 3h16q2 0 2 2v14q0 2-2 2H4q-2 0-2-2V5q0-2 2-2ZM7 8v8m5-8v4m5-4v6"),
+    "case-rocket-ai-1c": (
+        "M3 3h9l10 10-9 9L3 12ZM9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM11 15l4-4",
+        "M7 5H5q-1 0-1 1v14q0 2 2 2h12q2 0 2-2V6q0-1-1-1h-2M8 2h8v5H8Zm0 12 3 3 5-6",
+        "M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm6 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm-4 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"),
+    "case-consumer-buy-side": (
+        "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M6 11l3-3 2 3 3-2",
+        "M12 2v19M5 6h14M5 6 2 14q3 4 6 0ZM19 6l-3 8q3 4 6 0ZM2 14h6m8 0h6M7 21h10",
+        "M3 8h17q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V7q0-2 2-2l12-3v6m5 5h-6q-2 2 0 4h6"),
+    "case-rocket-it-strategy": (
+        "M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-4 0v4h4",
+        "M3 20V4m0 16h18M7 15l5-6 3 3 6-8m-5 0h5v5",
+        "M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8m-5 7 4 4 9-11"),
+}
 
 
-def decision_figure(heading, pairs):
+def decision_figure(key, heading, pairs):
     steps = []
-    for symbol, (name, detail) in zip(SYMBOLS, pairs):
-        icon = f'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">{symbol}</svg>'
+    for path, (name, detail) in zip(SYMBOLS[key], pairs):
+        icon = f'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="{path}" fill="none"/></svg>'
         steps.append(f'<li>{icon}<b>{escape(name)}</b><small>{escape(detail)}</small></li>')
     return f'<figure class="case-exhibit"><figcaption>{escape(heading)}</figcaption><ol role="list">{"".join(steps)}</ol></figure>'
 
@@ -80,7 +105,7 @@ def case_exhibit(key, lang):
     en = lang == "en"
     if key in PATHWAYS:
         heading, *labels = PATHWAYS[key][int(en)]
-        return decision_figure(heading, zip(labels[::2], labels[1::2]))
+        return decision_figure(key, heading, zip(labels[::2], labels[1::2]))
     if key == "case-yandex-client-development":
         heading = "Sales plan attainment" if en else "Выполнение плана продаж"
         labels = ("Programme clients", "Comparison group") if en else ("Клиенты программы", "Группа сравнения")

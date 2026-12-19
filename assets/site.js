@@ -220,7 +220,8 @@
       });
     }
   };
-  window.addEventListener("hashchange", () => openHashTarget(true));
+  // Back from a case restores the saved list position, even when its hash is #services.
+  window.addEventListener("hashchange", event => openHashTarget(!new URL(event.oldURL || location.href).hash.startsWith("#case-")));
   window.addEventListener("load", () => openHashTarget(true), { once: true });
 
   const mobileCta = document.querySelector(".mobile-cta");
@@ -346,17 +347,22 @@
     const syncLanguageTarget = () => {
       const target = new URL(destination, location.href);
       const current = new URL(location.href);
-      ["v", "areas", "industries"].forEach(key => {
+      ["v", "areas", "industries", "all"].forEach(key => {
         if (current.searchParams.has(key)) target.searchParams.set(key, current.searchParams.get(key));
       });
       target.hash = current.hash;
       link.href = target.href;
     };
-    ["click", "auxclick", "contextmenu"].forEach(event => link.addEventListener(event, syncLanguageTarget));
+    ["pointerdown", "click", "auxclick", "contextmenu"].forEach(event => link.addEventListener(event, syncLanguageTarget));
     syncLanguageTarget();
   });
 
   const careerPage = document.body.classList.contains("career");
+  if (careerPage) document.querySelectorAll("a.career-all-projects").forEach(link => {
+    const target = new URL(link.href);
+    target.searchParams.set("all", "1");
+    link.href = target.href;
+  });
   const controls = document.querySelector(".catalogue-controls");
   const industryPanel = document.getElementById("industries");
   const industryToggle = document.querySelector(".industry-mobile-toggle");
@@ -368,6 +374,7 @@
   const closeIndustries = (returnFocus = true) => {
     if (!mobileIndustriesOpen()) return;
     industryDialog.close();
+    readFilters();
     industryToggle.setAttribute("aria-expanded", "false");
     if (returnFocus && mobileFilters.matches) industryToggle.focus({ preventScroll: true });
   };
@@ -390,6 +397,7 @@
     industryToggle.setAttribute("aria-expanded", "true");
     const option = industryPanel.querySelector("input:checked") || industryPanel.querySelector("input");
     option?.focus({ preventScroll: true });
+    option?.closest("label")?.scrollIntoView({ block: "nearest", behavior: "instant" });
   });
   industryDialog?.addEventListener("cancel", event => {
     event.preventDefault();
@@ -408,13 +416,6 @@
     if (startedOnIndustryBackdrop && onIndustryBackdrop(event)) closeIndustries();
     startedOnIndustryBackdrop = false;
   });
-  industryApply?.addEventListener("click", () => {
-    closeIndustries();
-    if (!results?.hidden) requestAnimationFrame(() => {
-      const offset = (topNavigation?.getBoundingClientRect().height || 0) + (controls?.getBoundingClientRect().height || 0) + 24;
-      window.scrollTo({ top: Math.max(0, scrollY + results.getBoundingClientRect().top - offset), behavior: "instant" });
-    });
-  });
   const topNavigation = document.querySelector(".site-nav");
   if (topNavigation) new ResizeObserver(([entry]) => {
     document.documentElement.style.setProperty("--nav-height", `${entry.target.getBoundingClientRect().height}px`);
@@ -425,11 +426,32 @@
   const results = document.getElementById("catalogueResults");
   const count = document.getElementById("catalogueCount");
   const empty = document.getElementById("catalogueEmpty");
+  const reset = document.querySelector("[data-reset-filters]");
+  const showAll = document.getElementById("catalogueShowAll");
+  const featuredIds = new Set(cases.filter(card => card.hasAttribute("data-featured")).map(card => card.id));
+  let allProjects = false;
   const selectedAreas = new Set();
   const selectedIndustries = new Set();
   const tags = (card, key) => (card.dataset[key] || "").split(" ").filter(Boolean);
   const intersects = (selection, values) => !selection.size || values.some(value => selection.has(value));
   const visibleCases = () => cases.filter(card => !card.hidden);
+
+  const alignResults = () => {
+    if (!results || !controls) return;
+    requestAnimationFrame(() => {
+      if (catalogue.classList.contains("is-featured")) {
+        catalogue.scrollIntoView({ behavior: "instant", block: "start" });
+        return;
+      }
+      const offset = (topNavigation?.getBoundingClientRect().height || 0) + controls.getBoundingClientRect().height + 24;
+      window.scrollTo({ top: Math.max(0, scrollY + results.getBoundingClientRect().top - offset), behavior: "instant" });
+    });
+  };
+  industryApply?.addEventListener("click", () => {
+    writeFilters("push");
+    closeIndustries();
+    alignResults();
+  });
 
   const streamRow = streamTabs[0]?.parentElement;
   let renderedAreaSelection = "";
@@ -457,6 +479,8 @@
   const writeFilters = (mode, preserveHash = false) => {
     const url = new URL(location.href);
     url.searchParams.delete("company");
+    if (allProjects) url.searchParams.set("all", "1");
+    else url.searchParams.delete("all");
     for (const [key, values] of [["areas", [...selectedAreas]], ["industries", [...selectedIndustries]]]) {
       if (values.length) url.searchParams.set(key, values.join(","));
       else url.searchParams.delete(key);
@@ -467,10 +491,17 @@
 
   const applyFilters = (mode = null, preserveHash = false) => {
     const chosen = selectedAreas.size > 0 || selectedIndustries.size > 0;
-    catalogue?.classList.toggle("has-selection", chosen);
-    if (results) results.hidden = !chosen;
+    if (chosen) allProjects = false;
+    const featured = Boolean(results) && !chosen && !allProjects;
+    // The same compact toolbar serves the editorial selection and custom selections.
+    catalogue?.classList.toggle("has-selection", Boolean(results));
+    catalogue?.classList.toggle("is-featured", featured);
+    if (results) results.hidden = false;
+    if (showAll) showAll.hidden = !featured;
+    if (reset) reset.hidden = featured;
     cases.forEach(card => {
-      card.hidden = !careerPage && (!chosen || !intersects(selectedAreas, tags(card, "categories")) || !intersects(selectedIndustries, tags(card, "industries")));
+      card.hidden = !careerPage && (featured ? !featuredIds.has(card.id)
+        : !intersects(selectedAreas, tags(card, "categories")) || !intersects(selectedIndustries, tags(card, "industries")));
       if (!careerPage) card.parentElement.hidden = card.hidden;
     });
     const caseCountLabel = number => {
@@ -486,13 +517,6 @@
       const matches = cases.filter(card => tags(card, "categories").includes(tab.dataset.stream) && intersects(selectedIndustries, tags(card, "industries"))).length;
       tab.querySelector(".stream-tab-count").textContent = matches;
       tab.setAttribute("aria-label", `${tab.querySelector(".stream-tab-name").textContent}, ${matches} ${caseCountLabel(matches)}`);
-      const proof = tab.querySelector(".stream-tab-proof");
-      if (proof && !chosen) {
-        proof.id = `example-${tab.dataset.stream}`;
-        tab.setAttribute("aria-describedby", proof.id);
-      } else {
-        tab.removeAttribute("aria-describedby");
-      }
     });
     industryInputs.forEach(input => {
       input.checked = selectedIndustries.has(input.dataset.industry);
@@ -509,8 +533,14 @@
         ? `${english ? "Show" : "Показать"} ${total} ${caseCountLabel(total)}`
         : english ? "Done" : "Готово";
     }
-    if (industryToggle) industryToggle.title = [...industryInputs].filter(input => input.checked).map(input => input.closest("label").querySelector("span").textContent).join(", ");
-    if (count) count.textContent = (english ? "Matching cases: " : "Найдено кейсов: ") + total;
+    const names = industryInputs.filter(input => input.checked).map(input => input.closest("label").querySelector("span").textContent);
+    if (industryToggle) industryToggle.title = names.join(", ");
+    if (count) {
+      if (featured) count.textContent = english ? "Featured work" : "Избранные проекты";
+      else if (names.length) count.textContent = names[0] + (names.length > 1 ? " +" + (names.length - 1) : "") + "\u00a0(" + total + ")";
+      else count.textContent = (english ? "Matching cases: " : "Найдено кейсов: ") + total;
+      count.title = names.join(", ");
+    }
     if (empty) empty.hidden = total > 0;
     const areaSelection = [...selectedAreas].join(",");
     if (areaSelection !== renderedAreaSelection) {
@@ -519,11 +549,7 @@
     }
     if (mode) {
       writeFilters(mode, preserveHash);
-      if (mode === "push" && catalogue && controls && !mobileIndustriesOpen()) requestAnimationFrame(() => {
-        if (controls.getBoundingClientRect().top < (topNavigation?.getBoundingClientRect().bottom || 0)) {
-          catalogue.scrollIntoView({ behavior: "instant", block: "start" });
-        }
-      });
+      if (mode === "push" && !mobileIndustriesOpen()) alignResults();
     }
   };
 
@@ -531,6 +557,7 @@
     const url = new URL(location.href);
     selectedAreas.clear();
     selectedIndustries.clear();
+    allProjects = Boolean(results) && url.searchParams.get("all") === "1";
     (url.searchParams.get("areas") || "").split(",").forEach(value => {
       if (streamTabs.some(tab => tab.dataset.stream === value)) selectedAreas.add(value);
     });
@@ -547,7 +574,9 @@
   };
 
   const ensureCaseVisible = card => {
-    if (careerPage || !card.hidden || selectedAreas.size || selectedIndustries.size) return;
+    if (careerPage || !card.hidden) return;
+    selectedAreas.clear();
+    selectedIndustries.clear();
     selectedAreas.add(tags(card, "categories")[0]);
     applyFilters("replace", true);
   };
@@ -562,16 +591,21 @@
   industryInputs.forEach(input => input.addEventListener("change", () => {
     if (input.checked) selectedIndustries.add(input.dataset.industry);
     else selectedIndustries.delete(input.dataset.industry);
-    applyFilters("push");
+    applyFilters(mobileIndustriesOpen() ? null : "push");
     track("industry_select", { industry: [...selectedIndustries].join(",") });
   }));
-  const resetFilters = () => {
+  showAll?.addEventListener("click", () => {
+    allProjects = true;
+    applyFilters("push");
+    visibleCases()[0]?.querySelector("summary")?.focus({ preventScroll: true });
+  });
+  reset?.addEventListener("click", () => {
+    allProjects = false;
     selectedAreas.clear();
     selectedIndustries.clear();
     applyFilters("push");
-    streamTabs[0]?.focus();
-  };
-  document.querySelector("[data-reset-filters]")?.addEventListener("click", resetFilters);
+    streamTabs[0]?.focus({ preventScroll: true });
+  });
   streamHook = (slug, doScroll) => {
     if (slug === null) readFilters();
     else {
@@ -600,11 +634,12 @@
     const prevButton = modal.querySelector("[data-case-nav='prev']");
     const nextButton = modal.querySelector("[data-case-nav='next']");
     let opener = null;
+    let openerY = 0;
     let current = null;
     let returnUrl = window.location.pathname + window.location.search;
 
     const streamOf = (card) => tags(card, "categories")[0] || "";
-    const siblings = () => visibleCases();
+    let caseSequence = [];
     const labelOf = (slug) => document.querySelector(`.stream-tab[data-stream="${slug}"] .stream-tab-name`)?.textContent.trim() || ({
       strategy: english ? "Strategy and growth" : "Стратегия и\u00a0рост",
       transformation: english ? "Transformation" : "Трансформация",
@@ -621,6 +656,8 @@
       if (!outcome || !situation || !action) return;
       if (narrowStory.matches) situation.before(outcome);
       else action.after(outcome);
+      const waterfall = slots.facts.querySelector(".pnl-case-example");
+      if (waterfall) outcome.after(waterfall);
     };
     narrowStory.addEventListener("change", placeOutcome);
     const fill = (card, addHistoryEntry) => {
@@ -645,15 +682,14 @@
         slots.facts.querySelectorAll(`[aria-describedby="${old}"]`)
           .forEach((ref) => ref.setAttribute("aria-describedby", `m-${old}`));
       });
-      const list = siblings(card);
-      const index = list.indexOf(card);
+      const index = caseSequence.indexOf(card);
       prevButton.disabled = index <= 0;
-      nextButton.disabled = index < 0 || index >= list.length - 1;
+      nextButton.disabled = index < 0 || index >= caseSequence.length - 1;
       if (inner) inner.scrollTop = 0;
       try {
         if (window.location.hash !== `#${card.id}`) {
-          if (addHistoryEntry) history.pushState(null, "", `#${card.id}`);
-          else history.replaceState(null, "", `#${card.id}`);
+          if (addHistoryEntry) history.pushState({ portfolioCase: true }, "", `#${card.id}`);
+          else history.replaceState(history.state, "", `#${card.id}`);
         }
       } catch (_) {
         // Адресная строка не критична для работы окна
@@ -664,15 +700,20 @@
       if (modal.open && current === card) return;
       const slug = streamOf(card);
       const fresh = !modal.open;
-      ensureCaseVisible(card);
-      if (!careerPage) writeFilters("replace", true);
+      if (fresh) {
+        if (!trigger) ensureCaseVisible(card);
+        if (!careerPage) writeFilters("replace", true);
+        caseSequence = card.hidden ? cases.slice() : visibleCases();
+      } else if (!caseSequence.includes(card)) {
+        // Keep a related case outside the active filters next to the case that linked to it.
+        caseSequence.splice(caseSequence.indexOf(current) + 1, 0, card);
+      }
       if (scrollToStream) {
         document.getElementById("services")?.scrollIntoView({ behavior: "instant", block: "start" });
       }
       if (!modal.open) {
-        opener = trigger || (document.activeElement === document.body
-          ? card.querySelector("summary")
-          : document.activeElement);
+        opener = trigger;
+        openerY = trigger?.getBoundingClientRect().top || 0;
         const homeSection = opener?.closest("section[id]")?.id;
         const returnHash = careerPage ? window.location.hash
           : homeSection ? `#${homeSection}` : "#services";
@@ -729,10 +770,9 @@
 
     const step = (delta) => {
       if (!current) return;
-      const list = siblings(current);
-      const index = list.indexOf(current);
+      const index = caseSequence.indexOf(current);
       if (index < 0) return;
-      const next = list[index + delta];
+      const next = caseSequence[index + delta];
       if (next) openCase(next);
     };
     prevButton?.addEventListener("click", () => step(-1));
@@ -761,7 +801,7 @@
 
     modal.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      if (event.target.closest("a[href],button:not([disabled])")) return;
+      if (event.target.closest("a[href],button:not([disabled]):not(.case-modal-close)") || event.altKey || event.metaKey || event.ctrlKey) return;
       event.preventDefault();
       step(event.key === "ArrowLeft" ? -1 : 1);
     });
@@ -769,18 +809,30 @@
       if (!modal.open) return;
       try {
         if (!preserveCaseUrl && current && window.location.hash === `#${current.id}`) {
+          if (history.state?.portfolioCase) {
+            history.back();
+            return;
+          }
           history.replaceState(null, "", returnUrl);
         }
       } catch (_) {
         // Адресная строка не критична для работы окна
       }
-      const focusTarget = opener?.getClientRects().length
-        ? opener
-        : document.querySelector(`.stream-tab[data-stream="${current ? streamOf(current) : "strategy"}"]`);
+      const restore = opener?.getClientRects().length;
+      const focusTarget = restore ? opener : careerPage
+        ? document.querySelector(`a[href="#${current.id}"]`) || document.querySelector(".career-all-projects")
+        : !current.hidden ? current.querySelector("summary") : streamTabs[0];
       modal.close();
       opener = null;
       current = null;
-      focusTarget?.focus();
+      if (preserveCaseUrl) return;
+      // Fragment navigation may reposition the catalogue after popstate.
+      requestAnimationFrame(() => {
+        if (modal.open || !focusTarget?.isConnected) return;
+        focusTarget.focus({ preventScroll: true });
+        if (restore) window.scrollBy({ top: focusTarget.getBoundingClientRect().top - openerY, behavior: "instant" });
+        else focusTarget.scrollIntoView({ block: "center", behavior: "instant" });
+      });
     };
     modal.addEventListener("cancel", event => {
       event.preventDefault();

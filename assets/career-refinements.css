@@ -193,6 +193,12 @@
   }
 
   @media (max-width: 680px) {
+    body.career.premium-career #profile .brand-row .brand-logo--yakov {
+      width: 143px;
+      height: auto;
+      max-width: 100%;
+    }
+
     body.career.premium-career #profile .brand-row .brand-logo--yandex {
       width: 70px;
       height: auto;
