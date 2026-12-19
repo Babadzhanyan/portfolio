@@ -596,7 +596,7 @@ body:has(.case-modal[open]){overflow:hidden}
 [data-rail]:focus-within,[data-rail]:focus-visible{-webkit-mask-image:none;mask-image:none}
 
 a,button,summary{-webkit-tap-highlight-color:transparent}
-.btn:active,.stream-tab:active,.case-card summary:active,.faq summary:active,.link-arrow:active,.case-modal-close:active,.case-modal-nav button:active,.case-modal-share:active{transform:scale(.97)}
+.btn:active,.stream-tab:active,.faq summary:active,.link-arrow:active,.case-modal-close:active,.case-modal-nav button:active,.case-modal-share:active{transform:scale(.97)}
 
 .js.streams-armed .stream-panel.is-active{animation:panel-in .3s var(--ease) both}
 @keyframes panel-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -665,7 +665,7 @@ html{scrollbar-gutter:stable}
 @media(prefers-reduced-motion:reduce){
   .site-nav,.site-nav::after,.nav-links a::after,.case-modal,.case-card,.field-shot img,.step-number,.case-modal-share{transition:none}
   .js.streams-armed .stream-panel.is-active{animation:none}
-  .btn:active,.stream-tab:active,.case-card summary:active,.faq summary:active,.link-arrow:active,.case-modal-close:active,.case-modal-nav button:active,.case-modal-share:active{transform:none}
+  .btn:active,.stream-tab:active,.faq summary:active,.link-arrow:active,.case-modal-close:active,.case-modal-nav button:active,.case-modal-share:active{transform:none}
 }
 
 /* ---------- проявление чипов направлений ---------- */
@@ -1741,3 +1741,34 @@ body.refined [data-reveal].reading-arrived{animation:reading-arrival .48s ease-o
 @media(max-width:900px){body.refined .site-nav .wrap{gap:10px}body.refined .site-nav .nav-menu{margin-left:0}body.refined .site-nav .nav-utility .lang-toggle{margin-left:0}}
 @media(max-width:600px){body.refined .site-nav .nav-resume-utility{font-size:0;padding:0;width:40px;min-height:40px}body.refined .site-nav .nav-utility{gap:5px}body.refined .site-nav .lang-toggle{height:40px;padding:2px}body.refined .site-nav .lang-opt{width:31px;height:34px}body.refined .site-nav .nav-menu{width:38px;min-width:38px}body.refined .site-nav .wrap{gap:6px}}
 @media(prefers-reduced-motion:reduce){body.refined [data-reveal].reading-arrived{animation:none!important}}
+
+.proof-visual:has(> .proof-org) { container-type: inline-size; }
+.proof-visual .proof-org {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proof-visual .proof-org li {
+  display: grid;
+  align-content: center;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 7px;
+  background: white;
+  color: #214936;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.proof-visual .proof-org li:nth-child(2) { background: #124b38; color: white; }
+@container (max-width: 37rem) {
+  .proof-visual .proof-org { grid-template-columns: 1fr; gap: 8px; }
+  .proof-visual .proof-org li:nth-child(2) { margin-inline-start: 10px; }
+  .proof-visual .proof-org li:last-child { margin-inline-start: 20px; }
+}
+@media print {
+  .proof-visual .proof-org li:nth-child(2) { background: white; color: #124b38; }
+}

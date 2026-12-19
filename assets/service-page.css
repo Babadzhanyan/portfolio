@@ -131,12 +131,10 @@ body.service-page {
 /* Existing evidence exhibits travel with the original case when its link is shared. */
 .case-study .proof-visual { margin: 18px 0 0; padding: clamp(16px, 2.5vw, 26px); border-radius: 8px; background: #edf3ee; color: #214936; }
 .case-study .proof-visual figcaption { margin-bottom: 14px; font: 600 1.1rem/1.3 "Source Sans Pro", Arial, sans-serif; color: #183f2e; }
-.case-study .proof-metrics, .case-study .proof-org { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px),1fr)); gap: 16px; }
+.case-study .proof-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px),1fr)); gap: 16px; }
 .case-study .proof-metric :is(strong,span), .case-study .proof-range-value { display: block; }
 .case-study .proof-metric strong, .case-study .proof-range-value { font: 600 clamp(1.4rem, 3vw, 2rem)/1.2 "Source Sans Pro", Arial, sans-serif; }
 .case-study .proof-visual small { display: block; margin-top: 12px; color: #435a4b; }
-.case-study .proof-org { padding: 0; list-style: none; }
-.case-study .proof-org li { margin: 0; padding: 12px; background: white; border-radius: 6px; }
 .case-study .proof-range-track { height: 12px; background: #cbdcd0; border-radius: 2px; }
 .case-study .proof-range-track span { display: block; margin-inline-start: 10%; width: 20%; height: 100%; background: #24593e; }
 .case-study .proof-range-boundaries { position: relative; height: 1.5em; }

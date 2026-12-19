@@ -897,10 +897,6 @@ body.career.refined .skill-card>.skill-label{display:flex;align-items:center;gap
 .refined .proof-metric{display:grid;gap:7px;min-width:0;max-width:340px}
 .refined .proof-metric>strong{font-size:32px;font-weight:600;line-height:1.1;color:var(--forest)}
 .refined .proof-metric>span{font-size:15px;line-height:1.4}
-.refined .proof-org{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;list-style:none;margin:0;padding:0}
-.refined .proof-org li{position:relative;padding:16px;background:#fff;border-radius:8px;font-size:16px;font-weight:600;line-height:1.4}
-.refined .proof-org li:not(:last-child)::after{content:"";position:absolute;right:-20px;top:50%;width:7px;height:7px;border-top:2px solid var(--forest);border-right:2px solid var(--forest);transform:translateY(-50%) rotate(45deg)}
-.refined .proof-org li:last-child{color:var(--forest)}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){
  .refined .btn{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
  .refined .btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px #144c3914}
@@ -918,8 +914,6 @@ body.career.refined .skill-card>.skill-label{display:flex;align-items:center;gap
  .refined .case-artifact-list{grid-template-columns:1fr}
  .refined .proof-visual{padding:16px}
  .refined .proof-metrics{gap:20px 32px}
- .refined .proof-org{grid-template-columns:1fr;gap:26px}
- .refined .proof-org li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%) rotate(135deg)}
 }
 
 /* Материалы раскрывают содержание, участники показывают вклад и взаимодействие */

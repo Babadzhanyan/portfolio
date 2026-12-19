@@ -196,7 +196,14 @@
       document.getElementById("services")?.scrollIntoView({ behavior: "instant", block: "start" });
       return;
     }
-    if (target.id === "services") streamHook?.(null, false);
+    if (target.id === "services") {
+      streamHook?.(null, false);
+      if (scrollToTarget && results && !target.classList.contains("is-featured")) {
+        // WebKit can apply its fragment scroll after the first frame on a language switch.
+        requestAnimationFrame(alignResults);
+        return;
+      }
+    }
     if (target.classList.contains("case-card") && caseHook) {
       caseHook(target, scrollToTarget);
       return;
@@ -635,6 +642,7 @@
     const nextButton = modal.querySelector("[data-case-nav='next']");
     let opener = null;
     let openerY = 0;
+    let fromHistory = false;
     let current = null;
     let returnUrl = window.location.pathname + window.location.search;
 
@@ -713,6 +721,7 @@
       }
       if (!modal.open) {
         opener = trigger;
+        fromHistory = !trigger && Boolean(history.state?.portfolioCase);
         openerY = trigger?.getBoundingClientRect().top || 0;
         const homeSection = opener?.closest("section[id]")?.id;
         const returnHash = careerPage ? window.location.hash
@@ -831,7 +840,7 @@
         if (modal.open || !focusTarget?.isConnected) return;
         focusTarget.focus({ preventScroll: true });
         if (restore) window.scrollBy({ top: focusTarget.getBoundingClientRect().top - openerY, behavior: "instant" });
-        else focusTarget.scrollIntoView({ block: "center", behavior: "instant" });
+        else if (!fromHistory) focusTarget.scrollIntoView({ block: "center", behavior: "instant" });
       });
     };
     modal.addEventListener("cancel", event => {
