@@ -136,7 +136,8 @@ def offers(lang):
         d = entry[lang]
         links.append(f'<a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">{icon(slug)}<h3>{escape(names[slug])}</h3><p>{escape(d["question"])}</p></a>')
     title = "Задачи бизнеса" if lang == "ru" else "How I can help"
-    return f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2><div class="practice-offers">' + "\n".join(links) + '</div></div></section>'
+    guide = "Выберите задачу, чтобы увидеть подход и примеры проектов" if lang == "ru" else "Choose a service to see my approach and examples of past work"
+    return f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2><p class="practice-guide">{guide}</p><div class="practice-offers">' + "\n".join(links) + '</div></div></section>'
 
 
 def main():

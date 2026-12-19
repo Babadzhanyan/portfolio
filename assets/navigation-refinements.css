@@ -146,7 +146,7 @@ html:has(#industryDialog[open]) { overflow: hidden; }
   }
 }
 /* Text and counts can use two lines when a filter cell narrows. */
-@media (max-width: 374px), (min-width: 641px) and (max-width: 780px) {
+@media (max-width: 389px), (min-width: 641px) and (max-width: 780px) {
   body.refined.portfolio.editorial-site #services:is(.has-selection, .industry-choosing) .stream-tab {
     display: block;
     padding-inline: 5px;
@@ -165,7 +165,7 @@ html:has(#industryDialog[open]) { overflow: hidden; }
     padding-inline: 4px;
   }
 }
-@media (max-width: 374px) {
+@media (max-width: 389px) {
   body.refined.portfolio.editorial-site #services.has-selection .stream-tab .stream-tab-count { display: none; }
 }
 /* A horizontal phone keeps one compact filter row above the results. */
@@ -209,4 +209,9 @@ html:has(#industryDialog[open]) { overflow: hidden; }
 body.editorial-site .site-nav .nav-resume-utility[aria-current="location"] {
   background: var(--editorial-surface);
   color: var(--editorial-forest);
+}
+
+@media (min-width: 430px) and (max-width: 900px), (min-width: 1024px) {
+  body.editorial-site .site-nav .logo-full { display: inline; }
+  body.editorial-site .site-nav .logo-short { display: none; }
 }

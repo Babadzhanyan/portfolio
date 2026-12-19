@@ -95,7 +95,13 @@ body.service-page {
 
 /* The published case uses the same type scale and links as the service it supports. */
 .case-study { max-width: 780px; margin: 0 auto; padding: clamp(26px, 5vw, 62px) 0; }
-.case-study h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.8rem); }
+.case-study h1 {
+  margin: 0;
+  max-width: 100%;
+  font-size: clamp(2.1rem, 5vw, 3.8rem);
+  letter-spacing: -.024em;
+  overflow-wrap: anywhere;
+}
 .case-study h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); }
 .case-study section, .case-study .service-actions { margin-top: clamp(22px, 4vw, 36px); }
 .case-study section p { margin: .45em 0 0; }
@@ -106,9 +112,8 @@ body.service-page {
 
 /* Cases lead with the outcome. Context and mandate sit together, followed by the consultant's work. */
 .case-study { max-width: 930px; }
-.case-study h1 { max-width: 100%; overflow-wrap: anywhere; }
-@media (max-width: 25rem) {
-  .case-study h1 { font-size: clamp(1.65rem, 8.5vw, 2.1rem); }
+@media (max-width: 26rem) {
+  .case-study h1 { font-size: clamp(1.625rem, 8.15vw, 2.1rem); }
 }
 .case-outcome { margin-top: clamp(18px, 3vw, 32px); padding: clamp(18px, 3vw, 32px); border-radius: var(--editorial-radius, 8px); background: #124735; color: white; }
 .case-outcome-label, .case-phase dt { margin: 0 0 .4rem; color: #37614d; font: 600 .96rem/1.2 "Source Sans Pro", Arial, sans-serif; }
@@ -118,6 +123,10 @@ body.service-page {
 .case-story dd { margin: 0; line-height: 1.45; overflow-wrap: break-word; }
 .case-study .case-exhibit { margin: clamp(16px, 2.5vw, 22px) 0; }
 .case-study .service-actions { flex-direction: row; align-items: center; gap: 12px 24px; }
+@media (max-width: 54rem) {
+  .case-story { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-phase:last-child { grid-column: 1 / -1; }
+}
 @media (max-width: 42rem) {
   .case-story { grid-template-columns: minmax(0, 1fr); gap: 17px; }
   .case-phase dt { margin-bottom: .25rem; }
