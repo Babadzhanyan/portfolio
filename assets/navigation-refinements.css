@@ -211,7 +211,7 @@ body.editorial-site .site-nav .nav-resume-utility[aria-current="location"] {
   color: var(--editorial-forest);
 }
 
-@media (min-width: 430px) and (max-width: 900px), (min-width: 1024px) {
+@media (min-width: 390px) and (max-width: 900px), (min-width: 1024px) {
   body.editorial-site .site-nav .logo-full { display: inline; }
   body.editorial-site .site-nav .logo-short { display: none; }
 }
