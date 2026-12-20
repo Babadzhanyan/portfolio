@@ -366,7 +366,7 @@ DECISIONS = {
         "Начать с практической работы, чтобы сравнить подходы к одной задаче кадровой службы",
         "Дать кандидатам одинаковые исходные данные и заранее описать требования к расчётам и формату работы",
         "Оценить работы по 36 критериям с учётом их веса и сверить выводы ИИ-агентов с материалами кандидатов",
-        "Расхождения в оценках показывают, какие решения кандидата стоит обсудить на интервью",
+        "Сверить спорные оценки и первыми пригласить кандидатов с наивысшим взвешенным баллом",
         "Попросить кандидата разобрать один расчёт по шагам и объяснить, как он проверил результат"
     ],
     [
@@ -375,7 +375,7 @@ DECISIONS = {
         "Start with a common assignment to see how each candidate tackles the same HR problem",
         "Give everyone the same data and specify which calculations to submit and how to present them",
         "Apply 36 weighted criteria and check the AI agents’ findings against each candidate’s own materials",
-        "Differences between assessments point to decisions worth exploring in the interview",
+        "Review disputed scores, then invite the candidates with the highest weighted scores first",
         "Ask the candidate to walk through one calculation and explain how they checked the result"
     ]),
     "apparel-sell-side": (
