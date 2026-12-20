@@ -550,3 +550,47 @@ figure.distribution-figure .distribution-outcome small { color: #edf3ee; }
 }
 
 figure.case-exhibit .formula-sign { stroke-width: 2.4; color: var(--control-ink); stroke: currentColor; }
+
+/* Shared workstream navigation in the project overview and its standalone article. */
+.case-relations .case-family {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gutter);
+}
+.service-page .case-relations { margin-block: var(--space-group, 24px); }
+body.editorial-site .case-relations > h2 {
+  margin: 0 0 .65em;
+  font: 600 1.16rem/1.26 var(--text, "Source Sans Pro", sans-serif);
+}
+body.editorial-site .case-relations .case-family > a {
+  display: flex;
+  flex: 1 1 max(30%, 18rem);
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: .3rem;
+  padding: .9rem 1rem;
+  min-height: var(--control-h);
+  background: var(--control-light);
+  border-radius: var(--control-radius);
+  text-align: left;
+  text-decoration: none;
+  color: var(--control-ink);
+  overflow-wrap: anywhere;
+}
+body.editorial-site .case-family > a strong {
+  font: 600 1.075rem/1.24 var(--text, "Source Sans Pro", sans-serif);
+  color: inherit;
+  text-wrap: pretty;
+}
+body.editorial-site .case-family > a span {
+  font: 400 .96rem/1.36 var(--text, "Source Sans Pro", sans-serif);
+  color: var(--editorial-muted);
+  text-wrap: pretty;
+}
+body.editorial-site .case-family > a:is(:hover, :focus-visible) { background:var(--control-hot); }
+body.editorial-site .case-family > a:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .case-family > a { transition: background-color var(--control-motion); }
+}

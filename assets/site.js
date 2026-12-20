@@ -347,7 +347,11 @@
     });
   });
 
-  const cases = [...document.querySelectorAll(".case-card")];
+  const studies = [...document.querySelectorAll(".case-card")];
+  const cases = studies.filter(card => !card.dataset.parentCase);
+  const projectOf = card => card.dataset.parentCase ? document.getElementById(card.dataset.parentCase) : card;
+  const members = new Map(cases.map(card => [card, [card]]));
+  studies.filter(card => card.dataset.parentCase).forEach(card => members.get(projectOf(card)).push(card));
   // Язык сохраняет фильтры и адрес текущего раздела
   if (cases.length) document.querySelectorAll(".lang-toggle a[hreflang], a[data-language-switch]").forEach(link => {
     const destination = link.getAttribute("href");
@@ -441,6 +445,12 @@
   const selectedIndustries = new Set();
   const tags = (card, key) => (card.dataset[key] || "").split(" ").filter(Boolean);
   const intersects = (selection, values) => !selection.size || values.some(value => selection.has(value));
+  // Both filters must match the same study. Each programme counts once.
+  const matchesStudy = (study, areas, industries) =>
+    intersects(areas, tags(study, "categories")) && intersects(industries, tags(study, "industries"));
+  const matchesProject = (card, areas, industries) => members.get(card).some(study => matchesStudy(study, areas, industries));
+  const programmeLeads = new Map(cases.filter(card => members.get(card).length > 1)
+    .map(card => [card, card.querySelector(".case-context").cloneNode(true)]));
   const visibleCases = () => cases.filter(card => !card.hidden);
 
   const alignResults = () => {
@@ -508,26 +518,33 @@
     if (reset) reset.hidden = featured;
     cases.forEach(card => {
       card.hidden = !careerPage && (featured ? !featuredIds.has(card.id)
-        : !intersects(selectedAreas, tags(card, "categories")) || !intersects(selectedIndustries, tags(card, "industries")));
+        : !matchesProject(card, selectedAreas, selectedIndustries));
       if (!careerPage) card.parentElement.hidden = card.hidden;
+      if (programmeLeads.has(card) && !card.hidden) {
+        const match = members.get(card).find(study => matchesStudy(study, selectedAreas, selectedIndustries));
+        const lead = match && match !== card ? match.querySelector(".case-context") : programmeLeads.get(card);
+        card.querySelector(".case-context").replaceWith(lead.cloneNode(true));
+      }
     });
     const caseCountLabel = number => {
-      if (english) return number === 1 ? "case" : "cases";
+      if (english) return number === 1 ? "project" : "projects";
       const ending = number % 10;
       const lastTwo = number % 100;
-      if (ending === 1 && lastTwo !== 11) return "кейс";
-      if (ending >= 2 && ending <= 4 && (lastTwo < 12 || lastTwo > 14)) return "кейса";
-      return "кейсов";
+      if (ending === 1 && lastTwo !== 11) return "проект";
+      if (ending >= 2 && ending <= 4 && (lastTwo < 12 || lastTwo > 14)) return "проекта";
+      return "проектов";
     };
     streamTabs.forEach(tab => {
       tab.setAttribute("aria-pressed", String(selectedAreas.has(tab.dataset.stream)));
-      const matches = cases.filter(card => tags(card, "categories").includes(tab.dataset.stream) && intersects(selectedIndustries, tags(card, "industries"))).length;
+      const area = new Set([tab.dataset.stream]);
+      const matches = cases.filter(card => matchesProject(card, area, selectedIndustries)).length;
       tab.querySelector(".stream-tab-count").textContent = matches;
       tab.setAttribute("aria-label", `${tab.querySelector(".stream-tab-name").textContent}, ${matches} ${caseCountLabel(matches)}`);
     });
     industryInputs.forEach(input => {
       input.checked = selectedIndustries.has(input.dataset.industry);
-      const matches = cases.filter(card => tags(card, "industries").includes(input.dataset.industry) && intersects(selectedAreas, tags(card, "categories"))).length;
+      const industry = new Set([input.dataset.industry]);
+      const matches = cases.filter(card => matchesProject(card, selectedAreas, industry)).length;
       input.closest("label").querySelector(".industry-count").textContent = matches;
     });
     if (industryToggle) {
@@ -545,7 +562,7 @@
     if (count) {
       if (featured) count.textContent = english ? "Featured work" : "Избранные проекты";
       else if (names.length) count.textContent = names[0] + (names.length > 1 ? " +" + (names.length - 1) : "") + "\u00a0(" + total + ")";
-      else count.textContent = (english ? "Matching cases: " : "Найдено кейсов: ") + total;
+      else count.textContent = total + " " + caseCountLabel(total);
       count.title = names.join(", ");
     }
     if (empty) empty.hidden = total > 0;
@@ -581,7 +598,7 @@
   };
 
   const ensureCaseVisible = card => {
-    if (careerPage || !card.hidden) return;
+    if (careerPage || !projectOf(card).hidden) return;
     selectedAreas.clear();
     selectedIndustries.clear();
     selectedAreas.add(tags(card, "categories")[0]);
@@ -655,19 +672,6 @@
       deals: english ? "Deals & investment" : "Сделки и\u00a0инвестиции"
     }[slug] || "");
 
-    // Lead with the outcome when the four STAR columns become a vertical story.
-    const narrowStory = matchMedia("(max-width: 600px)");
-    const placeOutcome = () => {
-      const outcome = slots.facts.querySelector(".fact--result");
-      const situation = slots.facts.querySelector(".fact--situation");
-      const action = slots.facts.querySelector(".fact--action");
-      if (!outcome || !situation || !action) return;
-      if (narrowStory.matches) situation.before(outcome);
-      else action.after(outcome);
-      const waterfall = slots.facts.querySelector(".pnl-case-example");
-      if (waterfall) outcome.after(waterfall);
-    };
-    narrowStory.addEventListener("change", placeOutcome);
     const share = modal.querySelector(".case-modal-share");
     const shareStatus = document.getElementById("shareStatus");
     const shareLabel = share?.textContent;
@@ -693,7 +697,18 @@
       slots.claims.hidden = !claims;
       const facts = card.querySelector(".project-facts");
       slots.facts.innerHTML = facts ? facts.innerHTML : "";
-      placeOutcome();
+      const outcome = slots.facts.querySelector(".fact--result");
+      if (outcome) {
+        const permalink = outcome.querySelector(".case-permalink");
+        if (permalink) {
+          const text = document.createElement("span");
+          text.append(...[...permalink.parentNode.childNodes].filter(node => node !== permalink));
+          permalink.before(text);
+        }
+        slots.facts.prepend(outcome);
+        const chart = slots.facts.querySelector(".pnl-case-example");
+        if (chart) outcome.after(chart);
+      }
       slots.facts.classList.toggle("project-facts--star", Boolean(facts?.classList.contains("project-facts--star")));
       slots.facts.querySelectorAll("[id]").forEach((node) => {
         const old = node.id;
@@ -722,11 +737,11 @@
       if (fresh) {
         if (!trigger) ensureCaseVisible(card);
         if (!careerPage) writeFilters("replace", true);
-        caseSequence = card.hidden ? cases.slice() : visibleCases();
-      } else if (!caseSequence.includes(card)) {
-        // Keep a related case outside the active filters next to the case that linked to it.
-        caseSequence.splice(caseSequence.indexOf(current) + 1, 0, card);
+        caseSequence = projectOf(card).hidden ? cases.slice() : visibleCases();
       }
+      // A subtopic has its own address. Previous returns to its parent, next to the next project.
+      caseSequence = caseSequence.filter(item => !item.dataset.parentCase);
+      if (card.dataset.parentCase) caseSequence.splice(caseSequence.indexOf(projectOf(card)) + 1, 0, card);
       if (scrollToStream) {
         document.getElementById("services")?.scrollIntoView({ behavior: "instant", block: "start" });
       }
@@ -838,7 +853,7 @@
       const restore = opener?.getClientRects().length;
       const focusTarget = restore ? opener : careerPage
         ? document.querySelector(`a[href="#${current.id}"]`) || document.querySelector(".career-all-projects")
-        : !current.hidden ? current.querySelector("summary") : streamTabs[0];
+        : !projectOf(current).hidden ? projectOf(current).querySelector("summary") : streamTabs[0];
       resetShare();
       modal.close();
       opener = null;
@@ -874,7 +889,7 @@
       if (event.target === modal) closeCase();
     });
     window.addEventListener("popstate", () => {
-      if (modal.open && !cases.some((card) => window.location.hash === `#${card.id}`)) closeCase();
+      if (modal.open && !studies.some((card) => window.location.hash === `#${card.id}`)) closeCase();
     });
 
   }
