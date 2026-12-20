@@ -11,7 +11,7 @@ import subprocess
 from collections import Counter
 from html.parser import HTMLParser
 from functools import lru_cache
-from build_cases import CARDS, EXHIBIT, SPECIAL, case_path
+from build_cases import CARDS, EXHIBIT, SPECIAL, case_path, PARENT, PROGRAMMES
 from case_exhibits import PATHWAYS
 from nbsp import self_check as check_typography
 from pathlib import Path
@@ -191,12 +191,25 @@ def check_cases(page, doc):
     if len(cards) != len(CASE_IDS) or found != CASE_IDS:
         note(f"Дефект {page}: каталог требует {len(CASE_IDS)} кейсов, получено {len(cards)}, "
              f"требуются {sorted(CASE_IDS - found)}, лишние {sorted(found - CASE_IDS, key=str)}")
+    names = [entry.text().casefold().strip() for entry in doc.classes("case-title")]
+    if len(set(names)) != len(cards) or any(re.match(
+            r"^(?:внедр\w+|руковож\w*|разработал|вёл|запустил|создал|оцени[лв]|подготовил|рассчитал|сравнил|"
+            r"built|led|launched|developed|implemented|introduced|compared|designed|i)\b", title) for title in names):
+        note(f"Дефект {page}: заголовкам проектов нужны уникальные именные названия")
     aliases = doc.classes("case-alias")
     actual_aliases = {node.attrs.get("id"): node.attrs.get("data-case-target") for node in aliases}
     if len(aliases) != len(ALIASES) or actual_aliases != ALIASES:
         note(f"Дефект {page}: исторические адреса требуют {len(ALIASES)} согласованных переходов к кейсам")
     for card in cards:
         case_id = card.attrs.get("id", "кейс")
+        expected_parent = PARENT.get(case_id)
+        if (card.attrs.get("data-parent-case") != expected_parent
+                or ("hidden" in card.attrs) != bool(expected_parent)):
+            note(f"Дефект {page}: раздел {case_id} требует связи с основным проектом")
+        refs = [node.attrs.get("href", "").removeprefix("#") for node in card.descendants()
+                if node.tag == "a" and node.attrs.get("href", "").startswith("#case-")]
+        if refs != ([expected_parent] if expected_parent else list(PROGRAMMES.get(case_id, ()))):
+            note(f"Дефект {page}: проверьте переходы между проектом {case_id} и его разделами")
         categories = set(card.attrs.get("data-categories", "").split())
         industries = set(card.attrs.get("data-industries", "").split())
         if not categories or categories - set(STREAMS):
@@ -292,6 +305,12 @@ def check_home(page, html):
                            "catalogueResults", "catalogueCount", "catalogueEmpty"}
                 | {"stream-" + stream for stream in STREAMS})
     cards, _ = check_cases(page, doc)
+    def project_count(key, tag):
+        return len({PARENT.get(c.attrs.get("id"), c.attrs.get("id")) for c in cards
+                    if tag in c.attrs.get(key, "").split()})
+    show_all = doc.ids.get("catalogueShowAll")
+    if not show_all or str(len(CASE_IDS - PARENT.keys())) not in show_all.text().split():
+        note(f"Дефект {page}: число основных проектов в каталоге")
     check_dialog(page, doc)
     controls = [node for node in doc.elements if "data-stream" in node.attrs]
     if len(controls) != 4 or {node.attrs["data-stream"] for node in controls} != set(STREAMS):
@@ -307,7 +326,7 @@ def check_home(page, html):
                 or control.attrs.get("tabindex") == "-1" or not named(control, doc)):
             note(f"Дефект {page}: направление {stream} требует доступную кнопку множественного выбора в исходном состоянии")
         numbers = [node.text() for node in control.descendants() if node.has_class("stream-tab-count")]
-        expected = sum(stream in card.attrs.get("data-categories", "").split() for card in cards)
+        expected = project_count("data-categories", stream)
         if numbers != [str(expected)]:
             note(f"Дефект {page}: счётчик направления {stream} требует значения {expected}")
     inputs = [node for node in doc.elements if "data-industry" in node.attrs]
@@ -322,7 +341,7 @@ def check_home(page, html):
             note(f"Дефект {page}: отрасль {industry} требует именованный флажок в исходном состоянии")
         if label:
             numbers = [node.text() for node in label.descendants() if node.has_class("industry-count")]
-            expected = sum(industry in card.attrs.get("data-industries", "").split() for card in cards)
+            expected = project_count("data-industries", industry)
             if numbers != [str(expected)]:
                 note(f"Дефект {page}: счётчик отрасли {industry} требует значения {expected}")
     results = doc.ids.get("catalogueResults")
@@ -436,7 +455,7 @@ def check_career(page, html):
     all_projects = doc.classes("career-all-projects")
     if (len(all_projects) != 1 or all_projects[0].tag != "a"
             or all_projects[0].attrs.get("href") != "../index.html#services"
-            or str(len(CASE_IDS)) not in all_projects[0].text().split()):
+            or str(len(CASE_IDS - PARENT.keys())) not in all_projects[0].text().split()):
         note(f"Дефект {page}: карьера требует переход в полный каталог своей языковой версии")
 
 
@@ -854,6 +873,8 @@ if "--self-check" in sys.argv:
             detects(f"номер раздела ({label})", checker, source, title_span,
                     '<span aria-hidden="true" class="section-number">3</span>' + title_span,
                     "декоративный номер раздела")
+        detects("дублирование части проекта", home, ru, 'data-parent-case="case-rocket-it-strategy"', '', "связи с основным проектом")
+        detects("глагол в заголовке", home, ru, 'class="case-title">', 'class="case-title">Руковожу ', "именные названия")
         detects("потеря кейса", home, ru, 'class="case-card', 'class="removed-card', f"получено {len(CASE_IDS) - 1}")
         detects("потеря адреса кейса", home, ru, 'id="case-fmcg-buy-side"', 'id="removed-case"', "case-fmcg-buy-side")
         detects("потеря направления", home, ru, 'data-stream="strategy"', 'data-removed="strategy"', "четыре направления")
