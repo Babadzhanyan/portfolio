@@ -649,10 +649,10 @@
     const streamOf = (card) => tags(card, "categories")[0] || "";
     let caseSequence = [];
     const labelOf = (slug) => document.querySelector(`.stream-tab[data-stream="${slug}"] .stream-tab-name`)?.textContent.trim() || ({
-      strategy: english ? "Strategy and growth" : "Стратегия и\u00a0рост",
+      strategy: english ? "Growth strategy" : "Стратегия роста",
       transformation: english ? "Transformation" : "Трансформация",
-      efficiency: english ? "Operational efficiency" : "Операционная эффективность",
-      deals: english ? "Deals and investment" : "Сделки и\u00a0инвестиции"
+      efficiency: english ? "Operations" : "Эффективность",
+      deals: english ? "Deals & investment" : "Сделки и\u00a0инвестиции"
     }[slug] || "");
 
     // Lead with the outcome when the four STAR columns become a vertical story.

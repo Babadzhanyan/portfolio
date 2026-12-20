@@ -267,10 +267,6 @@ body.portfolio.editorial-site #about .practice-example-links a {
   font-weight: 600;
   color: var(--editorial-forest);
 }
-body.portfolio.editorial-site #about :is(.practice-example-links a, .portfolio-case-link):is(:hover, :focus-visible) {
-  background: #edf3ee;
-  border-radius: 6px;
-}
 @media (max-width: 22.5rem) {
   body.portfolio.editorial-site #contact .contact-shell { padding-inline: 16px; }
   body.portfolio.editorial-site #contact .home-reading-contact-link { padding-inline: 12px; gap: 10px; }
