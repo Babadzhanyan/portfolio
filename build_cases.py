@@ -3,7 +3,7 @@
 import json
 import re
 from html import escape, unescape
-from case_exhibits import case_exhibit
+from case_exhibits import case_exhibit, DECISIONS
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
@@ -120,7 +120,27 @@ def telegram_link(lang, url):
             f'{escape(label)}</a>')
 
 
-def full_case_page(article, data):
+def decision_method(key, lang):
+    """Show an illustrative test separately from the work and outcome on record."""
+    en = lang == 'en'
+    slug = case_path(key).split('/')[1]
+    question, *steps = DECISIONS[slug][int(en)]
+    labels = (("Drivers", "First priority", "Test plan", "Analysis", "Decision rule", "Next step") if en else
+              ("Факторы", "Приоритет", "План проверки", "Анализ", "Критерий решения", "Следующий шаг"))
+    if len(steps) != len(labels) or not question.endswith('?') or len(set(steps)) != len(steps):
+        raise ValueError(f"Incomplete decision analysis for {key} {lang}")
+    def copy(text):
+        text = escape(text)
+        if not en:
+            text = re.sub(r'\b(в|во|к|ко|с|со|у|из|и|а|о|об|от|до|за|на|по|для|при|или|под|над|без|через|перед) (?=\S)', r'\1' + '\u00a0', text, flags=re.I)
+        return text
+    items = ''.join(f'<div><dt>{name}</dt><dd>{copy(step)}</dd></div>' for name, step in zip(labels, steps))
+    intro = 'How I would test the decision' if en else 'Пример разбора решения'
+    return (f'<section class="case-method" aria-labelledby="test-question"><div class="method-kicker">{intro}</div>'
+            f'<h2 id="test-question">{copy(question)}</h2><dl>{items}</dl></section>')
+
+
+def full_case_page(article, data, lang):
     """Keep the custom P&L article and its chart, with the same headline and outcome as the card."""
     def update(match):
         graph = json.loads(match[2])
@@ -142,6 +162,12 @@ def full_case_page(article, data):
         article, count = re.subn(pattern, lambda m: m[1] + escape(data[key]) + m[2], article, flags=re.S)
         if count != expected:
             raise ValueError(f"Unexpected P&L article field: {pattern}")
+    pattern = r'(?:<section class="case-method".*?</section>\s*)?(<nav class="pnl-next")'
+    # Anchor the insertion to the navigation itself so a second build replaces the first.
+    article, count = re.subn(pattern,
+                             lambda m: decision_method(data['id'], lang) + '\n' + m[1], article, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or duplicate P&L navigation")
     return article
 
 
@@ -168,7 +194,7 @@ def case_page(data, lang, base, services, author, shell):
     story_labels = ("Context", "Mandate", "My contribution") if en else ("Ситуация", "Задача", "Мой вклад")
     narrative = "".join(f'<div class="case-phase"><dt>{label}</dt><dd>{escape(copy)}</dd></div>'
                         for label, copy in zip(story_labels, (data["situation"], question, action)))
-    sections = [f'<dl class="case-story">{narrative}</dl>']
+    sections = [f'<dl class="case-story">{narrative}</dl>', decision_method(data["id"], lang)]
     if data['id'] not in BRIEFS:
         listed = []
         used = set()
@@ -188,7 +214,7 @@ def case_page(data, lang, base, services, author, shell):
     body = f'''<article class="case-study">
 <header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{telegram_link(lang, url)}</div></header>
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
-<div class="service-actions"><a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case">{labels[3]}</a><a href="../../#{data['id']}">{labels[4]}</a></div>
+<div class="service-actions"><a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{labels[3]}</a><a href="../../#{data['id']}">{labels[4]}</a></div>
 </article>'''
     return shell(lang, path, title, summary, graph, body, "article", area)
 

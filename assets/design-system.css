@@ -695,12 +695,12 @@ body.design-system a,body.design-system a:is(:hover,:focus-visible,:active){text
 body.design-system .case-more,body.design-system .case-more-label{text-decoration:none!important;border:0}
 body.design-system .tooltip-term,body.design-system .brand-link{border:0!important}
 body.design-system .brand-wordmark--yakov{display:inline-block;color:#1a1a1a;font-family:Georgia,serif;font-size:22px;line-height:1.2;white-space:nowrap}
-body.design-system :is(.company-link,.text-link,.nav-resume-utility,.contact-email):hover{background:var(--selected-surface);color:var(--forest);border-radius:4px}
+body.design-system :is(.text-link,.nav-resume-utility,.contact-email):hover{background:var(--selected-surface);color:var(--forest);border-radius:4px}
 body.design-system :is(h1,h2,h3,h4,h5,h6,p,figcaption,blockquote,.claim,.claim-stack){border:0}
 body.design-system :is(.post-rule,.accent-rule,.section-rule){display:none}
 body.refined.portfolio.design-system .decision-route>li+li::before{content:none;display:none}
 
-body.refined.portfolio.design-system :is(.practice-example-links>a,.decision-route>li>a):hover,body.career.refined.design-system .career-result-row:hover{background:var(--selected-surface);border-radius:var(--radius-control)}
+body.career.refined.design-system .career-result-row:hover{background:var(--selected-surface);border-radius:var(--radius-control)}
 
 /* Зелёный завершает маршрут от знакомства к разговору */
 body.refined.portfolio.design-system .hero .eyebrow{color:var(--forest)}

@@ -185,7 +185,7 @@ def main():
         for key, data in cards.items():
             if key == SPECIAL:
                 link = telegram_link(lang, PUBLIC + ("en/" if lang == "en" else "") + case_path(key))
-                details = full_case_page(article, data)
+                details = full_case_page(article, data, lang)
                 details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>)?</header>',
                                          lambda match: match[1] + link + "</header>", details, flags=re.S)
                 if count != 1:

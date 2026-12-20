@@ -117,3 +117,14 @@ body.design-system.post .example-calculation .post-table {
   .example-calculation .post-table tbody tr:last-child { background: #edf3ee; border-radius: 6px; }
   .example-calculation .post-table tbody tr:last-child td { border: 0; }
 }
+
+@media screen {
+  body.design-system.post .example-calculation summary, body.design-system.post .post-related a {
+    display: flex; align-items: center; padding: 12px 16px; border-radius: var(--control-radius);
+    background: var(--control-light); color: var(--control-ink); min-height: var(--control-h);
+  }
+  body.design-system.post .example-calculation summary { justify-content: space-between; gap: 12px; }
+  body.design-system.post .example-calculation summary::after { content: "+"; font-size: 1.25rem; }
+  body.design-system.post .example-calculation[open] summary::after { content: "−"; }
+  body.design-system.post :is(.example-calculation summary,.post-related a):is(:hover,:focus-visible) { background: var(--control-hot); }
+}

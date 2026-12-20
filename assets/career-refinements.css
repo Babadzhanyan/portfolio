@@ -86,8 +86,6 @@
     align-items: center;
     width: fit-content;
     margin-top: 5px;
-    padding-inline: 0;
-    background: transparent;
   }
 
   body.career.premium-career #path .career-result-row {

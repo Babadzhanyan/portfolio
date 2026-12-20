@@ -649,10 +649,10 @@
     const streamOf = (card) => tags(card, "categories")[0] || "";
     let caseSequence = [];
     const labelOf = (slug) => document.querySelector(`.stream-tab[data-stream="${slug}"] .stream-tab-name`)?.textContent.trim() || ({
-      strategy: english ? "Strategy and growth" : "Стратегия и\u00a0рост",
+      strategy: english ? "Growth strategy" : "Стратегия роста",
       transformation: english ? "Transformation" : "Трансформация",
-      efficiency: english ? "Operational efficiency" : "Операционная эффективность",
-      deals: english ? "Deals and investment" : "Сделки и\u00a0инвестиции"
+      efficiency: english ? "Operations" : "Эффективность",
+      deals: english ? "Deals & investment" : "Сделки и\u00a0инвестиции"
     }[slug] || "");
 
     // Lead with the outcome when the four STAR columns become a vertical story.
@@ -668,7 +668,18 @@
       if (waterfall) outcome.after(waterfall);
     };
     narrowStory.addEventListener("change", placeOutcome);
+    const share = modal.querySelector(".case-modal-share");
+    const shareStatus = document.getElementById("shareStatus");
+    const shareLabel = share?.textContent;
+    let shareTimer, shareRequest = 0;
+    function resetShare() {
+      ++shareRequest;
+      clearTimeout(shareTimer);
+      if (share) share.textContent = shareLabel;
+      if (shareStatus) shareStatus.textContent = "";
+    }
     const fill = (card, addHistoryEntry) => {
+      resetShare();
       current = card;
       const slug = streamOf(card);
       const activeArea = tags(card, "categories").find(category => selectedAreas.has(category));
@@ -787,26 +798,23 @@
     prevButton?.addEventListener("click", () => step(-1));
     nextButton?.addEventListener("click", () => step(1));
 
-    const share = modal.querySelector(".case-modal-share");
-    const shareStatus = document.getElementById("shareStatus");
-    if (share) {
-      const shareLabel = share.textContent;
-      const report = (message) => {
-        share.textContent = message;
-        if (shareStatus) shareStatus.textContent = message;
-        window.setTimeout(() => {
-          share.textContent = shareLabel;
-          if (shareStatus) shareStatus.textContent = "";
-        }, 1800);
-      };
-      share.addEventListener("click", () => {
-        const page = current?.querySelector('a[href^="cases/"], a[href^="../cases/"]');
-        const url = page?.href || window.location.href;
-        const copying = navigator.clipboard?.writeText(url);
-        if (copying) copying.then(() => report(english ? "Link copied" : "Ссылка скопирована"), () => report(english ? "Copy the address from your browser" : "Скопируйте адрес из\u00a0строки браузера"));
-        else report(english ? "Copy the address from your browser" : "Скопируйте адрес из\u00a0строки браузера");
-      });
-    }
+    share?.addEventListener("click", async () => {
+      resetShare();
+      const request = shareRequest;
+      const page = current?.querySelector('a[href^="cases/"], a[href^="../cases/"]');
+      let message;
+      try {
+        await navigator.clipboard.writeText(page?.href || window.location.href);
+        message = english ? "Link copied" : "Ссылка скопирована";
+      } catch {
+        message = english ? "Copy the address from your browser" : "Скопируйте адрес из\u00a0строки браузера";
+      }
+      if (request !== shareRequest) return;
+      clearTimeout(shareTimer);
+      share.textContent = message;
+      if (shareStatus) shareStatus.textContent = message;
+      shareTimer = window.setTimeout(resetShare, 1800);
+    });
 
     modal.addEventListener("keydown", (event) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
@@ -831,6 +839,7 @@
       const focusTarget = restore ? opener : careerPage
         ? document.querySelector(`a[href="#${current.id}"]`) || document.querySelector(".career-all-projects")
         : !current.hidden ? current.querySelector("summary") : streamTabs[0];
+      resetShare();
       modal.close();
       opener = null;
       current = null;

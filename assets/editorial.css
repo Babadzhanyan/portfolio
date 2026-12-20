@@ -1,10 +1,23 @@
 /* Shared typography and spacing for the four portfolio and career pages. */
+body.design-system {
+  --control-h: 44px;
+  --control-inset: 12px;
+  --control-gutter: 8px;
+  --control-radius: var(--radius-control, 6px);
+  --control-light: #edf4ef;
+  --control-hot: #dce9e1;
+  --control-press: #c8ded1;
+  --control-ink: #124b38;
+  --control-deep: #0b3729;
+  --control-motion: 160ms ease-out;
+}
+
 body.editorial-site {
-  --editorial-forest: #124b38;
+  --editorial-forest: var(--control-ink);
   --editorial-muted: #45554d;
   --editorial-surface: #f3f5f2;
   --editorial-hover: #e7eee8;
-  --editorial-radius: 6px;
+  --editorial-radius: var(--control-radius);
   /* Distances express relationships: label, related copy, groups, then chapters. */
   --space-label: clamp(.375rem, .27rem + .25vw, .625rem);
   --space-related: clamp(.75rem, .65rem + .32vw, 1rem);
@@ -56,15 +69,15 @@ body.editorial-site .site-nav .nav-resume-utility {
 body.editorial-site .site-nav .nav-resume-utility svg { display: none; }
 body.editorial-site .site-nav .nav-utility { gap: 12px; }
 body.editorial-site .site-nav .lang-toggle { gap: 2px; padding: 0; }
-body.editorial-site .site-nav .lang-opt { min-width: 31px; min-height: 38px; padding-inline: 6px; }
+body.editorial-site .site-nav :is(.nav-resume-utility, .lang-opt, .nav-language-link) { min-width: var(--control-h); min-height: var(--control-h); justify-content: center; }
 body.editorial-site .site-nav .lang-opt:is(.active, [aria-current]) {
   background: var(--editorial-surface);
   color: var(--editorial-forest);
   font-weight: 600;
 }
-body.editorial-site .site-nav :is(.nav-links a, .nav-resume-utility, .nav-cta):hover {
-  color: var(--editorial-forest);
-  background: var(--editorial-surface);
+body.editorial-site .site-nav :is(.nav-links a, .nav-resume-utility, .nav-cta, .lang-opt, .nav-menu, .nav-language-link):is(:hover, :focus-visible) {
+  color: var(--control-deep);
+  background: var(--control-hot);
 }
 body.editorial-site .site-nav .nav-links a:is(.active, [aria-current="location"], [aria-current="page"]) {
   background: var(--editorial-surface);
@@ -78,8 +91,8 @@ body.editorial-site .case-modal-nav { display: flex; flex-wrap: wrap; gap: 2px 6
 body.editorial-site .case-modal-nav button {
   width: auto;
   min-width: 44px;
-  min-height: 42px;
-  padding: 8px 12px;
+  min-height: var(--control-h);
+  padding: 8px var(--control-inset);
   border-radius: var(--editorial-radius);
   background: var(--editorial-surface);
   color: var(--editorial-forest);
@@ -303,7 +316,7 @@ body.refined.portfolio.editorial-site #contact .home-reading-contact-link>svg:no
   body.editorial-site .site-nav .logo { font-size: 15px; }
   body.editorial-site .site-nav .nav-utility { gap: 4px; }
   body.editorial-site .site-nav .nav-resume-utility { min-height: 44px; padding-inline: 5px; font-size: 14px; }
-  body.editorial-site .site-nav .lang-opt { min-width: 28px; min-height: 38px; padding-inline: 5px; }
+  body.editorial-site .site-nav .lang-opt { padding-inline: 5px; }
   body.editorial-site .site-nav .nav-menu { width: 38px; min-height: 44px; padding: 7px; }
   body.refined.portfolio.editorial-site .hero { padding-block: var(--space-group) 28px; }
   body.refined.portfolio.editorial-site .hero-grid { gap: 19px; }
@@ -481,3 +494,59 @@ figure.distribution-figure .distribution-outcome small { color: #edf3ee; }
 @container case-figure (min-width: 29rem) {
   .distribution-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
 }
+
+/* Quiet actions use the text column as their optical edge. The hit area never moves. */
+@media screen {
+  body.design-system.editorial-site :is(#how .decision-route>li>a, #about .practice-example-links>a,
+      #about .portfolio-case-link, #about .home-reading-note>summary, #path .career-partner-scope>a,
+      #path .career-all-projects, #contact .career-contact .contact-email),
+  body.service-page :is(.service-parent, .service-reading a, .service-footer a, .service-actions a:not(.service-button), .pnl-next a:not(.service-button)) {
+    box-sizing: border-box;
+    min-height: var(--control-h);
+    max-width: calc(100% + var(--control-inset));
+    padding: var(--control-gutter) var(--control-inset);
+    margin-inline-start: calc(-1 * var(--control-inset));
+    line-height: 1.32;
+    border-radius: var(--control-radius);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  body.design-system.editorial-site :is(#how .decision-route>li>a, #about .practice-example-links>a,
+      #about .portfolio-case-link, #about .home-reading-note>summary, #path .career-partner-scope>a,
+      #path .career-all-projects):is(:hover, :focus-visible),
+  body.service-page :is(.service-parent, .service-reading a, .service-footer a, .service-actions a:not(.service-button),
+      .pnl-next a:not(.service-button), .service-nav nav a):is(:hover, :focus-visible) {
+    background: var(--control-hot);
+    color: var(--control-deep);
+  }
+  body.design-system .company-link:is(:hover, :focus-visible) { color: var(--control-ink); background: var(--control-light); border-radius: 3px; box-shadow: 0 0 0 2px var(--control-light); }
+  body.career.design-system #contact .career-contact { --career-ring: #fff; }
+  body.portfolio.editorial-site #about .home-reading-note>summary { width: fit-content; display: flex; align-items: center; gap: .75rem; font-size: .96rem; }
+  body.portfolio.editorial-site #about .home-reading-note>summary::after { content: "+"; font-size: 1.25rem; }
+  body.portfolio.editorial-site #about .home-reading-note[open]>summary::after { content: "−"; }
+  body.editorial-site :is(.btn, .case-modal-nav button, .hero-projects-link, .nav-resume-utility, .home-reading-contact-link),
+  body.design-system.service-page :is(.case-contact,.service-button) { border-radius: var(--control-radius); }
+  body.editorial-site #caseModal .case-modal-share {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: var(--control-h); padding: 9px 14px; border-radius: var(--control-radius);
+    color: var(--control-ink); background: var(--control-light); box-shadow: none; line-height: 1.3;
+  }
+  body.editorial-site #caseModal .case-modal-share:is(:hover,:focus-visible),
+  body.editorial-site .case-modal-nav button:enabled:is(:hover,:focus-visible) { background: var(--control-hot); }
+  body.design-system .action-symbol { display: inline-block; flex: none; width: 18px; height: 18px; vertical-align: middle; pointer-events: none; }
+  body.career.editorial-site #profile .career-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  body.design-system :is(.btn, .nav-links a, .nav-resume-utility, .lang-opt, .nav-menu, .service-button,
+      .case-modal-share, .case-modal-nav button, .case-permalink a, .service-parent, .service-actions a,
+      .case-materials summary, .service-footer a, .service-reading a, .practice-example-links a, .contact-email,
+      .decision-route a, .portfolio-case-link, .home-reading-note summary, .home-reading-disclosure summary) {
+    transition: background-color var(--control-motion), color var(--control-motion), box-shadow var(--control-motion);
+  }
+}
+@media (max-width: 389px) {
+  body.career.editorial-site #profile .career-actions .btn { padding-inline: 11px; }
+  body.career.editorial-site #profile .career-actions { gap: 8px; }
+}
+
+figure.case-exhibit .formula-sign { stroke-width: 2.4; color: var(--control-ink); stroke: currentColor; }

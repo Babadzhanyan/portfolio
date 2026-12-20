@@ -557,7 +557,7 @@ def check_case_summary(doc, label):
 def check_case_exhibits():
     # Direct comparisons use the source amounts. The EBITDA target is an index of the starting value.
     benchmarks = {"case-yandex-client-development": ((130, 115), 150), "case-b2b-saas": ((24, 120), 120),
-                  "case-glonass-strategy": ((1, 3), 3)}
+                  "case-glonass-strategy": ((1, 3), 3), "case-yandex-client-portfolios": ((100, 105), 110)}
     price_case = "case-nationwide-price-monitoring"
     distribution_case = "case-agri-market-model"
     illustrated = set(PATHWAYS) | set(benchmarks) | {price_case, distribution_case}
@@ -573,6 +573,10 @@ def check_case_exhibits():
             label = prefix + case_path(key)
             standalone = read(label + "index.html")
             main_card = catalogues[0][key]
+            method = Document(standalone).classes("case-method")
+            if (len(method) != 1 or len([e for e in method[0].descendants() if e.tag == "dd"]) != 6
+                    or key not in illustrated | reused):
+                note(f"Дефект {label}: требуется схема и разбор вопроса с шестью шагами")
             if key in reused:
                 proof = [proof_figure.findall(markup) for markup in (main_card, catalogues[1][key], standalone)]
                 if len(proof[0]) != 1 or not proof[0] == proof[1] == proof[2]:
@@ -641,6 +645,9 @@ def check_case_exhibits():
                     expected = f"{amount}×"
                     phrase = "target to triple EBITDA" if prefix else "Цель: утроение EBITDA"
                     linked = raw_text(phrase) in raw_text(result) and row.has_class("case-target") == (amount == 3)
+                elif key == "case-yandex-client-portfolios":
+                    expected = str(amount)
+                    linked = re.search(r"(?<!\d)5\s*%", result) and (amounts[1] - amounts[0]) == 5
                 else:
                     expected = str(amount) + ("%" if key == "case-yandex-client-development" else "")
                     linked = re.search(r"(?<!\d)" + expected + r"(?!\d)", result)
