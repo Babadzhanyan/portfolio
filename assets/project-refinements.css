@@ -247,3 +247,84 @@ body.editorial-site #caseModal .case-permalink a:is(:hover, :focus-visible) {
   background: #edf3ee;
 }
 body.editorial-site #caseModal .case-permalink a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* The filtered catalogue describes each mandate once, with its owner on a separate line. */
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-card > summary {
+  padding: clamp(17px, 1.5vw, 22px);
+  border-radius: inherit;
+}
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-kicker {
+  display:block;
+  line-height:1.28;
+  font-size: .875rem;
+  font-weight: 600;
+  color:var(--control-ink);
+  margin:0 0 .48rem;
+}
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-title {
+  margin:0;
+  line-height:1.21;
+  font-size:clamp(1.25rem, 1.46vw, 1.42rem);
+  text-wrap:balance;
+}
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-context {
+  line-height:1.4;
+  font-size:1rem;
+  color:var(--editorial-muted);
+  text-wrap:pretty;
+}
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-more {
+  margin-top:auto;
+  padding-top:.9rem;
+  line-height:1.22;
+}
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-more-label { font-size:.94rem; }
+body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-card > summary:focus-visible {
+  outline: 2px solid var(--control-ink);
+  outline-offset: -2px;
+}
+@media (max-width: 600px) {
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-card > summary { padding:16px; }
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-context { font-size:.97rem; margin-top:.5rem; }
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-more { padding-top:.65rem; }
+}
+@media (max-height: 430px) {
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-card > summary { padding:10px 14px; }
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-kicker { display:none; }
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-title { font-size:1.125rem; }
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-context { font-size:.93rem; margin-top:.32rem; }
+  body.portfolio.editorial-site #services:not(.is-featured) #catalogueResults .case-more { padding-top:.36rem; }
+}
+
+/* A wide outcome sits above three supporting facts, mirroring the article. */
+@media (min-width: 850px) {
+  body.editorial-site #caseModal .case-modal-facts.project-facts--star {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 18px 24px;
+  }
+  body.editorial-site #caseModal .case-modal-facts > .fact--result {
+    grid-column:1 / -1;
+    padding: 18px 22px;
+  }
+  body.editorial-site #caseModal .case-modal-facts > .fact--result dd {
+    max-width:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    font-size:clamp(1.13rem, 1.4vw, 1.32rem);
+    line-height:1.32;
+  }
+  body.editorial-site #caseModal .case-modal-facts .case-permalink {
+    flex-shrink:0;
+    margin:10px 0;
+  }
+}
+@media (min-width:601px) and (max-width:849px) {
+  body.editorial-site #caseModal .case-modal-facts.project-facts--star { grid-template-columns: 1fr; }
+  body.editorial-site #caseModal .case-modal-facts > :is(.fact--situation,.fact--task,.fact--action) {
+    display:grid;
+    grid-template-columns: 145px 1fr;
+    column-gap:16px;
+  }
+}

@@ -29,6 +29,49 @@ BRIEFS = {
 }
 
 
+# Programme pages and their supporting studies share one list entry and keep their original URLs.
+PROGRAMMES = {
+    "case-rocket-it-strategy": ("case-rocket-margin", "case-rocket-data", "case-nationwide-price-monitoring",
+                               "case-rocket-ai-1c", "case-rocket-vet-forms", "case-rocket-online"),
+    "case-glonass-strategy": ("case-glonass-office", "case-glonass-satellite", "case-glonass-uav",
+                              "case-glonass-logistics", "case-glonass-international"),
+    "case-b2b-saas": ("case-it-pricing-benchmark",),
+    "case-yandex-sales": ("case-yandex-client-portfolios", "case-yandex-sales-efficiency",
+                          "case-yandex-client-development"),
+}
+PARENT = {child: key for key, group in PROGRAMMES.items() for child in group}
+RELATIONS = re.compile(r'<div class="fact fact--scope case-relations">.*?</dd></div>', re.S)
+
+
+def project_links(data, lang, page=False):
+    """The same hierarchy opens nearby work in the dialog or on an addressable article."""
+    if not data['links']:
+        return ''
+    back = data['id'] in PARENT
+    if back:
+        label = 'Main project' if lang == 'en' else 'Основной проект'
+    elif len(data['links']) == 1:
+        label = 'Pricing analysis' if lang == 'en' else 'Ценовой анализ'
+    else:
+        label = 'Workstreams' if lang == 'en' else 'Направления работы'
+    items = []
+    for key, name, lead in data['links']:
+        target = f'href="../../{case_path(key)}"' if page else f'href="#{key}" aria-haspopup="dialog"'
+        summary = '' if back else f'<span>{escape(lead)}</span>'
+        items.append(f'<a {target}><strong>{escape(name)}</strong>{summary}</a>')
+    links = f'<div class="case-family">{"".join(items)}</div>'
+    if page:
+        return f'<section class="case-relations"><h2>{label}</h2>{links}</section>'
+    return f'<div class="fact fact--scope case-relations"><dt>{label}</dt><dd>{links}</dd></div>'
+
+
+def describe_project(work, key, home):
+    if key in PARENT:
+        work['isPartOf'] = {'@id': home + '#' + PARENT[key]}
+    elif key in PROGRAMMES:
+        work['hasPart'] = [{'@id': home + '#' + child} for child in PROGRAMMES[key]]
+
+
 def case_path(key):
     if not re.fullmatch(r'case-[a-z0-9]+(?:-[a-z0-9]+)*', key):
         raise ValueError(f"Invalid public case ID: {key}")
@@ -54,6 +97,7 @@ def card_content(markup):
     fields['abstract'] = fields['action'].rstrip(".") + ". " + fields['result']
     return dict(fields, public_figure=previous_figure[1] if previous_figure else '', id=key, title=field(r'<strong class="case-title">(.*?)</strong>', markup),
                 lead=field(r'<span class="case-context">(.*?)</span>', markup),
+                industries=re.search(r' data-industries="([^"]+)"', markup)[1].split(),
                 areas=re.search(r' data-categories="([^"]+)"', markup)[1].split(),
                 artifacts=[(plain(title), [plain(item) for item in re.findall(r'<li>(.*?)</li>', components, re.S)])
                            for title, components in re.findall(
@@ -88,14 +132,45 @@ def link_catalogue(source, lang, career, base):
         return re.sub(r'(<div class="fact fact--result">.*?<dd>.*?)(</dd></div>)',
                       lambda m: m[1] + link + m[2] + exhibit, markup, count=1, flags=re.S)
 
-    markup = CARDS.sub(add_link, source)
+    markup = CARDS.sub(add_link, RELATIONS.sub('', source))
+    for key, data in captured.items():
+        related = (PARENT[key],) if key in PARENT else PROGRAMMES.get(key, ())
+        data['links'] = [(k, captured[k]['title'], captured[k]['lead']) for k in related]
+
+    def connect(match):
+        fragment = match[0]
+        key = re.search(r'<details\b[^>]*\bid="([^"]+)"', fragment)[1]
+        links = project_links(captured[key], lang)
+        if not links:
+            return fragment
+        # The four STAR fields remain consecutive in the source.
+        return re.sub(r'(<div class="fact fact--result">.*?</dd></div>)',
+                      lambda m: m[1] + links, fragment, count=1, flags=re.S)
+
+    markup = CARDS.sub(connect, markup)
+    total = len(captured) - len(PARENT)
+    markup = re.sub(r'((?:id="catalogueShowAll"|class="career-all-projects")[^>]*>(?:Все|All) )\d+',
+                    lambda m: m[1] + str(total), markup)
+    if not career:
+        for field_name, key, label in [('areas', 'stream', 'stream-tab-count'),
+                                       ('industries', 'industry', 'industry-count')]:
+            def counter(match):
+                projects = {PARENT.get(k, k) for k, item in captured.items() if match[2] in item[field_name]}
+                return match[1] + str(len(projects))
+            markup = re.sub(r'(data-' + key + r'="([^"]+)".*?class="' + label + r'">)\d+', counter, markup, flags=re.S)
     public_home = base + ("en/" if lang == "en" else "")
     def link_schema(match):
         graph = json.loads(match[2])
         for work in graph['@graph']:
+            if work.get('@type') == 'ItemList' and not career and work['@id'].endswith('#project-list'):
+                work['numberOfItems'] = total
+                work['itemListElement'] = [
+                    {'@type': 'ListItem', 'position': pos, 'item': {'@id': public_home + '#' + k}}
+                    for pos, k in enumerate((k for k in captured if k not in PARENT), 1)]
             key = urlsplit(work.get('@id', '')).fragment
             if key in captured and work.get('@type') == 'CreativeWork':
                 data = captured[key]
+                describe_project(work, key, public_home)
                 work.update(name=data['title'], description=data['result'], abstract=data['abstract'])
                 work['url'] = public_home + case_path(key)
                 work['mainEntityOfPage'] = {'@id': work['url'] + '#webpage'}
@@ -148,6 +223,7 @@ def full_case_page(article, data, lang):
             node["description"] = data["result"]
             if node["@type"] == "Article":
                 node.update(headline=data["title"], abstract=data["abstract"])
+                describe_project(node, data['id'], node['@id'].split('cases/')[0])
         return match[1] + json.dumps(graph, ensure_ascii=False, indent=2) + match[3]
 
     article, count = re.subn(r'(<script type="application/ld\+json">)(\{.*?\})(</script>)',
@@ -168,6 +244,11 @@ def full_case_page(article, data, lang):
                              lambda m: decision_method(data['id'], lang) + '\n' + m[1], article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L navigation")
+    family = project_links(data, lang, page=True)
+    article, count = re.subn(r'(<header class="pnl-intro">.*?</header>)(?:<section class="case-relations">.*?</section>)?',
+                             lambda m: m[1] + family, article, count=1, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing P&L page header")
     return article
 
 
@@ -191,6 +272,7 @@ def case_page(data, lang, base, services, author, shell):
          "abstract": data["abstract"],
          "inLanguage": lang, "mainEntityOfPage": {"@id": url + "#webpage"},
          "author": {"@type": "Person", "@id": base + "#person", "name": author, "url": home+"career/"}}]}
+    describe_project(graph["@graph"][1], data["id"], home)
     story_labels = ("Context", "Mandate", "My contribution") if en else ("Ситуация", "Задача", "Мой вклад")
     narrative = "".join(f'<div class="case-phase"><dt>{label}</dt><dd>{escape(copy)}</dd></div>'
                         for label, copy in zip(story_labels, (data["situation"], question, action)))
@@ -213,6 +295,7 @@ def case_page(data, lang, base, services, author, shell):
     mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(name, safe="")
     body = f'''<article class="case-study">
 <header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{telegram_link(lang, url)}</div></header>
+{project_links(data, lang, page=True)}
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
 <div class="service-actions"><a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{labels[3]}</a><a href="../../#{data['id']}">{labels[4]}</a></div>
 </article>'''
