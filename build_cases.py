@@ -4,7 +4,7 @@ import json
 import re
 from html import escape, unescape
 from case_exhibits import case_exhibit
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
 CARDS = re.compile(r'<details\b[^>]*\bclass="case-card"[^>]*>.*?</details>', re.S)
@@ -106,6 +106,20 @@ def link_catalogue(source, lang, career, base):
     return markup, captured
 
 
+def telegram_link(lang, url):
+    if lang == 'en':
+        label = "Discuss on Telegram"
+        intro = "Hello Konstantin,\n\nI’d like to discuss a similar project"
+    else:
+        label = "Обсудить в Telegram"
+        intro = "Константин, добрый день!\n\nХочу обсудить похожую задачу"
+    draft = quote(f"{intro}\n{url}", safe="")
+    return (f'<a class="case-contact" data-event="contact_click" data-channel="telegram" '
+            f'data-placement="case" href="https://t.me/kostya_younker?text={draft}">'
+            '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.9 3.9C18.6 4.8 5.7 9.8 2.5 11.2c-1.6.7-1.6 1.4-.3 1.8l4.7 1.5L18 7.6c.5-.3.8 0 .4.3l-9 8.1-.3 4.5q0 .7.7.1l2.5-2.5 5.1 3.7q1.5.9 1.9-.9l3-15.5q.4-2.2-1.4-1.5Z"/></svg>'
+            f'{escape(label)}</a>')
+
+
 def full_case_page(article, data):
     """Keep the custom P&L article and its chart, with the same headline and outcome as the card."""
     def update(match):
@@ -138,8 +152,8 @@ def case_page(data, lang, base, services, author, shell):
     url = home + path
     name, summary, question, action = (data[key] for key in ('title', 'result', 'task', 'action'))
     title = name + " | " + author
-    labels = (("Client brief", "My role", "Client materials", "Discuss a similar project", "View in portfolio")
-              if en else ("Задача заказчика", "Мой вклад", "Материалы для заказчика", "Обсудить похожую задачу", "Посмотреть в портфолио"))
+    labels = (("Client brief", "My role", "Client materials", "Discuss by email", "View in portfolio")
+              if en else ("Задача заказчика", "Мой вклад", "Материалы для заказчика", "Обсудить по почте", "Посмотреть в портфолио"))
     area = data['areas'][0]
     service = escape(services[area][lang]['name'])
     service_url = f"../../services/{area}/"
@@ -170,10 +184,11 @@ def case_page(data, lang, base, services, author, shell):
                 listed.append(f'<li><strong>{escape(material)}</strong><span>{escape(", ".join(details))}</span></li>')
         if listed:
             sections.append(f'<details class="case-materials"><summary>{labels[2]}</summary><ul>{"".join(listed)}</ul></details>')
+    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(name, safe="")
     body = f'''<article class="case-study">
-<header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p></div></header>
+<header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{telegram_link(lang, url)}</div></header>
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
-<div class="service-actions"><a class="service-button" href="{service_url}#contact">{labels[3]}</a><a href="../../#{data['id']}">{labels[4]}</a></div>
+<div class="service-actions"><a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case">{labels[3]}</a><a href="../../#{data['id']}">{labels[4]}</a></div>
 </article>'''
     return shell(lang, path, title, summary, graph, body, "article", area)
 

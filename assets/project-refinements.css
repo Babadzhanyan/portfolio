@@ -62,7 +62,7 @@ body.refined.portfolio.editorial-site #services .catalogue-toolbar { gap: 8px; a
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.025em;
 }
-#services.is-featured #catalogueResults .metric-label { font: 400 .95rem/1.25 var(--text); color: #355749; }
+#services.is-featured #catalogueResults .metric-label { font: 600 .95rem/1.25 var(--text); color: #355749; text-wrap: balance; }
 #services.is-featured #catalogueResults .case-title { margin: 0; font-size: clamp(19px,1.45vw,22px); line-height: 1.23; text-wrap: balance; }
 #services.is-featured #catalogueResults .featured-caption {
   display: block;
@@ -76,7 +76,7 @@ body.refined.portfolio.editorial-site #services .catalogue-toolbar { gap: 8px; a
 #services.is-featured #catalogueResults .case-more-label { font-size: 15px; }
 @media (min-width: 720px) {
   #services.is-featured #catalogueResults .case-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(12px,1.15vw,18px); }
-  #services.is-featured #catalogueResults .metric-label { min-height: 2.5em; }
+  #services.is-featured #catalogueResults .metric-label { min-height: 2.5em; display: flex; align-items: flex-end; }
 }
 @media (max-width: 719px) {
   #services.is-featured #catalogueResults .case-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
