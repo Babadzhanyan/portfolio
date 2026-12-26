@@ -323,3 +323,22 @@
     body.career.design-system .career-project-card { transition: none; transform: none; }
   }
 }
+
+#profile .folio-summary { grid-area:lead; min-width:0; }
+#profile .folio-impact { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:clamp(16px,2vw,26px); gap:clamp(10px,2vw,26px); }
+#profile .folio-impact a { display:block; padding-block:4px; color:#2f4d41; text-decoration:none; font-size:clamp(.84rem,1.15vw,1rem); line-height:1.32; text-wrap:pretty; }
+#profile .folio-impact strong { display:block; font-family:inherit; font-size:clamp(1.55rem,2.5vw,2.15rem); font-weight:650; line-height:1.1; color:#104833; margin:0 0 7px; }
+#profile .folio-impact a:is(:focus-visible,:hover) strong { color:#14714e; }
+#path .ai-method { margin-top:20px; padding:clamp(15px,1.8vw,22px); background:#eef4ee; color:#243c31; border-radius:8px; }
+#path .ai-method strong { color:#103c30; font-size:1.08rem; }
+#path .ai-method p { margin:6px 0; line-height:1.45; }
+#path .ai-method div { display:flex; flex-wrap:wrap; gap:0 22px; }
+#path .ai-method a { display:inline-flex; align-items:center; color:#114b38; min-height:44px; font-weight:600; line-height:1.26; text-decoration:none; }
+#path .ai-method a:is(:focus-visible,:hover) { color:#12634b; }
+@media (max-width: 600px) {
+  #profile .folio-impact { grid-template-columns:minmax(0,1fr); gap:0; }
+  #profile .folio-impact a { display:grid; grid-template-columns:minmax(95px,28%) minmax(0,1fr); gap:8px; min-height:44px; align-items:center; padding:2px 0; font-size:.89rem; }
+  #profile .folio-impact strong { margin:0; font-size:clamp(1.24rem,5.5vw,1.52rem); }
+}
+
+#profile .brand-row :is(.brand-link,.company-link) { display:inline-flex; min-height:44px; align-items:center; }

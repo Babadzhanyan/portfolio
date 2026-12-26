@@ -408,3 +408,36 @@ body.portfolio.editorial-site #advisory .practice-guide {
   font-size: 1.03rem;
   line-height: 1.42;
 }
+
+#top .hero-actions .btn { justify-content:center; gap:9px; font-size:1rem; line-height:1.25; text-align:center; }
+#top .hero-actions .btn.ghost { padding-inline:20px; background:#e6f0e9; color:#103c30; }
+#top .hero-more { display:flex; flex-wrap:wrap; align-items:center; gap:0 12px; margin:4px 0 0 -8px; }
+#top .hero-more a { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 8px; border-radius:var(--editorial-radius); color:var(--editorial-forest); font-size:.96rem; font-weight:600; line-height:1.25; text-decoration:none; }
+#top .hero-more a:is(:hover,:focus-visible) { background:var(--editorial-surface); }
+#top .hero-actions a.ghost:is(:hover,:focus-visible) { background:#d5e7db; }
+@container (max-width: 29rem) {
+  #top .hero-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  #top .hero-actions .btn:is(:first-child,.ghost) { min-width:0; min-height:46px; gap:6px; padding:10px 6px; font-size:clamp(.875rem,4cqw,1rem); }
+  #top .hero-more { column-gap:clamp(0px,3cqw,14px); }
+  #top .hero-more a { font-size:.9rem; }
+}
+@container (max-width: 22rem) {
+  #top .hero-actions .btn svg { display:none; }
+}
+#ai-first { background:#f3f6f1; }
+#ai-first .wrap { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+#ai-first :is(header,a) { display:block; min-width:0; padding:clamp(20px,2.4vw,36px); border-radius:10px; }
+#ai-first header { padding-inline-start:0; align-self:center; }
+#ai-first h2 { margin:9px 0 14px; color:#103c30; }
+#ai-first small { display:block; font-size:.9rem; font-weight:600; line-height:1.35; color:#415c51; }
+#ai-first a { background:white; color:#103c30; text-decoration:none; }
+#ai-first a:is(:focus-visible,:hover) { background:#e1eee4; }
+#ai-first :is(strong,p) { display:block; text-wrap:pretty; }
+#ai-first strong { font-size:clamp(1.2rem,1.7vw,1.5rem); line-height:1.2; margin:.42em 0; }
+#ai-first p { margin:0; max-width:46ch; color:#324c41; }
+#ai-first svg { float:right; width:clamp(60px,7vw,92px); height:auto; margin:0 0 8px 12px; }
+@media (max-width: 760px) {
+  #ai-first .wrap { grid-template-columns:minmax(0,1fr); gap:12px; }
+  #ai-first header { padding:0 0 12px; }
+  #ai-first svg { width:52px; }
+}

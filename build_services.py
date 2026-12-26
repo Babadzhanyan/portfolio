@@ -124,7 +124,7 @@ def coaching_links(markup, lang, career=False):
         anchor = r'(<a href="\.\./index.html">[^<]+</a>)'
     else:
         label = "Менторство" if lang == "ru" else "Mentoring"
-        hero = (f'<a class="btn ghost" id="mentoring" aria-label="{label} – {title.lower()}" '
+        hero = (f'<a id="mentoring" aria-label="{label} – {title.lower()}" '
                 f'data-event="service_open" data-placement="hero-mentoring" href="{path}">{label}</a>')
         markup, count = re.subn(r'<a\b[^>]*\bid="mentoring"[^>]*>[^<]+</a>', hero, markup)
         if count != 1:
@@ -152,7 +152,7 @@ def page(slug, lang, cards):
     preview = (f'<a class="example-link" href="#example">{data["link"]}</a>' if coaching else "")
     path = f"services/{slug}/"
     url = PUBLIC + ("en/" if en else "") + path
-    title = f"{data['search_title']} | {label['name']}"
+    title = f"{data['search_title']} – {label['name']}"
     description = data["lead"]
     mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(data["name"])
     if coaching:
@@ -254,8 +254,8 @@ def offers(lang):
     for slug, entry in FACTS.items():
         d = entry[lang]
         links.append(f'<a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">{icon(slug)}<h3>{escape(names[slug])}</h3><p>{escape(d["question"])}</p></a>')
-    title = "Задачи бизнеса" if lang == "ru" else "How I can help"
-    guide = "Выберите задачу, чтобы увидеть подход и примеры проектов" if lang == "ru" else "Choose a service to see my approach and examples of past work"
+    title = "Какое решение предстоит принять?" if lang == "ru" else "What decision are you facing?"
+    guide = "Выберите задачу, чтобы увидеть расчёты и примеры внедрения" if lang == "ru" else "Choose a question to see the analysis and how teams put it into practice"
     return f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2><p class="practice-guide">{guide}</p><div class="practice-offers">' + "\n".join(links) + '</div></div></section>'
 
 

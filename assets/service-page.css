@@ -57,7 +57,11 @@ body.service-page {
 .service-proof ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .service-proof li p { max-width: 60ch; }
 .service-reading { margin-top: var(--space-related, 16px); }
-.service-proof h3 a { display: inline-block; }
+.service-proof h3 a { display: inline-flex; min-height: 44px; align-items: center; }
+@media (min-width: 950px) {
+  .service-proof ul:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .service-proof ul:has(> li:nth-child(3):last-child) h3 { min-height:2lh; }
+}
 .service-contact { display: grid; align-items: start; grid-template-columns: 1.5fr minmax(0, .8fr); gap: var(--grid-gap, 28px); background: #edf4ef; }
 .service-actions { align-items: flex-start; flex-direction: column; gap: 4px; }
 .service-footer { margin-block: var(--space-chapter, 60px) var(--space-group, 24px); font-size: 1rem; }

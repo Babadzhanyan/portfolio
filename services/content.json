@@ -240,8 +240,8 @@
   "transformation": {
     "ru": {
       "name": "Трансформация и проектный офис",
-      "question": "Как довести изменения от решения совета директоров до внедрения?",
-      "lead": "Помогаю руководителю перевести стратегию в портфель проектов. Беру на себя управление реализацией, согласую решения с заказчиком и работаю вместе с функциональными и техническими командами",
+      "question": "Какие изменения дадут эффект и где стоит внедрить ИИ?",
+      "lead": "Помогаю руководству выбрать проекты по ожидаемому эффекту и затратам. Руковожу командами разработки. С будущими пользователями определяю, как проверить качество работы ИИ",
       "outputs": [
         [
           "Приоритеты портфеля",
@@ -252,8 +252,8 @@
           "Закрепляем владельцев решений, порядок эскалации и регулярный разбор результатов"
         ],
         [
-          "Приёмка результата",
-          "Заказчик и команда заранее согласуют критерии готовности, показатели и материалы для передачи в работу"
+          "Пилот с участием команды",
+          "Сравниваем время с учётом ручной проверки, число исправлений и стоимость операции. Согласуем условия для расширения пилота"
         ]
       ],
       "metric": "≈ $1 млн",
@@ -268,17 +268,22 @@
           "case-rocket-it-strategy",
           "Цифровизация агрокомпании",
           "Веду около пяти проектов одного клиента и руковожу командой примерно из 20 специалистов. Отвечаю за прибыльность портфеля, согласую решения с ИТ-директором и лично участвую во внедрении"
+        ],
+        [
+          "case-rocket-ai-1c",
+          "ИИ в закупках",
+          "Команда запустила внутренний сервис. На примерах реальных товаров проверяем, какие поля закупщик исправляет в черновике для 1С"
         ]
       ],
       "ask": "Какой портфель предстоит реализовать?",
       "brief": "Расскажите, какие проекты уже идут, кто принимает решения и где требуется ваше ближайшее вмешательство",
       "contact": "Хочу обсудить управление портфелем проектов",
-      "search_title": "Офис трансформации и управление портфелем проектов"
+      "search_title": "ИИ-трансформация и управление портфелем проектов"
     },
     "en": {
       "name": "Transformation and PMO",
-      "question": "How do you turn board decisions into changes on the ground?",
-      "lead": "I help executives turn strategy into a portfolio of projects. I lead delivery, work through trade-offs with the sponsor and coordinate business and technical teams",
+      "question": "Which changes will pay off, and where can AI help?",
+      "lead": "I help leaders prioritise projects by expected impact and cost. I lead software development teams and agree on acceptance criteria for AI tools with the people who use them",
       "outputs": [
         [
           "Portfolio priorities",
@@ -289,8 +294,8 @@
           "Teams agree who owns each decision, how issues are escalated and when progress is reviewed"
         ],
         [
-          "Handover and acceptance",
-          "The sponsor and delivery team agree on acceptance criteria, measures and what the operating team will receive"
+          "A pilot with end users",
+          "We compare time per task including human review, correction rates and costs. Together we agree when to scale the pilot"
         ]
       ],
       "metric": "≈ $1m",
@@ -305,12 +310,17 @@
           "case-rocket-it-strategy",
           "Digital transformation in agribusiness",
           "I lead a team of about 20 specialists delivering around five projects for one client. I own delivery profitability, agree priorities with the CIO and work directly on implementation"
+        ],
+        [
+          "case-rocket-ai-1c",
+          "AI in procurement",
+          "The team launched an internal service. We use real products to identify which fields buyers correct in draft 1C records"
         ]
       ],
       "ask": "Which portfolio needs delivery leadership?",
       "brief": "Tell me which initiatives are under way, who owns the decisions and where progress has stalled",
       "contact": "I’d like to discuss portfolio delivery",
-      "search_title": "Transformation office and project portfolio management"
+      "search_title": "AI transformation and portfolio management"
     }
   }
 }
