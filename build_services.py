@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from nbsp import typeset
-from build_cases import CARDS, SPECIAL, full_case_page, case_consultation, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
+from build_cases import sample_gallery, sample_link, SERVICE_SHEETS, CARDS, SPECIAL, full_case_page, case_consultation, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
@@ -46,9 +46,7 @@ MENTORING = {
     "ru": {
         "name": "Подготовка к кейс-интервью",
         "search_title": "Подготовка к кейс-интервью и разбор бизнес-задач",
-        "lead": "Разберём ваш ответ на вопрос интервьюера или задачу из бизнеса. Проверим расчёты и найдём допущение, от которого зависит решение",
-        "metric": "60 с",
-        "caption": "Отрепетируем минутный ответ с рекомендацией, ключевой цифрой и главным риском",
+        "lead": "Разберём кейс из моего атласа или вашу рабочую задачу. Проверим расчёты, отрепетируем минутную рекомендацию и ответы на вопросы интервьюера",
         "outputs": [
             ("Схема решения", "Запишем, какой выбор предстоит сделать и какие факторы могут изменить вывод"),
             ("Два сценария", "Сравним базовый расчёт с альтернативным и найдём порог, при котором решение меняется"),
@@ -56,8 +54,7 @@ MENTORING = {
         ],
         "ask": "Какую задачу разберём?",
         "brief": "Пришлите описание роли или условие задачи и свой ход решения. Для рабочих примеров замените названия и цифры условными",
-        "contact": "Константин, добрый день!\n\nГотовлюсь к кейс-интервью. Можем вместе разобрать моё решение и проверить расчёты?\n\nПодскажите, пожалуйста, длительность и стоимость занятия. Когда вам удобно встретиться?",
-        "email_body": "Константин, добрый день!\n\nХочу разобрать с вами кейс и потренироваться защищать решение на интервью\n\nПодскажите, пожалуйста, стоимость и длительность занятия. Когда вам удобно?",
+        "contact": "Хочу разобрать своё решение и проверить расчёты. Сколько стоит встреча, сколько она длится и что подготовить?",
         "example": "Стоит ли покупать новую линию?",
         "prompt": "Учебный пример. Линия стоит 12 млн рублей. Компания готова вложиться, если линия окупится за три года или быстрее",
         "cash": "{} млн рублей в год",
@@ -66,14 +63,56 @@ MENTORING = {
         "reason": "Рекомендую покупку, если линия принесёт хотя бы 4 млн рублей дополнительного чистого денежного потока в год. Сначала проверю, хватит ли заказов для такой загрузки",
         "basis": "Простой срок окупаемости равен сумме инвестиций, делённой на постоянный дополнительный чистый денежный поток за год",
         "labels": dict(services="Консультация и менторство", discuss="Обсудить занятие", outputs="Что останется после встречи"),
-        "link": "Пример разбора кейса",
+        "link": "Пример ответа",
+        "materials": {
+            "atlas": "Мой атлас кейс-интервью",
+            "scope": "14 типов задач в 18 отраслях",
+            "open": "Открыть кейс аптечной сети",
+            "heading": "Как вернуть прибыль аптечной сети?",
+            "original": "Открыть в полном размере",
+            "close": "Закрыть",
+            "pages": [
+                [
+                    "Условие",
+                    "Прибыль сети из 400 аптек упала с 1,9 до 1 млрд рублей. Совет директоров хочет вернуть её к 1,8 млрд"
+                ],
+                [
+                    "Структура",
+                    "Сначала выясняем причину падения прибыли. Затем сравниваем варианты роста по эффекту, вложениям и окупаемости"
+                ],
+                [
+                    "Расчёт",
+                    "Прибыль упала на 900 млн рублей. Снижение валовой маржи объясняет 720 млн (80%). Убыток 120 аптек составил 150 млн рублей"
+                ],
+                [
+                    "Ответ",
+                    "В учебном примере план даёт 850 млн рублей дополнительной прибыли в год при вложениях 1,1 млрд"
+                ]
+            ],
+            "label": "Учебный пример",
+            "practice": "Практика и преподавание",
+            "projects": "Защита решений",
+            "project": "На примерах из моих проектов по сделкам и цифровизации учу объяснять заказчику, сколько принесёт решение и при каких условиях оно окупится",
+            "link": "Кейсы из моей практики",
+            "training": "Провёл тренинг по Excel в Yakov & Partners",
+            "bi": "Для курса по Power BI в МТС разрабатывал задания и проверял работы слушателей",
+            "mts": "МТС",
+            "experts": "Две годовые программы",
+            "more": "Где я учился",
+            "courses": [
+                "School of Finance и School of Consulting",
+                "Корпоративный цикл тренингов",
+                "Базовый курс и практика структурирования",
+                "Подготовка к кейс-интервью",
+                "Базовая программа"
+            ],
+            "egor": "Егор Гиренко"
+        },
     },
     "en": {
         "name": "Case interview coaching",
         "search_title": "Case interview coaching and business problem solving",
-        "lead": "Bring a practice case or a business decision to a one-to-one session. We’ll test your assumptions, check the numbers and rehearse how you would defend your recommendation",
-        "metric": "60 sec",
-        "caption": "We’ll practise a one-minute answer covering your recommendation, the key figure and the main risk",
+        "lead": "Practise a one-minute recommendation for your next interview. We’ll use a case from my atlas or a decision you face at work to test the logic, check the numbers and rehearse follow-up questions",
         "outputs": [
             ("A decision framework", "Map the choice you face and identify which factors could change your recommendation"),
             ("Two scenarios", "Compare your base case with an alternative and find the point at which your decision changes"),
@@ -81,8 +120,7 @@ MENTORING = {
         ],
         "ask": "What would you like to work on?",
         "brief": "Share the role or the case prompt and your initial thinking. Use fictional names and figures for examples from work",
-        "contact": "Hi Konstantin,\n\nI’m preparing for a case interview. Could we go through my approach and check my calculations together?\n\nWhat’s your fee for a session, how long does it last and when are you available?",
-        "email_body": "Hi Konstantin,\n\nCould we set up a mock case interview? I’d like feedback on my calculations and how I explain my recommendation\n\nWhat’s your fee, how long is a session and when are you available?",
+        "contact": "I’d like to test my reasoning and calculations. What’s your fee, how long is a session and what should I bring?",
         "example": "Should we buy a new production line?",
         "prompt": "Practice case. A production line costs RUB 12 million. The company requires a simple payback period of three years or less",
         "cash": "RUB {} million a year",
@@ -91,9 +129,95 @@ MENTORING = {
         "reason": "I’d invest if the line generates at least RUB 4 million in additional net cash flow a year. First, I’d check whether the order book supports that level of production",
         "basis": "Simple payback equals the upfront investment divided by a constant annual incremental net cash flow",
         "labels": dict(services="Consulting and mentoring", discuss="Discuss a session", outputs="What you’ll take away"),
-        "link": "See a worked example",
+        "link": "See a sample answer",
+        "materials": {
+            "atlas": "My case interview atlas",
+            "scope": "14 types of problems across 18 industries",
+            "open": "View pharmacy case in Russian",
+            "heading": "How can a pharmacy chain restore profits?",
+            "original": "Open full-size page",
+            "close": "Close",
+            "pages": [
+                [
+                    "Brief",
+                    "Annual profit at a chain of 400 pharmacies fell from RUB 1.9 billion to RUB 1 billion. The board wants to bring it back to RUB 1.8 billion"
+                ],
+                [
+                    "Structure",
+                    "First identify what drove the decline. Then compare growth options by impact, investment and payback period"
+                ],
+                [
+                    "Analysis",
+                    "Lower gross margin explains 80% of the drop in operating profit, RUB 720 million out of RUB 900 million. Of the 400 pharmacies, 120 posted a combined loss of RUB 150 million"
+                ],
+                [
+                    "Answer",
+                    "In this practice case, the proposed plan would add RUB 850 million in annual profit for an investment of RUB 1.1 billion"
+                ]
+            ],
+            "label": "Practice case in Russian",
+            "practice": "Consulting and teaching experience",
+            "projects": "Defending a recommendation",
+            "project": "We use examples from deals I’ve worked on and software teams I lead to explain what a decision is worth and when the investment will pay off",
+            "link": "Browse my projects",
+            "training": "I ran an Excel training session at Yakov & Partners",
+            "bi": "I designed assignments and reviewed students’ work for a Power BI course for MTS",
+            "mts": "MTS",
+            "experts": "Two year-long programmes",
+            "more": "My training",
+            "courses": [
+                "School of Finance and School of Consulting",
+                "Corporate training series",
+                "Case interview fundamentals and structuring drills",
+                "Case interview preparation",
+                "Core programme"
+            ],
+            "egor": "Egor Girenko"
+        },
     }
 }
+
+
+def coaching_materials(lang, text):
+    root = "../../../img/" if lang == "en" else "../../img/"
+
+    def mark(file, alt):
+        return f'<img class="school-mark" src="{root}logos/{file}" alt="{escape(alt)}" loading="lazy">'
+
+    def panel(key, heading, content):
+        return (f'<dialog class="mentor-panel" id="{key}" aria-labelledby="{key}-heading">'
+                f'<header><h2 id="{key}-heading">{heading}</h2><form method="dialog">'
+                f'<button autofocus aria-label="{text["close"]}"><svg width="20" height="20" viewBox="0 0 20 20" '
+                f'aria-hidden="true"><path d="M4 4l12 12M4 16L16 4" fill="none" stroke="currentColor" '
+                f'stroke-width="2" stroke-linecap="round"/></svg></button></form></header>{content}</dialog>')
+
+    pages = []
+    for key, (title, finding) in zip(("brief", "structure", "margin", "decision"), text["pages"], strict=True):
+        pages.append(f'<button type="button" data-page="{root}atlas-{key}.png" data-finding="{escape(finding)}">{escape(title)}</button>')
+    sample = root + "atlas-margin.png"
+    preview = (f'<a class="atlas-preview" href="{sample}" data-mentor="case-atlas" aria-haspopup="dialog">'
+               f'<strong>{text["atlas"]}</strong><span>{text["scope"]}</span>'
+               f'<img src="{sample}" alt="" width="1680" height="1189" fetchpriority="high" decoding="sync">'
+               f'<span>{text["open"]}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+               f'stroke-width="2" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></span></a>')
+    atlas = panel("case-atlas", f'<span>{text["label"]}</span>{text["heading"]}',
+                  f'<div class="atlas-steps" role="group" aria-label="{text["label"]}">{"".join(pages)}</div>'
+                  f'<p aria-live="polite"></p><a href="{sample}" target="_blank" rel="noopener">'
+                  f'<img width="1680" height="1189" alt="">{text["original"]}</a>')
+    experts = mark("experts.svg", "The Experts")
+    providers = [experts, "Fless", mark("crafting-cases.png", "Crafting Cases"), "Case Prep", text["egor"]]
+    courses = "".join(f'<div><dt>{provider}</dt><dd>{detail}</dd></div>'
+                      for provider, detail in zip(providers, text["courses"], strict=True))
+    training = panel("training", text["more"], f"<dl>{courses}</dl>")
+    experience = (f'<section class="mentor-practice" aria-labelledby="mentor-title">'
+                  f'<h2 id="mentor-title">{text["practice"]}</h2><div class="mentor-record">'
+                  f'<div><h3>{text["projects"]}</h3><p>{text["project"]}</p>'
+                  f'<a href="../../?all=1#services">{text["link"]}</a></div>'
+                  f'<div><p>{mark("yakov.svg", "Yakov & Partners")}<span>{text["training"]}</span></p>'
+                  f'<p>{mark("mts.svg", text["mts"])}<span>{text["bi"]}</span></p></div></div>'
+                  f'<div class="mentor-training">{experts}<span>{text["experts"]}</span>'
+                  f'<button type="button" data-mentor="training" aria-haspopup="dialog">{text["more"]}</button></div></section>')
+    return preview, experience + training + atlas
 
 
 def practice_case(data):
@@ -143,29 +267,41 @@ def coaching_topics(cards):
     return f'<script type="application/json" id="coaching-topics">{data}</script>'
 
 
+def contact_block(data, lang, placement, anchor="contact"):
+    label = LABELS[lang]
+    subject = data.get("headline", data["name"])
+    greeting = "Hi Konstantin," if lang == "en" else "Константин, добрый день!"
+    message = greeting + "\n\n" + data["contact"]
+    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(subject, safe="")
+    mail += "&amp;body=" + quote(message.replace("\n", "\r\n"), safe="")
+    tg = "https://t.me/kostya_younker?text=" + quote(message, safe="")
+    return (f'<section class="service-contact" id="{anchor}" aria-labelledby="{anchor}-title">'
+            f'<div><h2 id="{anchor}-title">{escape(data["ask"])}</h2><p>{escape(data["brief"])}</p></div>'
+            f'<div class="service-actions" role="group" aria-labelledby="{anchor}-title">'
+            f'<a class="service-button" data-event="contact_click" data-channel="telegram" data-placement="service-{placement}" href="{tg}">{label["telegram"]}</a>'
+            f'<a data-event="contact_click" data-channel="email" data-placement="service-{placement}" href="{mail}">{label["email"]}</a></div></section>')
+
+
 def page(slug, lang, cards):
     en = lang == "en"
     coaching = slug == "mentoring"
     data = MENTORING[lang] if coaching else FACTS[slug][lang]
     label = {**LABELS[lang], **data.get("labels", {})}
     parent = "contact" if coaching else "advisory"
+    name = data.get("headline", data["name"])
     preview = (f'<a class="example-link" href="#example">{data["link"]}</a>' if coaching else "")
     path = f"services/{slug}/"
     url = PUBLIC + ("en/" if en else "") + path
     title = f"{data['search_title']} – {label['name']}"
     description = data["lead"]
-    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(data["name"])
-    if coaching:
-        mail += "&amp;body=" + quote(data["email_body"].replace("\n", "\r\n"), safe="")
-    tg = "https://t.me/kostya_younker?text=" + quote(data["contact"])
     graph = {
         "@context": "https://schema.org",
         "@graph": [
             {"@type":"WebPage", "@id":url + "#webpage", "url":url, "name":title,
              "description":description, "inLanguage":lang, "mainEntity":{"@id":url + "#service"},
              "isPartOf":{"@id":PUBLIC + "#website"}},
-            {"@type":"Service","@id":url + "#service", "url":url, "name":data["name"],
-             "serviceType":data["name"], "description":description,
+            {"@type":"Service","@id":url + "#service", "url":url, "name":name,
+             "serviceType":name, "description":description,
              "brand":{"@id":PUBLIC + "#practice-brand"},
              "provider":{"@type":"Person","@id":PUBLIC + "#person","name":label["name"],"url":PUBLIC + ("en/career/" if en else "career/")}},
             {"@type":"Brand","@id":PUBLIC + "#practice-brand","name":label["practice"],"url":PUBLIC}
@@ -173,21 +309,39 @@ def page(slug, lang, cards):
     }
     outputs = "".join(f"<li><h3>{escape(name)}</h3><p>{escape(detail)}</p></li>" for name, detail in data["outputs"])
     examples = []
-    for key, name, detail in data.get("proof", ()):
+    for key, case_title, detail in data.get("proof", ()):
         href = "../../" + case_path(key)
-        examples.append(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="{href}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>')
+        examples.append(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="{href}">{escape(case_title)}</a></h3><p>{escape(detail)}</p></li>')
     article = '<a href="../../blog/proverka-prognoza-prodavtsa/">Как проверить прогноз продавца перед покупкой бизнеса</a>' if slug == "deals" and not en else ""
     evidence = coaching_topics(cards) + practice_case(data) if coaching else f'''<section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>'''
+    if coaching:
+        spotlight, materials = coaching_materials(lang, data["materials"])
+        evidence = materials + evidence
+    else:
+        spotlight = f'<figure class="service-evidence">{icon(slug)}<strong>{escape(data["metric"])}</strong><figcaption>{escape(data["caption"])}</figcaption></figure>'
+    if slug == "transformation":
+        key = "case-rocket-ai-1c"
+        case_title = "Testing the procurement tool" if en else "Приёмка ИИ в закупках"
+        preview = (f'<a class="example-link" data-event="service_case_open" data-placement="intro-{slug}" '
+                   f'href="../../{case_path(key)}">{escape(data["link"])}</a>')
+        # Keep the practice-wide portfolio value separate from the procurement pilot.
+        evidence += spotlight
+        spotlight = (f'<aside class="service-highlight">{icon(slug)}<h2>{escape(case_title)}</h2>'
+                     f'<p>{escape(data["role"])}</p></aside>')
+        contact = contact_block(data["pilot"], lang, "ai-pilot") + contact_block(data, lang, slug, "portfolio-contact")
+    else:
+        contact = contact_block(data, lang, slug)
+    if not coaching:
+        evidence = sample_link(SERVICE_SHEETS[slug], lang, "../../../" if en else "../../", "service") + evidence
     body = f'''<div class="service-intro">
 <div><a class="service-parent" href="../../#{parent}">{label["services"]}</a>
-<h1>{escape(data["name"])}</h1><p class="service-lead">{escape(description)}</p>
+<h1>{escape(name)}</h1><p class="service-lead">{escape(description)}</p>
 <a class="service-button" href="#contact">{label["discuss"]}</a>{preview}</div>
-<figure class="service-evidence">{icon(slug)}<strong>{escape(data["metric"])}</strong><figcaption>{escape(data["caption"])}</figcaption></figure>
+{spotlight}
 </div>
 <section class="service-scope"><h2>{label["outputs"]}</h2><ul>{outputs}</ul></section>
 {evidence}
-<section class="service-contact" id="contact"><div><h2>{escape(data["ask"])}</h2><p>{escape(data["brief"])}</p></div>
-<div class="service-actions"><a class="service-button" data-event="contact_click" data-channel="telegram" data-placement="service-{slug}" href="{tg}">{label["telegram"]}</a><a data-event="contact_click" data-channel="email" data-placement="service-{slug}" href="{mail}">{label["email"]}</a></div></section>'''
+{contact}'''
     return document(lang, path, title, description, graph, body, "website", slug)
 
 
@@ -246,10 +400,10 @@ def document(lang, path, title, description, graph, body, og_type, slug):
 
 # Each service pairs one decision with one project that demonstrates the outcome.
 EXAMPLES = {
-    "strategy": ("case-b2b-saas", ("5 лет", "Горизонт стратегии ИТ-компании, одобренной акционерами"), ("5 years", "Horizon of a software strategy approved by shareholders")),
+    "strategy": ("case-b2b-saas", ("Цель $120 млн", "План по выручке к 2030 году утвердили акционеры ИТ-компании"), ("$120m target", "Shareholders approved the software company’s revenue plan for 2030")),
     "deals": ("case-apparel-sell-side", ("≈ $2 млн", "Стоимость бизнеса при продаже бренда одежды"), ("≈ $2m", "Valuation of the clothing business I helped sell")),
-    "efficiency": ("case-steel-transformation", ("+10%", "Рост годового темпа выпуска стали на заводе"), ("+10%", "Increase in the plant’s annualised steel output")),
-    "transformation": ("case-glonass-office", ("3 проекта", "Вынес на рассмотрение инвесткомитета ГЛОНАСС"), ("3 proposals", "Presented to the investment committee at GLONASS")),
+    "efficiency": ("case-steel-transformation", ("+10%", "Прирост годового темпа выпуска стали на заводе, где я запустил проектный офис"), ("+10%", "Increase in annualised steel output at the plant where I set up the project office")),
+    "transformation": ("case-rocket-ai-1c", ("55 секунд", "Медиана времени до выгрузки файла для 1С в 30 испытаниях ИИ"), ("55 seconds", "Median time to generate a product file for 1C across 30 AI tests")),
 }
 
 
@@ -278,10 +432,12 @@ def offers(lang):
         links.append(
             f'<article class="offer-pair"><a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">'
             f'{offer_art(slug)}<h3>{escape(name)}</h3><p>{escape(FACTS[slug][lang]["question"])}</p></a>'
-            f'<a class="offer-proof" data-event="service_case_open" data-placement="example-{slug}" href="{case_path(key)}">'
+            f'<a class="offer-proof" aria-label="{label} – {escape(name)}, {escape(metric)}. {escape(caption)}" data-event="service_case_open" data-placement="example-{slug}" href="{case_path(key)}">'
             f'<strong>{escape(metric)}</strong><span>{escape(caption)}</span><b>{label}</b></a></article>')
     title = "Decisions I help clients make" if en else "Какие решения я помогаю принять"
-    return (f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2>'
+    contact = "Discuss a project" if en else "Обсудить задачу"
+    return (f'<section class="section" id="advisory"><div class="wrap"><div class="advisory-heading">'
+            f'<h2><span class="section-title-text">{title}</span></h2><a href="#contact">{contact}</a></div>'
             '<div class="practice-offers">' + "\n".join(links) + '</div></div></section>')
 
 
@@ -309,6 +465,11 @@ def main():
         if not sep or end not in tail:
             raise ValueError(f"Service section markers missing from {home}")
         content = before + start + "\n" + offers(lang) + "\n" + end + tail.split(end, 1)[1]
+        # Keep the worksheets inside the existing deliverables section, before its disclosures.
+        content, count = re.subn(r'(<section [^>]*id="how".*?</h2>).*?(?=<div class="home-reading-supporting">)',
+                                 lambda m: m[1] + sample_gallery(lang), content, flags=re.S)
+        if count != 1:
+            raise ValueError(f"Missing worksheet gallery in {home}")
         # The catalogue dialog and printable case share the same accessible chart.
         article = (folder / "cases/product-mix-margin/index.html").read_text()
         # This article retains its own head when the other case pages are rebuilt.

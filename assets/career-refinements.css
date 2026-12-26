@@ -342,3 +342,75 @@
 }
 
 #profile .brand-row :is(.brand-link,.company-link) { display:inline-flex; min-height:44px; align-items:center; }
+
+@media screen {
+  body.career.premium-career #profile .career-actions .btn {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-height: 44px;
+  }
+  body.career.premium-career #profile .career-actions .ghost { border-color: #698075; }
+  body.career.premium-career #profile .career-folio-portrait picture { display: block; }
+  body.career.premium-career #projects .career-more-projects {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 26px;
+    margin-top: 24px;
+  }
+  body.career.premium-career #projects .career-more-projects h3 {
+    font-size: 1.1rem;
+    margin: 0;
+  }
+  body.career.premium-career #projects .career-more-projects a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #124b38;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  body.career.premium-career #projects .career-more-projects a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  body.career.premium-career #contact .career-contact .contact-actions > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  body.career.premium-career #contact .career-contact .contact-actions { gap: 4px 20px; min-width: 0; }
+  body.career.premium-career :is(#profile, #path, #projects, #skills, #resume, #contact) {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 680px) {
+    body.career.premium-career #projects .career-more-projects { display: grid; }
+    body.career.premium-career #profile .career-actions { gap: 8px; }
+    body.career.premium-career #profile .career-actions .btn {
+      flex: 1 1 auto;
+      padding-inline: 9px;
+    }
+  }
+}
+
+@supports (font-size: 1cqi) {
+  body.career.premium-career #profile { container: profile / inline-size; }
+  body.career.premium-career #profile .career-folio-identity { container-type: inline-size; }
+  body.career.premium-career #profile #career-name { font-size: min(var(--type-display), 14.45cqi); }
+  @container profile (max-width: 17rem) {
+    body.career.premium-career #profile .career-folio {
+      grid-template-areas: "identity portrait" "name name" "lead lead" "actions actions" "companies companies";
+      padding-inline: 5cqi;
+    }
+    body.career.premium-career #profile .career-folio-identity { display: contents; }
+    body.career.premium-career #profile .career-role { grid-area: identity; align-self: center; font-size: .75rem; }
+    body.career.premium-career #profile #career-name { grid-area: name; margin-top: .5rem; font-size: 12.8cqi; }
+    body.career.premium-career #profile .folio-impact a { display: block; padding-block: .4rem; }
+  }
+}
+@media (max-width: 360px) {
+  body.career.premium-career #profile .career-actions .btn svg { display: none; }
+}

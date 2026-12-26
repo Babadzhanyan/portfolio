@@ -59,3 +59,46 @@ body.editorial-site #caseModal #caseModalTitle {
     column-gap: 9px;
   }
 }
+
+/* Large enough to recognise the actual page. Text and PDF stay accessible if images are disabled. */
+body a.work-sample {
+  display: grid;
+  grid-template-columns: clamp(72px, 23%, 156px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 3vw, 36px);
+  margin: clamp(20px, 3vw, 38px) 0;
+  padding: clamp(16px, 2.5vw, 30px);
+  border-radius: 14px;
+  background: #edf3ee;
+  color: #15291f;
+  text-decoration: none;
+  min-inline-size: 0;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body a.work-sample img, #how .sample-library li img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 5px 18px rgb(22 57 43 / 10%);
+}
+body a.work-sample > span, #how .sample-library li > span { display:grid; gap: .45rem; min-width: 0; }
+body a.work-sample small { color:#43584d; font-size: .9rem; font-weight: 500; line-height: 1.35; }
+body a.work-sample strong, #how .sample-library li strong {
+  font-size: clamp(1.12rem, 1rem + .55vw, 1.5rem); font-weight: 600; line-height: 1.19; color:#192820; text-wrap: pretty;
+}
+body a.work-sample > span > span, #how .sample-library li > span > span { color: #354e43; font-size: 1rem; line-height: 1.38; font-weight: 400; }
+body a.work-sample b, #how .sample-page b { font-size: 1rem; line-height:1.35; color: #0e4b38; font-weight: 600; padding-block-start: .4rem; }
+body a.work-sample:is(:focus-visible,:hover) { background:#e2eee6; text-decoration:none; }
+body .project-facts .case-sample { display:block; grid-column:1 / -1; padding:0; }
+body .project-facts .case-sample > dd { margin: 0; width:100%; }
+body #caseModal a.work-sample { grid-column:1 / -1; margin-block: 14px; }
+@media (max-width: 540px) {
+  body a.work-sample { gap:14px; grid-template-columns:min(24%,90px) minmax(0,1fr); padding:14px; }
+  body a.work-sample > span > span { display: none; }
+}
+@media print {
+  body a.work-sample {break-inside:avoid; padding: 8pt; grid-template-columns: 55pt 1fr; }
+}

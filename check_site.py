@@ -11,7 +11,7 @@ import subprocess
 from collections import Counter
 from html.parser import HTMLParser
 from functools import lru_cache
-from build_cases import CARDS, EXHIBIT, SPECIAL, case_path, PARENT, PROGRAMMES
+from build_cases import SHEETS, CARDS, EXHIBIT, SPECIAL, case_path, PARENT, PROGRAMMES
 from case_exhibits import PATHWAYS
 from nbsp import self_check as check_typography
 from pathlib import Path
@@ -69,8 +69,8 @@ ALIASES = {
     "case-rocket-pricing": "case-nationwide-price-monitoring",
 }
 CAREER_HIGHLIGHTS = {
-    "case-glonass-office", "case-yandex-sales",
-    "case-steel-transformation", "case-b2b-saas",
+    "case-glonass-office", "case-apparel-sell-side",
+    "case-rocket-it-strategy", "case-rocket-ai-1c",
 }
 CAREER_STAGE_CASES = {
     "experience-independent": {"case-apparel-sell-side", "case-fmcg-buy-side", "case-developer-workforce"},
@@ -742,7 +742,26 @@ def check_enquiry_links(doc, url, *, coaching=False):
             or mail[0].get("data-event") != "contact_click"
             or unquote(mail[0]["href"].split("&body=", 1)[0]).replace("\u00a0", " ") != "mailto:babadzhanyan.k.s@gmail.com?subject=" + names[0]):
         note(f"Дефект {url}: требуется одно письмо с темой страницы")
+    if not coaching and mail and not unquote(mail[0]["href"].split("&body=", 1)[-1]).endswith("\n" + url):
+        note(f"Дефект {url}: у письма требуется адрес проекта")
     if coaching:
+        panel = doc.ids.get("training")
+        if not panel or panel.tag != "dialog" or any(
+                panel.text().count(name) != 1 or doc.root.text().count(name) != 1
+                for name in ("School of Finance", "School of Consulting")):
+            note(f"Дефект {url}: разместите направления в окне программ")
+        material = doc.classes("mentor-practice") + ([panel] if panel else [])
+        for region in material:
+            details = [region.text(), *(v for n in region.descendants() for v in n.attrs.values() if v)]
+            if (re.search(r"\b(?:19|20)\d{2}\b|сертификат|certificat|(?:за)?очн(?:о|ая|ый)\b|in.person|part.time|\.pdf\b",
+                          " ".join(details), re.I) or any(
+                    n.tag == "img" and n.attrs.get("src", "").split("/")[-1] not in
+                    {"yakov.svg", "mts.svg", "experts.svg", "crafting-cases.png"} for n in region.descendants())):
+                note(f"Дефект {url}: уберите данные о датах, формате и документах об обучении")
+        sheets = [n.attrs["data-page"] for n in doc.elements if "data-page" in n.attrs]
+        if [Path(p).name for p in sheets] != [f"atlas-{k}.png" for k in ("brief", "structure", "margin", "decision")] or any(
+                not (ROOT / "img" / Path(p).name).is_file() for p in sheets):
+            note(f"Дефект {url}: для атласа нужны четыре учебных листа")
         body = parse_qs(urlsplit(mail[0]["href"]).query).get("body", []) if mail else []
         if len(body) != 1 or "\n\n" not in body[0].replace("\r\n", "\n") or "?" not in body[0]:
             note(f"Дефект {url}: требуется черновик письма о занятии")
@@ -797,7 +816,7 @@ def check_search_pages():
                 for item in json.loads(doc.ids["profile-schema"].text())["@graph"] if item.get("@type") == "CreativeWork"}
     base = next(n.attrs["href"] for n in root_page.elements if n.attrs.get("rel") == "canonical")
     brand_id = base + "#practice-brand"
-    brand_names = {lang: " ".join(n.text() for n in document.classes("practice-kicker"))
+    brand_names = {lang: " ".join(n.text() for n in document.classes("footer-mark"))
                    for lang, document in (("ru", root_page), ("en", Document(en)))}
     listed = set()
     resumes = {code: base + f"files/CV_Babadzhanyan_{code.upper()}.pdf" for code in ("ru", "en")}
@@ -936,6 +955,27 @@ if (ROOT / "files/CV_Babadzhanyan_RU_2026-10.pdf").read_bytes() != (ROOT / "file
     note("Дефект исторического адреса резюме: требуется текущая русская версия PDF")
 
 check_search_pages()
+def check_samples():
+    paths = ROOT / "files/examples"
+    if len(SHEETS) != 8:
+        note("Требуется восемь учебных примеров")
+    for lang in ("ru", "en"):
+        prefix = "" if lang == "ru" else "en/"
+        index = read(prefix + "index.html")
+        if index.count('data-placement="home-book"') != 1 or f'files/examples/examples-{lang}.pdf' not in index:
+            note(f"Дефект {lang}: проверьте сборник примеров")
+        for key, draft in SHEETS.items():
+            dest = draft[lang]["url"].split("/portfolio/")[-1]
+            page = read(dest + "index.html")
+            if not dest.startswith(prefix+"cases/") or page.count('class="work-sample"') != 1:
+                note(f"Дефект {dest}: проверьте адрес и пример проекта")
+            for ext in ("pdf","png"):
+                name = f"{key}-{lang}.{ext}"
+                if not (paths / name).is_file() or f"files/examples/{name}" not in page:
+                    note(f"Дефект {dest}: проверьте файл {name}")
+
+
+check_samples()
 check_case_exhibits()
 for page in [p for p in ROOT.rglob("*.html") if ".git" not in p.parts]:
     html = page.read_text(encoding="utf-8")
@@ -967,6 +1007,10 @@ if "--self-check" in sys.argv:
         detects("подмена услуги", margin_check, special, "../../services/efficiency/", "../../services/deals/", "переход к услуге кейса")
         coach = read("en/services/mentoring/index.html")
         coach_check = lambda markup: check_enquiry_links(Document(markup), "services/mentoring/", coaching=True)
+        detects("дата курса", coach_check, coach, "School of Finance", "School of Finance 2000", "документах об обучении")
+        detects("документ на месте знака школы", coach_check, coach, "logos/experts.svg", "sample.jpg", "документах об обучении")
+        detects("публичная запись о направлении", coach_check, coach, 'id="training"', 'id="other"', "направления в окне")
+        detects("потеря листа атласа", coach_check, coach, 'data-page="', 'data-missing="', "четыре учебных листа")
         detects("потеря темы занятия", margin_check, special, "mentoring/?case=", "mentoring/?other=", "к занятию")
         detects("пустое письмо", coach_check, coach, "&amp;body=", "&amp;other=", "черновик письма")
         detects("потеря списка тем", coach_check, coach, 'id="coaching-topics"', 'id="other"', "темы занятий")

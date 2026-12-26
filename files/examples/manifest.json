@@ -1,0 +1,98 @@
+{
+  "deal": {
+    "ru": {
+      "title": "Завод может платить до 8 млн рублей в квартал",
+      "summary": "Как проверить, хватит ли заводу денег на погашение кредита и проценты до объединения компаний",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/fmcg-buy-side/"
+    },
+    "en": {
+      "title": "The plant can pay up to RUB 8m per quarter",
+      "summary": "Test whether a dairy plant can cover principal and interest before the merger",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/fmcg-buy-side/"
+    }
+  },
+  "margin": {
+    "ru": {
+      "title": "Другой заказ принесёт на 6 тыс. рублей больше",
+      "summary": "Сравните маржу от разделки птицы и другого заказа за час работы упаковочной линии",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/"
+    },
+    "en": {
+      "title": "The other order adds RUB 6k more in two hours",
+      "summary": "Compare the contribution margin per packing hour for poultry cuts and another order",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/product-mix-margin/"
+    }
+  },
+  "steel": {
+    "ru": {
+      "title": "Ещё одна плавка в сутки даёт 50 тонн стали",
+      "summary": "Пересчитайте прирост выпуска за сутки в годовой темп и проверьте условия для пересмотра плана",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/steel-transformation/"
+    },
+    "en": {
+      "title": "One extra heat adds 50 tonnes of steel a day",
+      "summary": "Convert a daily increase in steel output into an annual run rate and test whether it can last",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/steel-transformation/"
+    }
+  },
+  "growth": {
+    "ru": {
+      "title": "При старте в июле нужно вдвое больше подписок",
+      "summary": "Определите, сколько подписок нужно продать для достижения цели по выручке при разных датах запуска",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/b2b-saas/"
+    },
+    "en": {
+      "title": "A July launch doubles the subscriptions needed",
+      "summary": "Estimate the number of subscriptions needed to meet the revenue target at different launch dates",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/b2b-saas/"
+    }
+  },
+  "ai": {
+    "ru": {
+      "title": "Ошибка в артикуле задерживает запуск ИИ",
+      "summary": "Проверьте долю ручных правок и отдельно оцените ошибки, которые меняют выбор товара",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/procurement-ai/"
+    },
+    "en": {
+      "title": "One wrong item code puts the AI rollout on hold",
+      "summary": "Check the share of fields that buyers edit and flag errors that could change the item ordered",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/procurement-ai/"
+    }
+  },
+  "portfolio": {
+    "ru": {
+      "title": "Старт с отчётов сэкономит ещё 30 тыс. рублей",
+      "summary": "Выберите очерёдность двух проектов, когда оба требуют участия одной команды",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/agribusiness-digital-portfolio/"
+    },
+    "en": {
+      "title": "Starting with reporting saves an extra RUB 30k",
+      "summary": "Decide which of two projects to launch first when they share one team",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/agribusiness-digital-portfolio/"
+    }
+  },
+  "sales": {
+    "ru": {
+      "title": "На действующих клиентов приходится 60% разрыва",
+      "summary": "Разложите отставание от плана по группам клиентов и оцените, какие продажи можно вернуть",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/yandex-sales/"
+    },
+    "en": {
+      "title": "Existing clients account for 60% of the sales gap",
+      "summary": "Break down the sales shortfall by client group and compare the amount each group could recover",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/yandex-sales/"
+    }
+  },
+  "team": {
+    "ru": {
+      "title": "На пике команде нужны ещё 60 часов в месяц",
+      "summary": "Переведите поток заявок в рабочие часы и определите, сколько людей нужно в пиковый месяц",
+      "url": "https://babadzhanyan.github.io/portfolio/cases/developer-workforce/"
+    },
+    "en": {
+      "title": "The team needs 60 extra hours in the peak month",
+      "summary": "Convert requests into working hours and estimate how many people the team needs at peak demand",
+      "url": "https://babadzhanyan.github.io/portfolio/en/cases/developer-workforce/"
+    }
+  }
+}

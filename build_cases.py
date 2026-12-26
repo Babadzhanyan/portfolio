@@ -1,6 +1,7 @@
 """Build standalone case studies from the reviewed public portfolio cards."""
 
 import json
+from pathlib import Path
 import re
 from html import escape, unescape
 from case_exhibits import case_exhibit, DECISIONS
@@ -78,6 +79,69 @@ def case_path(key):
     return "cases/" + SLUGS.get(key, key.removeprefix("case-")) + "/"
 
 
+# Single-page teaching examples use illustrative inputs and link back to the real project.
+SHEETS = json.loads((Path(__file__).parent / "files/examples/manifest.json").read_text())
+SHEET_LINK = re.compile(r'<a class="work-sample".*?</a>', re.S)
+CASE_SHEETS = {s["ru"]["url"].rstrip("/").split("/")[-1]: key for key, s in SHEETS.items()}
+RELATED_SHEETS = {
+    "consumer-buy-side": "deal", "yandex-client-development": "sales",
+    "yandex-client-portfolios": "sales", "pulp-hse-workforce": "team",
+    "manufacturing-management-reporting": "portfolio", "online-sales-strategy": "portfolio",
+}
+SERVICE_SHEETS = {"strategy": "growth", "deals": "deal", "efficiency": "margin", "transformation": "ai"}
+
+
+def sample_link(key, lang, base, place, related=False):
+    if not key:
+        return ""
+    sample = SHEETS[key][lang]
+    path = f'{base}files/examples/{key}-{lang}'
+    label = "Worked example with illustrative data" if lang == "en" else "Пример на условных данных"
+    if related:
+        label = "Example from another project using illustrative figures" if lang == "en" else "Пример из другого проекта на условных данных"
+    action = "Open PDF" if lang == "en" else "Открыть PDF"
+    return (f'<a class="work-sample" href="{path}.pdf" data-event="sample_open" data-placement="{place}-{key}">'
+            f'<img alt="" loading="lazy" decoding="async" width="900" height="1492" src="{path}.png">'
+            f'<span><small>{label}</small><strong>{escape(sample["title"])}</strong>'
+            f'<span>{escape(sample["summary"])}</span><b>{action}</b></span></a>')
+
+
+def sample_for_case(case_id, lang, place):
+    slug = case_path(case_id).split("/")[1]
+    prefix = {"home": "", "career": "../", "article": "../../"}[place]
+    key = CASE_SHEETS.get(slug) or RELATED_SHEETS.get(slug)
+    return sample_link(key, lang, prefix + ("../" if lang == "en" else ""), place, slug not in CASE_SHEETS)
+
+
+def sample_gallery(lang):
+    en = lang == "en"
+    base = "../" if en else ""
+    lead = ("These one-page worksheets use illustrative figures" if en else
+            "Задачи из проектов с расчётами на условных данных")
+    collection = "All 8 worksheets in one PDF" if en else "Все 8 примеров в одном PDF"
+    featured = [
+        ("deal", "Покупка завода", "Проверка долговой нагрузки", "Plant acquisition", "Debt service capacity"),
+        ("margin", "Маржа производства", "Выбор между двумя заказами", "Production margins", "Comparing two orders"),
+        ("steel", "Выпуск стали", "Проверка суточного плана", "Steel output", "Testing a change in output"),
+    ]
+    blocks = []
+    for key, title, action, title_en, action_en in featured:
+        sample = SHEETS[key][lang]
+        url = sample['url'].split('/portfolio/')[-1].removeprefix('en/')
+        path = f'{base}files/examples/{key}-{lang}'
+        details = 'View project' if en else 'Кейс'
+        blocks.append(
+            f'<li><img width="900" height="1492" loading="lazy" decoding="async" src="{path}.png" alt="">'
+            f'<span><strong>{title_en if en else title}</strong><span>{action_en if en else action}</span></span>'
+            f'<div class="sample-actions"><a class="sample-page" data-event="sample_open" data-placement="home-{key}" '
+            f'href="{path}.pdf" aria-label="{"Open PDF" if en else "Открыть PDF"} – {title_en if en else title}">'
+            f'<b>{"Open PDF" if en else "Открыть PDF"}</b></a>'
+            f'<a class="sample-project" href="{url}" aria-label="{details} – {title_en if en else title}">{details}</a></div></li>')
+    return (f'<div class="sample-library"><p>{lead}</p><ul>{"".join(blocks)}</ul>'
+            f'<a class="sample-book" data-event="sample_open" data-placement="home-book" '
+            f'href="{base}files/examples/examples-{lang}.pdf">{collection}</a></div>')
+
+
 def plain(markup):
     return " ".join(unescape(re.sub(r'<[^>]*>', '', markup)).split())
 
@@ -111,12 +175,19 @@ def link_catalogue(source, lang, career, base):
     captured = {}
 
     def add_link(match):
-        markup = EXHIBIT.sub('', PERMALINK.sub('', VISUAL_SLOT.sub('', match[0])))
+        markup = EXHIBIT.sub('', PERMALINK.sub('', VISUAL_SLOT.sub('', re.sub(r'<div class="fact case-sample">.*?</dd></div>', '', match[0], flags=re.S))))
         data = card_content(markup)
         key = data['id']
         if key in captured:
             raise ValueError(f"Duplicate case: {key}")
         captured[key] = data
+        sample = sample_for_case(key, lang, "career" if career else "home")
+        if sample:
+            caption = "Worksheet" if lang == "en" else "Пример расчёта"
+            slot = f'<div class="fact case-sample"><dt class="sr-only">{caption}</dt><dd>{sample}</dd></div>'
+            markup, found = re.subn(r'</dl>(?=\s*</div>\s*</details>$)', lambda m: slot + m[0], markup)
+            if found != 1:
+                raise ValueError(f"Missing worksheet slot for {key}")
         if key == SPECIAL:
             if f'href="{prefix}{case_path(key)}"' not in markup:
                 raise ValueError("Missing link to the full P&L case")
@@ -192,7 +263,7 @@ def case_consultation(lang):
 def coaching_link(lang, slug=None):
     """The case page and the catalogue dialog share one secondary action."""
     text = "Case coaching" if lang == "en" else "Разбор с ментором"
-    css = "case-contact" if slug else "case-modal-contact"
+    css = "case-coaching" if slug else "case-modal-contact"
     href = f"../../services/mentoring/?case={slug}" if slug else "services/mentoring/"
     return (f'<a class="{css}" data-draft="mentoring" data-event="service_open" '
             f'data-placement="case-mentoring" href="{href}">{text}</a>')
@@ -200,14 +271,14 @@ def coaching_link(lang, slug=None):
 
 def case_contacts(lang, url, title):
     label = "Discuss on Telegram" if lang == "en" else "Обсудить в Telegram"
-    slug = urlsplit(url).path.rstrip("/").split("/")[-1]
+    role = "Discuss a role" if lang == "en" else "Предложить роль"
     draft = case_consultation(lang) + quote(f"{title}\n{url}", safe="")
     return ('<div class="case-contacts">'
             '<a class="case-contact" data-event="contact_click" data-channel="telegram" '
             f'data-placement="case" href="{draft}">'
             '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.9 3.9C18.6 4.8 5.7 9.8 2.5 11.2c-1.6.7-1.6 1.4-.3 1.8l4.7 1.5L18 7.6c.5-.3.8 0 .4.3l-9 8.1-.3 4.5q0 .7.7.1l2.5-2.5 5.1 3.7q1.5.9 1.9-.9l3-15.5q.4-2.2-1.4-1.5Z"/></svg>'
             f'{escape(label)}</a>'
-            f'{coaching_link(lang, slug)}</div>')
+            f'<a class="case-contact" data-event="career_open" data-placement="case-role" href="../../career/#contact">{role}</a></div>')
 
 
 def decision_method(key, lang):
@@ -230,9 +301,11 @@ def decision_method(key, lang):
             f'<h2 id="test-question">{copy(question)}</h2><dl>{items}</dl></section>')
 
 
-def case_email(lang, subject):
+def case_email(lang, subject, url):
     label = "Discuss by email" if lang == "en" else "Обсудить по почте"
-    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(subject, safe="")
+    body = ("Hello Konstantin,\n\nI’d like to discuss a similar project" if lang == "en" else
+            "Константин, добрый день!\n\nХочу обсудить похожую задачу")
+    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(subject, safe="") + "&amp;body=" + quote(body + "\n" + url, safe="")
     return f'''<a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{label}</a>'''
 
 
@@ -269,21 +342,31 @@ def full_case_page(article, data, lang, url, script, service_name):
         if count != expected:
             raise ValueError(f"Unexpected P&L article field: {pattern}")
     pattern = r'(?:<section class="case-method".*?</section>\s*)?(<nav class="pnl-next")'
+    article = SHEET_LINK.sub("", article)
     # Anchor the insertion to the navigation itself so a second build replaces the first.
     article, count = re.subn(pattern,
-                             lambda m: decision_method(data['id'], lang) + '\n' + m[1], article, flags=re.S)
+                             lambda m: sample_for_case(data["id"], lang, "article") + decision_method(data['id'], lang) + '\n' + m[1], article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L navigation")
-    # Match the other cases: a link back to the service, two distinct Telegram drafts and one email.
+    # The P&L article has its own navigation. Keep the case topic when opening a mentoring session.
     parent = f'<a class="service-parent pnl-topic" href="../../services/efficiency/">{escape(service_name)}</a>'
     article, count = re.subn(r'(<header class="pnl-intro">)(?:<p class="pnl-topic">[^<]*</p>|<a class="service-parent pnl-topic"[^>]*>[^<]*</a>)',
                              lambda m: m[1] + parent, article)
     if count != 1:
         raise ValueError("Missing or duplicate P&L service link")
     article, count = re.subn(r'(<nav class="pnl-next"[^>]*>)<a class="service-button"[^>]*>.*?</a>',
-                             lambda m: m[1] + case_email(lang, data["title"]), article, flags=re.S)
+                             lambda m: m[1] + case_email(lang, data["title"], url), article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L contact button")
+    slug = case_path(data["id"]).split("/")[1]
+    link = f'href="../../#{data["id"]}"'
+    if article.count(link) != 1:
+        raise ValueError("Missing or duplicate P&L catalogue link")
+    article = article.replace(f'<a {link}', f'<a data-catalogue-return {link}')
+    article, count = re.subn(r'(<nav class="pnl-next"[^>]*>.*?)(?:<a class="case-coaching".*?</a>)?</nav>',
+                             lambda m: m[1] + coaching_link(lang, slug) + "</nav>", article, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or duplicate P&L navigation")
     family = project_links(data, lang, page=True)
     article, count = re.subn(r'(<header class="pnl-intro">.*?</header>)(?:<section class="case-relations">.*?</section>)?',
                              lambda m: m[1] + family, article, count=1, flags=re.S)
@@ -316,7 +399,7 @@ def case_page(data, lang, base, services, author, shell, contacts):
     story_labels = ("Context", "Mandate", "My contribution") if en else ("Ситуация", "Задача", "Мой вклад")
     narrative = "".join(f'<div class="case-phase"><dt>{label}</dt><dd>{escape(copy)}</dd></div>'
                         for label, copy in zip(story_labels, (data["situation"], question, action)))
-    sections = [f'<dl class="case-story">{narrative}</dl>', decision_method(data["id"], lang)]
+    sections = [f'<dl class="case-story">{narrative}</dl>', sample_for_case(data["id"], lang, "article"), decision_method(data["id"], lang)]
     if data['id'] not in BRIEFS:
         listed = []
         used = set()
@@ -336,7 +419,7 @@ def case_page(data, lang, base, services, author, shell, contacts):
 <header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{contacts}</div></header>
 {project_links(data, lang, page=True)}
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
-<div class="service-actions">{case_email(lang, name)}<a href="../../#{data['id']}">{labels[3]}</a></div>
+<div class="service-actions">{case_email(lang, name, url)}<a data-catalogue-return href="../../#{data['id']}">{labels[3]}</a>{coaching_link(lang, path.split('/')[1])}</div>
 </article>'''
     return shell(lang, path, title, summary, graph, body, "article", area)
 

@@ -48,6 +48,10 @@ body.refined.portfolio.editorial-site #services .industry-mobile-toggle {
   padding: 8px 10px;
   gap: 8px;
 }
+#services #industries .industry-option > span:not(.industry-count) {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
 #services #industries .industry-option:has(input:checked) { background: var(--control-ink); color: white; }
 #services #industries .industry-apply { border-radius: var(--control-radius); font-size: 1rem; }
 body.refined.portfolio.editorial-site #services .catalogue-toolbar { gap: 8px; align-items: center; }
@@ -97,6 +101,9 @@ body.refined.portfolio.editorial-site #services .stream-tab:focus-visible { outl
   body.refined.portfolio.editorial-site #services :is(.industry-hint, #industryTitle) { margin-inline: 10px; padding: 0; }
 }
 @media (max-width: 900px) {
+  #services #industryDialog #industries .industry-options {
+    grid-template-columns: repeat(auto-fit, minmax(clamp(45%, 7.75rem, 100%), 1fr));
+  }
   body.refined.portfolio.editorial-site #services.has-selection .stream-tab .stream-tab-count { font-size: .8125rem; }
   body.refined.portfolio.editorial-site #services .catalogue-layout { margin-top: 14px; }
   body.refined.portfolio.editorial-site #services .catalogue-toolbar { margin-bottom: 8px; }
@@ -117,12 +124,12 @@ body.refined.portfolio.editorial-site #services .stream-tab:focus-visible { outl
 }
 
 /* The summary is one focusable target, including the metric and action. */
-#services .case-card > summary { scroll-margin-block-start: calc(var(--nav-height) + 108px); }
+#services .case-card > summary { scroll-margin-block-start: calc(var(--filters-height, 108px) + 8px); }
 #services #catalogueResults .case-card > summary {
   display: flex;
   padding: clamp(16px,1.55vw,24px);
   text-align: left;
-  border-radius: inherit;
+  border-radius: var(--editorial-radius);
   background: var(--editorial-surface);
 }
 #services #catalogueResults .case-card > summary:focus-visible {
@@ -191,7 +198,6 @@ body.refined.portfolio.editorial-site #services .stream-tab:focus-visible { outl
   #services.is-featured #catalogueResults .metric-label { min-height: 0; font-size: .875rem; }
 }
 @media (max-width: 719px) {
-  #services .case-card > summary { scroll-margin-block-start: calc(var(--nav-height) + 145px); }
   #services #catalogueResults .case-grid { gap: 8px; }
   #services #catalogueResults .case-card > summary { padding: 12px 14px; }
   #services #catalogueResults .case-title { font-size: 1.125rem; }
