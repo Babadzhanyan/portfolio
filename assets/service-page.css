@@ -232,6 +232,70 @@ body.service-page {
 .service-intro .example-link:hover {background:#edf4ef}
 .practice-case {scroll-margin-top:1rem}
 
+/* Services share this file with case studies. Keep the teaching example linear in print. */
+@media screen {
+  body.service-page:has(.service-intro) {
+    --control-radius: 12px;
+    --editorial-surface: #f4f6f1;
+    --editorial-forest: #103c30;
+    --forest-deep: var(--editorial-forest);
+    --control-light: #e4f3ea;
+  }
+  .service-intro { padding-top: var(--space-group); }
+  .service-intro h1, .service-scope h3, .service-proof h3 { text-wrap: balance; }
+  .service-intro h1, .practice-case h3 { color: var(--editorial-forest); }
+  .service-evidence strong, :is(.service-scope, .service-proof, .service-contact) h2 {
+    font-family: inherit;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .service-evidence strong { color: #b6efd3; font-size: clamp(2.15rem, 4.7vw, 4rem); }
+  .service-lead, .service-evidence figcaption, :is(.service-scope, .service-proof, .service-contact) p { text-wrap: pretty; }
+  .service-scope ul, .service-proof ul { gap: var(--space-related); }
+  .service-scope li, .service-proof li { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
+  .service-proof h3 a { display: flex; padding-block: 10px; margin-block: -10px; }
+  .service-proof li { position: relative; padding: var(--space-group); background: var(--control-light); border-radius: var(--control-radius); }
+  .service-proof li a::after { content: ""; position: absolute; inset: 0; }
+  .service-contact { background: var(--control-light); align-items: center; }
+  .service-contact .service-actions { justify-self: end; width: min(100%, 16rem); gap: 10px; }
+  #contact.service-contact a { width: 100%; margin: 0; justify-content: center; }
+  .service-contact a[data-channel="email"] { background: white; }
+  .service-intro .example-link { margin-left: 10px; justify-content: center; background: var(--control-light); }
+  .service-intro :is(.service-button, .example-link), #contact.service-contact a { min-height: 48px; }
+  .service-intro .example-link:is(:hover, :focus-visible), .service-proof li:is(:hover, :focus-within) { background: var(--control-hot); }
+  .service-intro .service-button:hover, .service-contact .service-button:hover { background: #1d5e4a; }
+  .practice-case figure { max-width: none; background: var(--editorial-surface); }
+  .practice-case > p:first-of-type, .practice-case figcaption { max-width: 76ch; }
+  .practice-case > p:last-child { font-size: var(--type-lead); line-height: 1.4; }
+  .payback-row svg { fill: var(--editorial-forest); }
+  .payback-row + .payback-row svg { fill: #629783; }
+}
+@media screen and (min-width: 60rem) {
+  .practice-case { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: var(--grid-gap); }
+  .practice-case h2, .practice-case > p:first-of-type { grid-column: 1 / -1; }
+  .practice-case > p:first-of-type { margin-bottom: var(--space-group); }
+  .practice-case figure { grid-area: 3 / 1 / 5; margin: 0; display: grid; align-content: center; }
+  .practice-case h3 { align-self: end; }
+  .practice-case > p:last-child { align-self: start; }
+}
+@media screen and (width < 950px) {
+  .service-scope ul, .service-proof ul { grid-template-columns: minmax(0, 1fr); }
+  .service-scope li, .service-proof li { padding: 18px; }
+}
+@media screen and (40rem <= width < 950px) {
+  .service-scope li, .service-proof li { grid-template: auto / minmax(0, 1fr) minmax(0, 1.65fr); grid-row: auto; gap: var(--grid-gap); }
+  .service-scope li p, .service-proof li p { margin: 0; }
+}
+@media screen and (max-width: 47.99rem) {
+  .service-contact .service-actions { width: 100%; }
+}
+@media screen and (max-width: 32rem) {
+  .service-page:has(.service-intro) .service-lang > * { min-width: 44px; }
+  .service-intro :is(.service-button, .example-link) { width: 100%; }
+  .service-intro .example-link { margin: 10px 0 0; }
+  .service-page:has(.service-intro) .service-footer nav { flex-direction: column; align-items: flex-start; row-gap: 0; }
+}
+
 /* Keep the coaching example and both contact links together when printed. */
 @page mentoring { size: A4 portrait; margin: 14mm; }
 @media print {

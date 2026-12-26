@@ -244,19 +244,45 @@ def document(lang, path, title, description, graph, body, og_type, slug):
 '''
 
 
-def offers(lang):
-    titles = {
-        "ru": ("Стратегия роста", "Сделки M&A", "Эффективность", "Трансформация"),
-        "en": ("Growth strategy", "M&A advisory", "Operations", "Transformation")
+# Each service pairs one decision with one project that demonstrates the outcome.
+EXAMPLES = {
+    "strategy": ("case-b2b-saas", ("5 лет", "Горизонт стратегии ИТ-компании, одобренной акционерами"), ("5 years", "Horizon of a software strategy approved by shareholders")),
+    "deals": ("case-apparel-sell-side", ("≈ $2 млн", "Стоимость бизнеса при продаже бренда одежды"), ("≈ $2m", "Valuation of the clothing business I helped sell")),
+    "efficiency": ("case-steel-transformation", ("+10%", "Рост годового темпа выпуска стали на заводе"), ("+10%", "Increase in the plant’s annualised steel output")),
+    "transformation": ("case-glonass-office", ("3 проекта", "Вынес на рассмотрение инвесткомитета ГЛОНАСС"), ("3 proposals", "Presented to the investment committee at GLONASS")),
+}
+
+
+def offer_art(slug):
+    """Folded forms in a local palette. The captions supply the evidence."""
+    shapes = {
+        "strategy": '<path d="M8 76V60L38 44V60Z M40 59V38L70 22V43Z M72 42V18L102 2V26Z"/><path fill="#20664e" d="M8 76L38 60L59 70L29 86Z M40 59L70 43L91 53L61 69Z M72 42L102 26L123 36L93 52Z"/><path fill="#94c9a9" d="M38 60V44L40 43V59L59 68V70ZM70 43V23L72 22V42L91 51V53Z"/>',
+        "deals": '<g transform="rotate(-23 64 46)"><path fill-rule="evenodd" d="M52 11a35 35 0 1 1 0 70a35 35 0 1 1 0-70 M52 26a20 20 0 1 0 0 40a20 20 0 1 0 0-40"/><path fill="#31765e" fill-rule="evenodd" d="M82 11a35 35 0 1 1 0 70a35 35 0 1 1 0-70 M82 26a20 20 0 1 0 0 40a20 20 0 1 0 0-40"/><path d="M52 11a35 35 0 0 1 35 35H72a20 20 0 0 0-20-20Z"/></g>',
+        "efficiency": '<g transform="rotate(-18 64 46)"><path d="M62 7A39 39 0 1 0 103 48H81A17 17 0 1 1 62 29Z"/><path fill="#2e755d" d="M67 1V23A25 25 0 0 1 92 43H114A47 47 0 0 0 67 1Z"/><path fill="#9ad6b5" d="M67 29V43H85A19 19 0 0 0 67 29Z"/></g>',
+        "transformation": '<path fill="#124837" d="M8 59L64 32L120 59L64 86Z"/><path fill="#528f72" d="M8 59L64 86V91L8 64Z"/><path fill="#60ab89" d="M8 44L64 17L120 44L64 71Z"/><path fill="#9ad6b5" d="M8 44L64 71V76L8 49Z"/><path d="M8 29L64 2L120 29L64 56Z"/><path fill="#75ba99" d="M8 29L64 56V61L8 34Z"/>'
     }
-    names = dict(zip(("strategy", "deals", "efficiency", "transformation"), titles[lang]))
+    return (f'<svg aria-hidden="true" focusable="false" width="128" height="94" viewBox="0 0 128 94" fill="url(#fold-{slug})">'
+            f'<defs><linearGradient id="fold-{slug}" x1="0%" y1="0%" x2="95%" y2="95%">'
+            '<stop stop-color="#b5e5c4"/><stop offset=".45" stop-color="#5ca383"/><stop offset="1" stop-color="#103c30"/>'
+            f'</linearGradient></defs>{shapes[slug]}</svg>')
+
+
+def offers(lang):
+    en = lang == "en"
+    names = (("Growth strategy", "M&A advisory", "Operations", "Transformation") if en else
+             ("Стратегия роста", "Сделки M&A", "Эффективность", "Трансформация"))
     links = []
-    for slug, entry in FACTS.items():
-        d = entry[lang]
-        links.append(f'<a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">{icon(slug)}<h3>{escape(names[slug])}</h3><p>{escape(d["question"])}</p></a>')
-    title = "Какое решение предстоит принять?" if lang == "ru" else "What decision are you facing?"
-    guide = "Выберите задачу, чтобы увидеть расчёты и примеры внедрения" if lang == "ru" else "Choose a question to see the analysis and how teams put it into practice"
-    return f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2><p class="practice-guide">{guide}</p><div class="practice-offers">' + "\n".join(links) + '</div></div></section>'
+    for name, (slug, (key, ru, eng)) in zip(names, EXAMPLES.items(), strict=True):
+        metric, caption = eng if en else ru
+        label = "View case" if en else "Смотреть кейс"
+        links.append(
+            f'<article class="offer-pair"><a class="practice-offer" data-event="service_open" data-placement="home-{slug}" href="services/{slug}/">'
+            f'{offer_art(slug)}<h3>{escape(name)}</h3><p>{escape(FACTS[slug][lang]["question"])}</p></a>'
+            f'<a class="offer-proof" data-event="service_case_open" data-placement="example-{slug}" href="{case_path(key)}">'
+            f'<strong>{escape(metric)}</strong><span>{escape(caption)}</span><b>{label}</b></a></article>')
+    title = "Decisions I help clients make" if en else "Какие решения я помогаю принять"
+    return (f'<section class="section" id="advisory"><div class="wrap"><h2><span class="section-title-text">{title}</span></h2>'
+            '<div class="practice-offers">' + "\n".join(links) + '</div></div></section>')
 
 
 def main():

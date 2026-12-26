@@ -224,3 +224,40 @@ body.editorial-site .site-nav .nav-resume-utility[aria-current="location"] {
   body.portfolio.editorial-site .site-nav .logo-full { display: block; max-width: 7em; line-height: 1.07; white-space: normal; }
   body.portfolio.editorial-site .site-nav .logo-short { display: none; }
 }
+
+/* A folded leaf identifies the practice at both navigation entry points. */
+body.editorial-site .site-nav .logo {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  color:#112f26;
+  font-weight:600;
+  letter-spacing:-.02em;
+}
+body.editorial-site .site-nav .logo::before {
+  content:"";
+  display:block;
+  width:31px;
+  aspect-ratio:1;
+  flex:none;
+  background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath fill='%23103c30' d='M1 4h11v11.2C12 23 8 29 1 32z'/%3E%3Cpath fill='%23145945' d='M14 18V13C14 6 19 2 26 2h7L22 14q-3 4-8 4'/%3E%3Cpath fill='%232d7458' d='M12 22c3-4 9-5 13-1l8 9h-8c-5 0-9-3-13-8'/%3E%3C/svg%3E");
+}
+@media(min-width:901px){
+  body.editorial-site .site-nav .wrap { height:74px; gap:clamp(12px,1.8vw,25px); }
+  body.editorial-site .site-nav .nav-links { margin-inline:auto; gap:clamp(1px,.5vw,7px); }
+  body.editorial-site .site-nav .nav-links a { font-size:1rem; padding-inline:clamp(7px,.73vw,11px); }
+  body.editorial-site .site-nav .logo {font-size:1.115rem;}
+}
+@media(min-width:901px) and (max-width:1160px){
+  body.editorial-site .site-nav .wrap {gap:10px;}
+  body.portfolio.editorial-site .site-nav .logo-full {display:none;}
+  body.portfolio.editorial-site .site-nav .logo-short {display:inline;}
+  body.portfolio.editorial-site .site-nav .nav-links a {font-size:.92rem;padding-inline:7px;}
+}
+@media(max-width:900px){
+  body.editorial-site .site-nav .logo {gap:8px;}
+  body.editorial-site .site-nav .logo::before {width:26px;}
+}
+@media(max-width:378px){
+  body.editorial-site .site-nav .logo::before {display:none;}
+}
