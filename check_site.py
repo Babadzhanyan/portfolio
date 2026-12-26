@@ -16,7 +16,7 @@ from case_exhibits import PATHWAYS
 from nbsp import self_check as check_typography
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).parent
@@ -297,6 +297,11 @@ def check_dialog(page, doc):
 def check_home(page, html):
     doc = Document(html)
     check_section_headings(page, doc)
+    mentor = [a.attrs for a in doc.elements if a.tag == "a" and a.attrs.get("id") == "mentoring"]
+    if (len(mentor) != 1 or mentor[0].get("href") != "services/mentoring/"
+            or mentor[0].get("data-event") != "service_open" or "data-channel" in mentor[0]
+            or "telegram" in mentor[0].get("aria-label", "").lower()):
+        note(f"Дефект {page}: кнопка менторства должна открывать страницу занятия")
     sections = {node.attrs.get("id") for node in doc.elements if node.tag == "section"}
     missing = sorted(HOME_SECTIONS - sections)
     if missing:
@@ -462,10 +467,19 @@ def check_career(page, html):
 for page in ("career/index.html", "en/career/index.html"):
     check_career(page, read(page))
 
+def check_locales(page, doc):
+    primary, alternate = ("en_US", "ru_RU") if page.startswith("en/") else ("ru_RU", "en_US")
+    for key, value in (("og:locale", primary), ("og:locale:alternate", alternate)):
+        tags = [n.attrs.get("content") for n in doc.elements if n.tag == "meta" and n.attrs.get("property") == key]
+        if tags != [value]:
+            note(f"Дефект {page}: требуется один {key} со значением {value}")
+
+
 # Общий каталог сохраняет те же направления, отрасли и компании на четырёх страницах.
 catalogues = {}
 for page in ("index.html", "en/index.html", "career/index.html", "en/career/index.html"):
     doc = Document(read(page))
+    check_locales(page, doc)
     catalogues[page] = {
         card.attrs.get("id"): tuple(frozenset(card.attrs.get(key, "").split())
                                    for key in ("data-categories", "data-industries", "data-company"))
@@ -688,10 +702,99 @@ def check_portfolio_metric(lang, source, doc):
             note(f"Дефект transformation/{lang}: стоимость портфеля относится ко всей независимой практике")
 
 
+def check_blog_contact(doc, page):
+    placement = "blog-index" if page == "blog/index.html" else "blog-article"
+    links = [n.attrs for n in doc.elements if n.tag == "a" and n.attrs.get("data-placement") == placement]
+    expected = {"data-event": "cta_click", "data-channel": "telegram", "data-placement": placement}
+    if len(links) != 1 or not expected.items() <= links[0].items():
+        note(f"Дефект {page}: кнопка блога требует одного события Telegram с меткой {placement}")
+        return
+    address = next(n.attrs["href"] for n in doc.elements if n.attrs.get("rel") == "canonical")
+    topic = "блога" if placement == "blog-index" else "прогноза продавца"
+    prefix = "https://t.me/kostya_younker?text="
+    href = links[0].get("href", "")
+    draft = unquote(href.removeprefix(prefix))
+    if (not href.startswith(prefix) or "&" in href or "#" in href or topic not in draft
+            or not draft.endswith("\n" + address) or draft.count("https://") != 1):
+        note(f"Дефект {page}: черновик блога требует темы и канонического адреса")
+
+
+def check_enquiry_links(doc, url, *, coaching=False):
+    """Keep the direct client enquiry distinct from the coaching overview."""
+    names = [e.text() for e in doc.elements if e.tag == "h1"]
+    links = [e.attrs for e in doc.elements if e.tag == "a"]
+    messages = [a for a in links if a.get("href", "").startswith("https://t.me/")]
+    mail = [a for a in links if a.get("href", "").startswith("mailto:")]
+    expected = {"service-mentoring"} if coaching else {"case"}
+    prefix = "https://t.me/kostya_younker?text="
+    if (len(messages) != len(expected) or {a.get("data-placement") for a in messages} != expected
+            or len({a["href"] for a in messages}) != len(expected)
+            or any(not a["href"].startswith(prefix) or a.get("data-channel") != "telegram"
+                   or any(ch in a["href"] for ch in "&#") for a in messages)):
+        note(f"Дефект {url}: требуется уникальное действие Telegram для каждой задачи")
+    for a in messages:
+        draft = unquote(a["href"].removeprefix(prefix))
+        if coaching and ("\n\n" not in draft or "https://" in draft):
+            note(f"Дефект {url}: требуется личный вопрос о занятии")
+        if not coaching and (draft.count("https://") != 1 or not draft.endswith("\n" + url)):
+            note(f"Дефект {url}: требуется адрес текущего кейса")
+    if (len(mail) != 1 or len(names) != 1 or mail[0].get("data-channel") != "email"
+            or mail[0].get("data-event") != "contact_click"
+            or unquote(mail[0]["href"].split("&body=", 1)[0]).replace("\u00a0", " ") != "mailto:babadzhanyan.k.s@gmail.com?subject=" + names[0]):
+        note(f"Дефект {url}: требуется одно письмо с темой страницы")
+    if coaching:
+        body = parse_qs(urlsplit(mail[0]["href"]).query).get("body", []) if mail else []
+        if len(body) != 1 or "\n\n" not in body[0].replace("\r\n", "\n") or "?" not in body[0]:
+            note(f"Дефект {url}: требуется черновик письма о занятии")
+        topics = doc.ids.get("coaching-topics")
+        entries = json.loads(topics.text()) if topics else {}
+        if set(entries) != {case_path(k).split("/")[1] for k in CASE_IDS} or not all(entries.values()):
+            note(f"Дефект {url}: проверьте темы занятий по каждому примеру")
+        if len(doc.classes("payback-row")) != 2 or not {"example", "contact"}.issubset(doc.ids):
+            note(f"Дефект {url}: пример требует сравнения двух сценариев и контакта")
+        if not {"#example", "#contact"}.issubset({a.get("href") for a in links}):
+            note(f"Дефект {url}: нужны переходы к примеру и контакту")
+    else:
+        detail = [a for a in links if a.get("data-placement") == "case-mentoring"]
+        slug = urlsplit(url).path.rstrip("/").split("/")[-1]
+        if (len(detail) != 1 or detail[0].get("href") != "../../services/mentoring/?case=" + slug
+                or detail[0].get("data-event") != "service_open" or "data-channel" in detail[0]):
+            note(f"Дефект {url}: проверьте переход от кейса к занятию")
+        parents = [a.attrs.get("href") for a in doc.classes("service-parent")]
+        if len(parents) != 1 or parents[0] not in {f"../../services/{s}/" for s in STREAMS} or (
+                url.endswith(case_path(SPECIAL)) and parents[0] != "../../services/efficiency/"):
+            note(f"Дефект {url}: проверьте переход к услуге кейса")
+
+
+def check_case_metadata(doc, url, work_id):
+    check_enquiry_links(doc, url)
+    graph = [item for n in doc.elements if n.tag == "script" and n.attrs.get("type") == "application/ld+json"
+             for item in json.loads(n.text()).get("@graph", [])]
+    pages = [item for item in graph if item.get("@type") == "WebPage"]
+    works = [item for item in graph if item.get("@type") in ("Article", "CreativeWork")]
+    if (not work_id or len(pages) != 1 or len(works) != 1 or works[0].get("@id") != work_id
+            or works[0].get("url") != url or pages[0].get("mainEntity") != {"@id": work_id}
+            or works[0].get("mainEntityOfPage") != {"@id": pages[0].get("@id")}):
+        note(f"Дефект {url}: идентификатор кейса должен совпадать с каталогом")
+    title = next(n.text() for n in doc.elements if n.tag == "h1")
+    links = [n.attrs["href"] for n in doc.classes("case-contact") if n.attrs.get("data-placement") == "case"]
+    if len(links) != 1 or not unquote(links[0]).endswith(f"\n\n{title}\n{url}"):
+        note(f"Дефект {url}: консультация требует названия и адреса кейса")
+    resources = [n.attrs.get("href", "") for n in doc.elements if n.tag == "link"
+                 and n.attrs.get("rel") in ("stylesheet", "icon", "apple-touch-icon")]
+    resources += [n.attrs["src"] for n in doc.elements if n.tag == "script" and "src" in n.attrs]
+    total = 10 if url.endswith(case_path(SPECIAL)) else 9
+    if (len(resources) != total or len(set(resources)) != total
+            or any(urlsplit(item).query != "v=" + declared_version for item in resources)):
+        note(f"Дефект {url}: ресурсы кейса требуют единой версии {declared_version}")
+
+
 def check_search_pages():
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9", "x": "http://www.w3.org/1999/xhtml"}
     sitemap = ElementTree.parse(ROOT / "sitemap.xml")
     root_page = Document(ru)
+    work_ids = {item["url"]: item["@id"] for doc in (root_page, Document(en))
+                for item in json.loads(doc.ids["profile-schema"].text())["@graph"] if item.get("@type") == "CreativeWork"}
     base = next(n.attrs["href"] for n in root_page.elements if n.attrs.get("rel") == "canonical")
     brand_id = base + "#practice-brand"
     brand_names = {lang: " ".join(n.text() for n in document.classes("practice-kicker"))
@@ -729,8 +832,14 @@ def check_search_pages():
         alternate = {a["hreflang"]: a.get("href") for a in links if a.get("rel") == "alternate" and "hreflang" in a}
         mapped = {n.get("hreflang"): n.get("href") for n in entry.findall("x:link", ns)}
         section = path.removeprefix("en/")
-        if section.startswith("cases/") and section != "cases/product-mix-margin/":
-            check_case_summary(doc, page.relative_to(ROOT))
+        if section.startswith("cases/"):
+            check_case_metadata(doc, url, work_ids.get(url))
+            if section != case_path(SPECIAL):
+                check_case_summary(doc, page.relative_to(ROOT))
+        if section.startswith("blog/"):
+            check_blog_contact(doc, page.relative_to(ROOT).as_posix())
+        if section == "services/mentoring/":
+            check_enquiry_links(doc, url, coaching=True)
         if section == "services/transformation/":
             lang = "en" if path.startswith("en/") else "ru"
             source = json.loads(read("services/content.json"))["transformation"][lang]
@@ -771,11 +880,17 @@ def check_search_pages():
         home = base + prefix
         career = home + "career/"
         offers = {home + "services/" + slug + "/" for slug in STREAMS}
-        if not ({home, career} | offers).issubset(listed):
+        if not ({home, career, home + "services/mentoring/"} | offers).issubset(listed):
             note(f"Дефект sitemap.xml: требуется полный список услуг и профиля {home}")
         for section, address in (("", home), ("career/", career)):
             doc = Document(read(prefix + section + "index.html"))
+            entry = ("../" if section else "") + "services/mentoring/"
+            if [n.attrs.get("href") for n in doc.classes("mentoring-preview")] != [entry]:
+                note(f"Дефект {address}: требуется ссылка на страницу разбора кейсов")
             graph = json.loads(doc.ids["profile-schema"].text())["@graph"]
+            profiles = [n.get("url") for n in graph if n.get("@id") == base + "#person"]
+            if profiles != [career]:
+                note(f"Дефект {address}: профиль консультанта требует адреса на языке страницы")
             if section:
                 files = [n["url"] for n in graph if n["@type"] == "DigitalDocument"]
                 if len(files) != 1 or not (ROOT / files[0].removeprefix(base)).is_file():
@@ -844,6 +959,39 @@ if "--self-check" in sys.argv:
             del defects[start:]
 
     try:
+        special = read("cases/product-mix-margin/index.html")
+        special_url = "https://babadzhanyan.github.io/portfolio/cases/product-mix-margin/"
+        margin_check = lambda markup: check_enquiry_links(Document(markup), special_url)
+        detects("потеря темы письма", margin_check, special, "?subject=", "?topic=", "одно письмо с темой")
+        detects("дубль Telegram", margin_check, special, "mailto:", "https://t.me/", "уникальное действие Telegram")
+        detects("подмена услуги", margin_check, special, "../../services/efficiency/", "../../services/deals/", "переход к услуге кейса")
+        coach = read("en/services/mentoring/index.html")
+        coach_check = lambda markup: check_enquiry_links(Document(markup), "services/mentoring/", coaching=True)
+        detects("потеря темы занятия", margin_check, special, "mentoring/?case=", "mentoring/?other=", "к занятию")
+        detects("пустое письмо", coach_check, coach, "&amp;body=", "&amp;other=", "черновик письма")
+        detects("потеря списка тем", coach_check, coach, 'id="coaching-topics"', 'id="other"', "темы занятий")
+        detects("потеря сценария", coach_check, coach, 'class="payback-row"', 'class="row"', "сравнения двух сценариев")
+        detects("потеря примера", coach_check, coach, 'href="#example"', 'href="#other"', "переходы к примеру")
+        alternate = '<meta property="og:locale:alternate" content="ru_RU"/>'
+        detects("дубль языка Open Graph", lambda markup: check_locales("en/index.html", Document(markup)),
+                en, alternate, alternate + '<meta content="ru_RU" property="og:locale:alternate"/>', "один og:locale:alternate")
+        for blog in ("blog/index.html", "blog/proverka-prognoza-prodavtsa/index.html"):
+            detects("событие блога", lambda markup: check_blog_contact(Document(markup), blog),
+                    read(blog), 'data-event="cta_click"', '', "кнопка блога")
+            detects("пустой диалог", lambda markup: check_blog_contact(Document(markup), blog),
+                    read(blog), "kostya_younker?text=", "kostya_younker?", "черновик блога")
+        for prefix in ("", "en/"):
+            margin = read(prefix + case_path(SPECIAL) + "index.html")
+            url = next(n.attrs["href"] for n in Document(margin).elements if n.attrs.get("rel") == "canonical")
+            work_id = url.removesuffix(case_path(SPECIAL)) + "#" + SPECIAL
+            inspect_margin = lambda markup: check_case_metadata(Document(markup), url, work_id)
+            detects("идентификатор кейса", inspect_margin, margin, work_id, url + "#article", "идентификатор кейса")
+            title = next(n.text() for n in Document(margin).elements if n.tag == "h1")
+            detects("название проекта в черновике", inspect_margin, margin,
+                    quote(title, safe=""), "", "консультация требует названия")
+            for resource in ("favicon.ico", "pnl-case.css"):
+                detects("устаревшая версия ресурса", inspect_margin, margin,
+                        resource + "?v=" + declared_version, resource + "?v=0", "ресурсы кейса")
         editorial = '<article class="case-study"><h1>Project</h1><p class="case-study-summary">Outcome</p><section><p>Action</p></section></article>'
         case_html = read("cases/nationwide-price-monitoring/index.html")
         case_check = lambda markup: check_case_summary(Document(markup), "cases/nationwide-price-monitoring/index.html")
@@ -861,6 +1009,7 @@ if "--self-check" in sys.argv:
             check_portfolio_metric("en", {"metric": metric, "caption": value}, fig)
         detects("отнесение портфеля к одному клиенту", proof, caption, caption, "value for one client", "ко всей независимой практике")
         home = lambda source: check_home("index.html", source)
+        detects("переход к занятию", home, ru, 'id="mentoring"', 'id="other"', "кнопка менторства")
         career = lambda source: check_career("career/index.html", source)
         career_html = read("career/index.html")
         restriction = lambda markup: check_public_boundaries("oferta.html", markup)
@@ -951,7 +1100,7 @@ if defects:
     print(f"\nПроверка выявила дефекты: {len(defects)}")
     sys.exit(1)
 
-print(f"Проверка подтвердила структуру четырёх страниц: по {len(CASE_IDS)} кейсов и {len(ALIASES)} исторических адресов, "
+print(f"Проверка подтвердила структуру четырёх страниц: по {len(CASE_IDS) - len(PARENT)} проектов, {len(CASE_IDS)} страниц примеров и {len(ALIASES)} исторических адресов, "
       f"каждый кейс содержит ситуацию, задачу, действия, результат и материалы заказчика, "
       f"главные страницы содержат 4 направления и 10 отраслей, карьера содержит 6 этапов и 3 карточки навыков, "
       f"версия ассетов {declared_version}")

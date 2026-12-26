@@ -320,7 +320,14 @@ body.refined.portfolio.editorial-site #contact .contact-inner { padding: 0; }
 body.portfolio.editorial-site #contact .contact-actions { gap: 12px; }
 body.portfolio.editorial-site #contact .contact-options { margin-top: 24px; }
 body.portfolio.editorial-site #contact .contact-prompt { margin-top: var(--space-related); font-size: 1rem; line-height: var(--leading-copy); }
-body.portfolio.editorial-site #contact .home-reading-contact-link:focus-visible { outline-color: #fff; }
+body.portfolio.editorial-site #contact .mentoring-preview {
+  display:inline-flex; align-items:center; min-height:44px; margin-top:10px; padding:8px 14px;
+  border-radius:var(--editorial-radius,8px); background:#dce9e1; color:#0b3729;
+  font-size:1rem; line-height:1.35; font-weight:600; text-decoration:none;
+}
+body.portfolio.editorial-site #contact .mentoring-preview:hover {background:#fff;text-decoration:none}
+body.portfolio.editorial-site #contact .mentoring-preview:focus-visible,
+body.portfolio.editorial-site #contact .home-reading-contact-link:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .hero-actions a, .decision-route a { transition: background-color 160ms ease, color 160ms ease; }
 }
@@ -348,6 +355,23 @@ body.portfolio.editorial-site #contact .home-reading-contact-link:focus-visible 
   body.portfolio.editorial-site #field .field-shell { background: white; color: #1a1a1a; }
   body.portfolio.editorial-site #field :is(h2, figcaption) { color: #1a1a1a; }
 }
+
+body.refined.portfolio.editorial-site .hero-actions .btn.ghost {
+  flex: 0 0 auto;
+  width: auto;
+  align-self: stretch;
+  min-height: 44px;
+  border: 0;
+  background: var(--editorial-surface);
+  padding: 10px clamp(8px, 1.5vw, 18px);
+  font-size: clamp(14px, 2vw, 16px);
+}
+body.portfolio.editorial-site #caseModal [data-draft="mentoring"] {
+  color: var(--editorial-forest);
+  background: var(--editorial-surface);
+}
+body.refined.portfolio.editorial-site .hero-actions .btn.ghost:hover,
+body.portfolio.editorial-site #caseModal [data-draft="mentoring"]:hover { background: var(--editorial-hover); }
 
 body.portfolio #top .practice-label { display: inline-block; }
 body.portfolio #top .practice-label::first-letter { text-transform: uppercase; }

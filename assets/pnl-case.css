@@ -91,7 +91,7 @@
 .pnl-study .pnl-notes { background: #f6f8f6; padding: 0 clamp(14px, 3vw, 25px); border-radius: 6px; }
 .pnl-study .pnl-notes[open] { padding-bottom: 20px; }
 .pnl-notes summary { padding: 16px 0; cursor: pointer; font-weight: 600; color: #24583f; }
-.pnl-notes summary:focus-visible, .pnl-study .pnl-next a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.pnl-notes summary:focus-visible, .pnl-study .pnl-next a:not(.service-button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .pnl-notes dl, .pnl-notes dl div, .pnl-notes dd { margin: 0; }
 .pnl-notes dl { display: grid; gap: 12px; }
 .pnl-notes dt { font-weight: 600; }

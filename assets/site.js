@@ -347,6 +347,31 @@
     });
   });
 
+  // Keep the selected public case when switching language or changing channels.
+  const topics = document.getElementById("coaching-topics");
+  const topicKey = new URLSearchParams(location.search).get("case");
+  if (topics && topicKey) {
+    const catalogue = JSON.parse(topics.textContent);
+    if (Object.hasOwn(catalogue, topicKey)) {
+      const title = catalogue[topicKey];
+      const topic = root.lang === "en" ? "Case coaching on “" + title + "”" : "Разбор кейса «" + title + "»";
+      const canonical = document.querySelector('link[rel="canonical"]').href;
+      const source = new URL("../../cases/" + topicKey + "/", canonical).href;
+      contact.querySelector("h2").textContent = topic;
+      const other = document.querySelector(".service-lang a");
+      other.search = "?case=" + topicKey;
+      for (const link of contact.querySelectorAll("a[data-channel]")) {
+        const email = link.dataset.channel === "email";
+        const br = email ? "\r\n" : "\n";
+        const message = new URL(link.href).searchParams.get(email ? "body" : "text");
+        const body = encodeURIComponent(message + br + br + topic + br + source);
+        link.href = email
+          ? link.href.split("?")[0] + "?subject=" + encodeURIComponent(topic) + "&body=" + body
+          : link.href.split("?")[0] + "?text=" + body;
+      }
+    }
+  }
+
   const studies = [...document.querySelectorAll(".case-card")];
   const cases = studies.filter(card => !card.dataset.parentCase);
   const projectOf = card => card.dataset.parentCase ? document.getElementById(card.dataset.parentCase) : card;
@@ -690,6 +715,21 @@
       slots.stream.textContent = labelOf(activeArea || slug);
       slots.kicker.replaceChildren(...[...(card.querySelector(".case-kicker")?.childNodes || [])].map(node => node.cloneNode(true)));
       slots.title.replaceChildren(...[...(card.querySelector(".case-title")?.childNodes || [])].map(node => node.cloneNode(true)));
+      const casePath = card.querySelector('a[href^="cases/"]')?.getAttribute("href");
+      const base = document.querySelector('link[rel="canonical"]')?.href;
+      const reference = base && /^cases\/[a-z0-9-]+\/$/.test(casePath)
+        ? encodeURIComponent("\n" + new URL(casePath, base).href) : "";
+      const title = slots.title.textContent.trim().replace(/\s+/g, " ");
+      modal.querySelectorAll("[data-draft]").forEach(link => {
+        if (link.dataset.draft === "consultation") {
+          link.href = link.dataset.caseDraft && title && reference
+            ? link.dataset.caseDraft + encodeURIComponent(title) + reference : "#contact";
+          return;
+        }
+        if (link.dataset.draft === "mentoring") {
+          link.href = "services/mentoring/" + (reference ? "?case=" + casePath.split("/")[1] : "");
+        }
+      });
       slots.context.textContent = "";
       slots.context.hidden = true;
       const claims = card.querySelector(".claim-stack");
@@ -871,7 +911,8 @@
       event.preventDefault();
       closeCase();
     });
-    modal.querySelector(".case-modal-contact")?.addEventListener("click", event => {
+    modal.querySelector(".case-modal-foot")?.addEventListener("click", event => {
+      if (!event.target.closest('.case-modal-contact[href="#contact"]')) return;
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!contact) return;
       event.preventDefault();

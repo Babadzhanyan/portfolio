@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from nbsp import typeset
-from build_cases import CARDS, SPECIAL, full_case_page, case_page, case_path, link_catalogue, sitemap_with_cases, telegram_link
+from build_cases import CARDS, SPECIAL, full_case_page, case_consultation, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
@@ -29,6 +29,7 @@ LABELS = {
 }
 # Small, self-contained illustrations keep the same language on the service page.
 ICONS = {
+    "mentoring": '<path fill="#94d0ae" d="M4 13h37a8 8 0 0 1 8 8v22H22L11 53V43H4z"/><path d="M33 26h43v30h-7v10L57 56H33z"/>',
     "strategy": '<path fill="#5c9b83" d="M3 62V48l21-12v26z"/><path fill="#92d3ad" d="M29 62V35l21-12v39z"/><path d="M55 62V22l21-12v52z"/>',
     "deals": '<circle cx="27" cy="36" r="24" fill="#6dae93"/><circle cx="53" cy="36" r="24" fill="#99cfb2"/><path d="M40 15.825a24 24 0 0 1 0 40.35 24 24 0 0 1 0-40.35Z"/>',
     "efficiency": '<path fill="#59937f" d="M6 38a32 32 0 0 0 64 0H54a16 16 0 0 1-32 0Z"/><path fill="#9ad7b9" d="M6 34h16a16 16 0 0 1 16-16V2A32 32 0 0 0 6 34Z"/><path d="M42 2v32h32A32 32 0 0 0 42 2Z"/>',
@@ -40,15 +41,122 @@ def icon(key):
     return f'<svg aria-hidden="true" focusable="false" width="80" height="72" viewBox="0 0 80 72" fill="#def5cf">{ICONS[key]}</svg>'
 
 
-def page(slug, lang):
+# Interview coaching has its own landing page. It is separate from the four business filters.
+MENTORING = {
+    "ru": {
+        "name": "Подготовка к кейс-интервью",
+        "search_title": "Подготовка к кейс-интервью и разбор бизнес-задач",
+        "lead": "Разберём ваш ответ на вопрос интервьюера или задачу из бизнеса. Проверим расчёты и найдём допущение, от которого зависит решение",
+        "metric": "60 с",
+        "caption": "Отрепетируем минутный ответ с рекомендацией, ключевой цифрой и главным риском",
+        "outputs": [
+            ("Схема решения", "Запишем, какой выбор предстоит сделать и какие факторы могут изменить вывод"),
+            ("Два сценария", "Сравним базовый расчёт с альтернативным и найдём порог, при котором решение меняется"),
+            ("Обратная связь", "Отметим сильную часть ответа и выберем один навык для самостоятельной тренировки"),
+        ],
+        "ask": "Какую задачу разберём?",
+        "brief": "Пришлите описание роли или условие задачи и свой ход решения. Для рабочих примеров замените названия и цифры условными",
+        "contact": "Константин, добрый день!\n\nГотовлюсь к кейс-интервью. Можем вместе разобрать моё решение и проверить расчёты?\n\nПодскажите, пожалуйста, длительность и стоимость занятия. Когда вам удобно встретиться?",
+        "email_body": "Константин, добрый день!\n\nХочу разобрать с вами кейс и потренироваться защищать решение на интервью\n\nПодскажите, пожалуйста, стоимость и длительность занятия. Когда вам удобно?",
+        "example": "Стоит ли покупать новую линию?",
+        "prompt": "Учебный пример. Линия стоит 12 млн рублей. Компания готова вложиться, если линия окупится за три года или быстрее",
+        "cash": "{} млн рублей в год",
+        "years": "{} года",
+        "answer": "Мой ответ на интервью",
+        "reason": "Рекомендую покупку, если линия принесёт хотя бы 4 млн рублей дополнительного чистого денежного потока в год. Сначала проверю, хватит ли заказов для такой загрузки",
+        "basis": "Простой срок окупаемости равен сумме инвестиций, делённой на постоянный дополнительный чистый денежный поток за год",
+        "labels": dict(services="Консультация и менторство", discuss="Обсудить занятие", outputs="Что останется после встречи"),
+        "link": "Пример разбора кейса",
+    },
+    "en": {
+        "name": "Case interview coaching",
+        "search_title": "Case interview coaching and business problem solving",
+        "lead": "Bring a practice case or a business decision to a one-to-one session. We’ll test your assumptions, check the numbers and rehearse how you would defend your recommendation",
+        "metric": "60 sec",
+        "caption": "We’ll practise a one-minute answer covering your recommendation, the key figure and the main risk",
+        "outputs": [
+            ("A decision framework", "Map the choice you face and identify which factors could change your recommendation"),
+            ("Two scenarios", "Compare your base case with an alternative and find the point at which your decision changes"),
+            ("Personal feedback", "Identify what works in your answer and choose one skill to practise next"),
+        ],
+        "ask": "What would you like to work on?",
+        "brief": "Share the role or the case prompt and your initial thinking. Use fictional names and figures for examples from work",
+        "contact": "Hi Konstantin,\n\nI’m preparing for a case interview. Could we go through my approach and check my calculations together?\n\nWhat’s your fee for a session, how long does it last and when are you available?",
+        "email_body": "Hi Konstantin,\n\nCould we set up a mock case interview? I’d like feedback on my calculations and how I explain my recommendation\n\nWhat’s your fee, how long is a session and when are you available?",
+        "example": "Should we buy a new production line?",
+        "prompt": "Practice case. A production line costs RUB 12 million. The company requires a simple payback period of three years or less",
+        "cash": "RUB {} million a year",
+        "years": "{} years",
+        "answer": "How I’d answer in an interview",
+        "reason": "I’d invest if the line generates at least RUB 4 million in additional net cash flow a year. First, I’d check whether the order book supports that level of production",
+        "basis": "Simple payback equals the upfront investment divided by a constant annual incremental net cash flow",
+        "labels": dict(services="Consulting and mentoring", discuss="Discuss a session", outputs="What you’ll take away"),
+        "link": "See a worked example",
+    }
+}
+
+
+def practice_case(data):
+    """Illustrative cash flows in millions of roubles, annual periods, a common zero baseline."""
+    rows = []
+    for cash in (4, 3):
+        years, remainder = divmod(12, cash)
+        if remainder:
+            raise ValueError("The teaching example uses whole years")
+        rows.append(f'<div class="payback-row"><dt>{data["cash"].format(cash)}</dt>'
+                    f'<dd><svg aria-hidden="true" focusable="false" width="160" height="16" viewBox="0 0 160 16" preserveAspectRatio="none">'
+                    f'<rect width="{years * 40}" height="16" rx="3"/></svg><strong>{data["years"].format(years)}</strong></dd></div>')
+    return (f'<section class="service-proof practice-case" id="example" aria-labelledby="example-title">'
+            f'<h2 id="example-title">{data["example"]}</h2><p>{data["prompt"]}</p>'
+            f'<figure><dl>{"".join(rows)}</dl><figcaption>{data["basis"]}</figcaption></figure>'
+            f'<h3>{data["answer"]}</h3><p>{data["reason"]}</p></section>')
+
+
+def coaching_links(markup, lang, career=False):
+    """Link the hero and contact section to the localized session overview."""
+    data = MENTORING[lang]
+    path = "../services/mentoring/" if career else "services/mentoring/"
+    title = data["name"] if career else ("Как проходит занятие" if lang == "ru" else "How a session works")
+    where = "career" if career else "home"
+    link = (f'<a class="mentoring-preview" href="{path}" data-event="service_open" '
+            f'data-placement="{where}-mentoring">{title}</a>')
+    if career:
+        anchor = r'(<a href="\.\./index.html">[^<]+</a>)'
+    else:
+        label = "Менторство" if lang == "ru" else "Mentoring"
+        hero = (f'<a class="btn ghost" id="mentoring" aria-label="{label} – {title.lower()}" '
+                f'data-event="service_open" data-placement="hero-mentoring" href="{path}">{label}</a>')
+        markup, count = re.subn(r'<a\b[^>]*\bid="mentoring"[^>]*>[^<]+</a>', hero, markup)
+        if count != 1:
+            raise ValueError(f"Expected one mentoring link on the {lang} home page")
+        anchor = r'(<p class="contact-prompt"><strong>(?:Подготовка|Case interview)[^<]*</strong>[^<]*</p>)'
+    updated, count = re.subn(anchor + r'(?:<a class="mentoring-preview"[^>]+>[^<]+</a>)?', lambda m: m[1]+link, markup)
+    if count != 1:
+        raise ValueError(f"Expected one link to the mentoring page in {where} ({lang})")
+    return updated
+
+
+def coaching_topics(cards):
+    # Only public catalogue titles can enter an enquiry. Ignore arbitrary URL text.
+    topics = {case_path(key).split('/')[1]: card['title'] for key, card in cards.items()}
+    data = json.dumps(topics, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    return f'<script type="application/json" id="coaching-topics">{data}</script>'
+
+
+def page(slug, lang, cards):
     en = lang == "en"
-    data = FACTS[slug][lang]
-    label = LABELS[lang]
+    coaching = slug == "mentoring"
+    data = MENTORING[lang] if coaching else FACTS[slug][lang]
+    label = {**LABELS[lang], **data.get("labels", {})}
+    parent = "contact" if coaching else "advisory"
+    preview = (f'<a class="example-link" href="#example">{data["link"]}</a>' if coaching else "")
     path = f"services/{slug}/"
     url = PUBLIC + ("en/" if en else "") + path
     title = f"{data['search_title']} | {label['name']}"
     description = data["lead"]
     mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(data["name"])
+    if coaching:
+        mail += "&amp;body=" + quote(data["email_body"].replace("\n", "\r\n"), safe="")
     tg = "https://t.me/kostya_younker?text=" + quote(data["contact"])
     graph = {
         "@context": "https://schema.org",
@@ -65,21 +173,27 @@ def page(slug, lang):
     }
     outputs = "".join(f"<li><h3>{escape(name)}</h3><p>{escape(detail)}</p></li>" for name, detail in data["outputs"])
     examples = []
-    for key, name, detail in data["proof"]:
+    for key, name, detail in data.get("proof", ()):
         href = "../../" + case_path(key)
         examples.append(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="{href}">{escape(name)}</a></h3><p>{escape(detail)}</p></li>')
     article = '<a href="../../blog/proverka-prognoza-prodavtsa/">Как проверить прогноз продавца перед покупкой бизнеса</a>' if slug == "deals" and not en else ""
+    evidence = coaching_topics(cards) + practice_case(data) if coaching else f'''<section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>'''
     body = f'''<div class="service-intro">
-<div><a class="service-parent" href="../../#advisory">{label["services"]}</a>
+<div><a class="service-parent" href="../../#{parent}">{label["services"]}</a>
 <h1>{escape(data["name"])}</h1><p class="service-lead">{escape(description)}</p>
-<a class="service-button" href="#contact">{label["discuss"]}</a></div>
+<a class="service-button" href="#contact">{label["discuss"]}</a>{preview}</div>
 <figure class="service-evidence">{icon(slug)}<strong>{escape(data["metric"])}</strong><figcaption>{escape(data["caption"])}</figcaption></figure>
 </div>
 <section class="service-scope"><h2>{label["outputs"]}</h2><ul>{outputs}</ul></section>
-<section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>
+{evidence}
 <section class="service-contact" id="contact"><div><h2>{escape(data["ask"])}</h2><p>{escape(data["brief"])}</p></div>
 <div class="service-actions"><a class="service-button" data-event="contact_click" data-channel="telegram" data-placement="service-{slug}" href="{tg}">{label["telegram"]}</a><a data-event="contact_click" data-channel="email" data-placement="service-{slug}" href="{mail}">{label["email"]}</a></div></section>'''
     return document(lang, path, title, description, graph, body, "website", slug)
+
+
+def site_script(lang):
+    root = "../../../" if lang == "en" else "../../"
+    return f'<script defer src="{root}assets/site.js?v={VERSION}"></script>'
 
 
 def document(lang, path, title, description, graph, body, og_type, slug):
@@ -98,19 +212,24 @@ def document(lang, path, title, description, graph, body, og_type, slug):
         f'<a hreflang="{alternate}" lang="{alternate}" href="{alt_path}">{code.upper()}</a>'
         for code in ("ru", "en")
     )
+    locales = ""
+    if slug == "mentoring":
+        primary, alternate_locale = ("en_US", "ru_RU") if en else ("ru_RU", "en_US")
+        locales = (f'<meta property="og:locale" content="{primary}">'
+                   f'<meta property="og:locale:alternate" content="{alternate_locale}">')
     styles = "\n".join(f'<link rel="stylesheet" href="{root}assets/{name}.css?v={VERSION}">' for name in ("site", "editorial", "typography", "service-page"))
     return f'''<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#124b38">
 <title>{escape(title)}</title><meta name="description" content="{escape(description)}">
 <link rel="canonical" href="{url}"><link rel="alternate" hreflang="ru" href="{url_ru}"><link rel="alternate" hreflang="en" href="{url_en}"><link rel="alternate" hreflang="x-default" href="{url_ru}">
-<meta property="og:type" content="{og_type}"><meta property="og:url" content="{url}"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{share}"><meta property="og:image:alt" content="{label["photograph"]}"><meta name="twitter:card" content="summary_large_image">
+{locales}<meta property="og:type" content="{og_type}"><meta property="og:url" content="{url}"><meta property="og:title" content="{escape(title)}"><meta property="og:description" content="{escape(description)}"><meta property="og:image" content="{share}"><meta property="og:image:alt" content="{label["photograph"]}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{root}favicon.ico?v={VERSION}">
 <link rel="icon" type="image/png" sizes="16x16" href="{root}favicon-16.png?v={VERSION}">
 <link rel="icon" type="image/png" sizes="32x32" href="{root}favicon-32.png?v={VERSION}">
 <link rel="apple-touch-icon" sizes="180x180" href="{root}apple-touch-icon.png?v={VERSION}">
 {styles}
-<script defer src="{root}assets/site.js?v={VERSION}"></script>
+{site_script(lang)}
 <script type="application/ld+json">{schema_json}</script>
 </head><body class="design-system editorial-site service-page">
 <a class="service-skip" href="#main">{label["skip"]}</a>
@@ -150,6 +269,14 @@ def main():
         folder = ROOT / ("en" if lang == "en" else "")
         home = folder / "index.html"
         source = home.read_text()
+        source, count = re.subn(r'<a class="case-modal-contact" data-draft="mentoring"[^>]*>[^<]+</a>',
+                                lambda m: coaching_link(lang), source)
+        if count != 1:
+            raise ValueError(f"Expected one coaching action in {home}")
+        source, count = re.subn(r'(<a\b[^>]*\bdata-draft="consultation")(?: data-case-draft="[^"]*")?',
+                                lambda m: f'{m[1]} data-case-draft="{case_consultation(lang)}"', source)
+        if count != 1:
+            raise ValueError(f"Expected one project consultation button in {home}")
         start = "<!-- consulting services -->"
         end = "<!-- /consulting services -->"
         before, sep, tail = source.partition(start)
@@ -158,13 +285,25 @@ def main():
         content = before + start + "\n" + offers(lang) + "\n" + end + tail.split(end, 1)[1]
         # The catalogue dialog and printable case share the same accessible chart.
         article = (folder / "cases/product-mix-margin/index.html").read_text()
+        # This article retains its own head when the other case pages are rebuilt.
+        article, count = re.subn(r'(<link\b[^>]*\bhref="(?:\.\./){2,3}[^"?#]+\.(?:css|png|ico))(?:\?v=[0-9.]+)?"',
+                                 lambda match: f'{match[1]}?v={VERSION}"', article)
+        if count != 9:
+            raise ValueError(f"Expected five stylesheets and four icons in the {lang} P&L case")
         figure = re.search(r'<figure class="pnl-waterfall" id="pnl-waterfall">.*?</figure>', article, re.S)
         if not figure:
             raise ValueError("Management P&L case is missing its waterfall")
         chart = figure[0].replace(' id="pnl-waterfall"', '', 1)
         career = folder / "career/index.html"
-        pages = {home: content, career: career.read_text()}
+        pages = {home: coaching_links(content, lang), career: coaching_links(career.read_text(), lang, career=True)}
+        alternate = "ru_RU" if lang == "en" else "en_US"
         for path, markup in pages.items():
+            # Home and career HTML double as sources. Rebuild the alternate regardless of attribute order.
+            markup = re.sub(r"""<meta\b[^>]*\bproperty=["']og:locale:alternate["'][^>]*>[ \t]*\n?""", "", markup)
+            markup, count = re.subn(r"""<meta\b[^>]*\bproperty=["']og:locale["'][^>]*>""",
+                                    rf'\g<0>\n<meta property="og:locale:alternate" content="{alternate}"/>', markup)
+            if count != 1:
+                raise ValueError(f"Expected one primary Open Graph locale in {path}")
             pages[path], count = re.subn(r'(<!-- case waterfall -->).*?(<!-- /case waterfall -->)',
                                          lambda match: match[1] + chart + match[2], markup, flags=re.S)
             if count != 1:
@@ -183,21 +322,22 @@ def main():
         if len({case_path(key) for key in cards}) != len(cards):
             raise ValueError("Duplicate case address")
         for key, data in cards.items():
+            url = PUBLIC + ("en/" if lang == "en" else "") + case_path(key)
+            link = case_contacts(lang, url, data["title"])
             if key == SPECIAL:
-                link = telegram_link(lang, PUBLIC + ("en/" if lang == "en" else "") + case_path(key))
-                details = full_case_page(article, data, lang)
-                details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>)?</header>',
+                details = full_case_page(article, data, lang, url, site_script(lang), FACTS["efficiency"][lang]["name"])
+                details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>|<div class="case-contacts">.*?</div>)?</header>',
                                          lambda match: match[1] + link + "</header>", details, flags=re.S)
                 if count != 1:
                     raise ValueError("Missing or duplicate P&L introduction")
                 pages[folder / case_path(key) / "index.html"] = details
             else:
-                pages[folder / case_path(key) / "index.html"] = case_page(data, lang, PUBLIC, FACTS, LABELS[lang]['name'], document)
+                pages[folder / case_path(key) / "index.html"] = case_page(data, lang, PUBLIC, FACTS, LABELS[lang]['name'], document, link)
         if lang == "en":
             sitemap = ROOT / "sitemap.xml"
-            pages[sitemap] = sitemap_with_cases(sitemap.read_text(), cards, PUBLIC)
-        for slug in FACTS:
-            pages[folder / "services" / slug / "index.html"] = page(slug, lang)
+            pages[sitemap] = sitemap_with_cases(sitemap.read_text(), cards, PUBLIC, ("services/mentoring/",))
+        for slug in (*FACTS, "mentoring"):
+            pages[folder / "services" / slug / "index.html"] = page(slug, lang, cards)
         if lang == "ru":
             # These pages are edited directly and share the same publication checks.
             for target in [ROOT / "cases/product-mix-margin/index.html", *ROOT.glob("*.html"), *ROOT.glob("blog/**/index.html")]:

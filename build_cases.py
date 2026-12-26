@@ -162,6 +162,8 @@ def link_catalogue(source, lang, career, base):
     def link_schema(match):
         graph = json.loads(match[2])
         for work in graph['@graph']:
+            if work.get('@type') == 'Person' and work.get('@id') == base + '#person':
+                work['url'] = public_home + 'career/'
             if work.get('@type') == 'ItemList' and not career and work['@id'].endswith('#project-list'):
                 work['numberOfItems'] = total
                 work['itemListElement'] = [
@@ -181,18 +183,31 @@ def link_catalogue(source, lang, career, base):
     return markup, captured
 
 
-def telegram_link(lang, url):
-    if lang == 'en':
-        label = "Discuss on Telegram"
-        intro = "Hello Konstantin,\n\nI’d like to discuss a similar project"
-    else:
-        label = "Обсудить в Telegram"
-        intro = "Константин, добрый день!\n\nХочу обсудить похожую задачу"
-    draft = quote(f"{intro}\n{url}", safe="")
-    return (f'<a class="case-contact" data-event="contact_click" data-channel="telegram" '
-            f'data-placement="case" href="https://t.me/kostya_younker?text={draft}">'
+def case_consultation(lang):
+    intro = ("Hello Konstantin,\n\nI’d like to discuss a similar project" if lang == "en"
+             else "Константин, добрый день!\n\nХочу обсудить похожую задачу")
+    return "https://t.me/kostya_younker?text=" + quote(intro + "\n\n", safe="")
+
+
+def coaching_link(lang, slug=None):
+    """The case page and the catalogue dialog share one secondary action."""
+    text = "Case coaching" if lang == "en" else "Разбор с ментором"
+    css = "case-contact" if slug else "case-modal-contact"
+    href = f"../../services/mentoring/?case={slug}" if slug else "services/mentoring/"
+    return (f'<a class="{css}" data-draft="mentoring" data-event="service_open" '
+            f'data-placement="case-mentoring" href="{href}">{text}</a>')
+
+
+def case_contacts(lang, url, title):
+    label = "Discuss on Telegram" if lang == "en" else "Обсудить в Telegram"
+    slug = urlsplit(url).path.rstrip("/").split("/")[-1]
+    draft = case_consultation(lang) + quote(f"{title}\n{url}", safe="")
+    return ('<div class="case-contacts">'
+            '<a class="case-contact" data-event="contact_click" data-channel="telegram" '
+            f'data-placement="case" href="{draft}">'
             '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.9 3.9C18.6 4.8 5.7 9.8 2.5 11.2c-1.6.7-1.6 1.4-.3 1.8l4.7 1.5L18 7.6c.5-.3.8 0 .4.3l-9 8.1-.3 4.5q0 .7.7.1l2.5-2.5 5.1 3.7q1.5.9 1.9-.9l3-15.5q.4-2.2-1.4-1.5Z"/></svg>'
-            f'{escape(label)}</a>')
+            f'{escape(label)}</a>'
+            f'{coaching_link(lang, slug)}</div>')
 
 
 def decision_method(key, lang):
@@ -215,21 +230,36 @@ def decision_method(key, lang):
             f'<h2 id="test-question">{copy(question)}</h2><dl>{items}</dl></section>')
 
 
-def full_case_page(article, data, lang):
+def case_email(lang, subject):
+    label = "Discuss by email" if lang == "en" else "Обсудить по почте"
+    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(subject, safe="")
+    return f'''<a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{label}</a>'''
+
+
+def full_case_page(article, data, lang, url, script, service_name):
     """Keep the custom P&L article and its chart, with the same headline and outcome as the card."""
+    home = url.removesuffix(case_path(data["id"]))
+    work_id = home + "#" + data["id"]
+
     def update(match):
         graph = json.loads(match[2])
         for node in graph["@graph"]:
             node["description"] = data["result"]
-            if node["@type"] == "Article":
-                node.update(headline=data["title"], abstract=data["abstract"])
-                describe_project(node, data['id'], node['@id'].split('cases/')[0])
-        return match[1] + json.dumps(graph, ensure_ascii=False, indent=2) + match[3]
+            if node["@type"] == "WebPage":
+                node["mainEntity"] = {"@id": work_id}
+            elif node["@type"] == "Article":
+                node["@id"] = work_id
+                node.update(url=url, headline=data["title"], abstract=data["abstract"])
+                describe_project(node, data["id"], home)
+        return script + "\n" + match[1] + json.dumps(graph, ensure_ascii=False, indent=2) + match[3]
 
-    article, count = re.subn(r'(<script type="application/ld\+json">)(\{.*?\})(</script>)',
+    article, count = re.subn(r'(?:<script defer src="(?:\.\./){2,3}assets/site\.js\?v=[0-9.]+"></script>\s*)?'
+                             r'(<script type="application/ld\+json">)(\{.*?\})(</script>)',
                              update, article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L article schema")
+    if article.count("assets/site.js") != 1:
+        raise ValueError("Missing or duplicate P&L site script")
     for pattern, key, expected in (
         (r'(<h1>).*?(</h1>)', "title", 1),
         (r'(<p class="pnl-lead">).*?(</p>)', "result", 1),
@@ -244,6 +274,16 @@ def full_case_page(article, data, lang):
                              lambda m: decision_method(data['id'], lang) + '\n' + m[1], article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L navigation")
+    # Match the other cases: a link back to the service, two distinct Telegram drafts and one email.
+    parent = f'<a class="service-parent pnl-topic" href="../../services/efficiency/">{escape(service_name)}</a>'
+    article, count = re.subn(r'(<header class="pnl-intro">)(?:<p class="pnl-topic">[^<]*</p>|<a class="service-parent pnl-topic"[^>]*>[^<]*</a>)',
+                             lambda m: m[1] + parent, article)
+    if count != 1:
+        raise ValueError("Missing or duplicate P&L service link")
+    article, count = re.subn(r'(<nav class="pnl-next"[^>]*>)<a class="service-button"[^>]*>.*?</a>',
+                             lambda m: m[1] + case_email(lang, data["title"]), article, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or duplicate P&L contact button")
     family = project_links(data, lang, page=True)
     article, count = re.subn(r'(<header class="pnl-intro">.*?</header>)(?:<section class="case-relations">.*?</section>)?',
                              lambda m: m[1] + family, article, count=1, flags=re.S)
@@ -252,15 +292,15 @@ def full_case_page(article, data, lang):
     return article
 
 
-def case_page(data, lang, base, services, author, shell):
+def case_page(data, lang, base, services, author, shell, contacts):
     en = lang == "en"
     home = base + ("en/" if en else "")
     path = case_path(data['id'])
     url = home + path
     name, summary, question, action = (data[key] for key in ('title', 'result', 'task', 'action'))
     title = name + " | " + author
-    labels = (("Client brief", "My role", "Client materials", "Discuss by email", "View in portfolio")
-              if en else ("Задача заказчика", "Мой вклад", "Материалы для заказчика", "Обсудить по почте", "Посмотреть в портфолио"))
+    labels = (("Client brief", "My role", "Client materials", "View in portfolio")
+              if en else ("Задача заказчика", "Мой вклад", "Материалы для заказчика", "Посмотреть в портфолио"))
     area = data['areas'][0]
     service = escape(services[area][lang]['name'])
     service_url = f"../../services/{area}/"
@@ -292,27 +332,28 @@ def case_page(data, lang, base, services, author, shell):
                 listed.append(f'<li><strong>{escape(material)}</strong><span>{escape(", ".join(details))}</span></li>')
         if listed:
             sections.append(f'<details class="case-materials"><summary>{labels[2]}</summary><ul>{"".join(listed)}</ul></details>')
-    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(name, safe="")
     body = f'''<article class="case-study">
-<header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{telegram_link(lang, url)}</div></header>
+<header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{contacts}</div></header>
 {project_links(data, lang, page=True)}
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
-<div class="service-actions"><a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{labels[3]}</a><a href="../../#{data['id']}">{labels[4]}</a></div>
+<div class="service-actions">{case_email(lang, name)}<a href="../../#{data['id']}">{labels[3]}</a></div>
 </article>'''
     return shell(lang, path, title, summary, graph, body, "article", area)
 
 
 
-def sitemap_with_cases(xml, case_ids, base):
+def sitemap_with_cases(xml, case_ids, base, extra_pages=()):
     ns, xhtml = "http://www.sitemaps.org/schemas/sitemap/0.9", "http://www.w3.org/1999/xhtml"
     ET.register_namespace("", ns)
     ET.register_namespace("xhtml", xhtml)
     tree = ET.fromstring(xml)
+    extras = {base + prefix + path for path in extra_pages for prefix in ("", "en/")}
     for entry in list(tree):
         address = entry.findtext(f"{{{ns}}}loc")
-        if address and any(address.startswith(base + prefix) for prefix in ("cases/", "en/cases/", "files/CV_Babadzhanyan_")):
+        if address in extras or (address and any(address.startswith(base + prefix) for prefix in ("cases/", "en/cases/", "files/CV_Babadzhanyan_"))):
             tree.remove(entry)
-    pairs = [(case_path(key), "en/" + case_path(key)) for key in case_ids]
+    pairs = [(path, "en/" + path) for path in extra_pages]
+    pairs += [(case_path(key), "en/" + case_path(key)) for key in case_ids]
     pairs.append(("files/CV_Babadzhanyan_RU.pdf", "files/CV_Babadzhanyan_EN.pdf"))
     for ru, en in pairs:
         for path in (ru, en):
