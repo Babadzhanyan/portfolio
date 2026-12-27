@@ -7,12 +7,11 @@ from pathlib import Path
 from urllib.parse import quote
 
 from nbsp import typeset
-from build_cases import sample_gallery, sample_link, SERVICE_SHEETS, CARDS, SPECIAL, full_case_page, case_consultation, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
+from build_cases import VERSION, sample_actions, sample_gallery, sample_link, SERVICE_SHEETS, CARDS, SPECIAL, full_case_page, case_consultation, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
 FACTS = json.loads((ROOT / "services/content.json").read_text())
-VERSION = json.loads((ROOT / "version.json").read_text())["assets"]
 LABELS = {
     "ru": dict(name="Константин Бабаджанян", home="Главная", short="К. Бабаджанян", practice="Консалтинговое бюро Константина Бабаджаняна",
                services="Консалтинговые услуги", skip="К содержанию", resume="Резюме", lang="Язык страницы",
@@ -178,6 +177,11 @@ MENTORING = {
 }
 
 
+def exercise_actions(lang, key, title):
+    path = f"?example={key}"
+    return sample_actions(lang, path + "&intent=project#contact", path + "#contact", key, title)
+
+
 def coaching_materials(lang, text):
     root = "../../../img/" if lang == "en" else "../../img/"
 
@@ -195,7 +199,7 @@ def coaching_materials(lang, text):
     for key, (title, finding) in zip(("brief", "structure", "margin", "decision"), text["pages"], strict=True):
         pages.append(f'<button type="button" data-page="{root}atlas-{key}.png" data-finding="{escape(finding)}">{escape(title)}</button>')
     sample = root + "atlas-margin.png"
-    preview = (f'<a class="atlas-preview" href="{sample}" data-mentor="case-atlas" aria-haspopup="dialog">'
+    preview = (f'<a id="pharmacy" class="atlas-preview" href="{sample}" data-mentor="case-atlas" aria-haspopup="dialog">'
                f'<strong>{text["atlas"]}</strong><span>{text["scope"]}</span>'
                f'<img src="{sample}" alt="" width="1680" height="1189" fetchpriority="high" decoding="sync">'
                f'<span>{text["open"]}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
@@ -203,7 +207,7 @@ def coaching_materials(lang, text):
     atlas = panel("case-atlas", f'<span>{text["label"]}</span>{text["heading"]}',
                   f'<div class="atlas-steps" role="group" aria-label="{text["label"]}">{"".join(pages)}</div>'
                   f'<p aria-live="polite"></p><a href="{sample}" target="_blank" rel="noopener">'
-                  f'<img width="1680" height="1189" alt="">{text["original"]}</a>')
+                  f'<img width="1680" height="1189" alt="">{text["original"]}</a>' + exercise_actions(lang, "pharmacy", text["heading"]))
     experts = mark("experts.svg", "The Experts")
     providers = [experts, "Fless", mark("crafting-cases.png", "Crafting Cases"), "Case Prep", text["egor"]]
     courses = "".join(f'<div><dt>{provider}</dt><dd>{detail}</dd></div>'
@@ -220,7 +224,7 @@ def coaching_materials(lang, text):
     return preview, experience + training + atlas
 
 
-def practice_case(data):
+def practice_case(data, lang):
     """Illustrative cash flows in millions of roubles, annual periods, a common zero baseline."""
     rows = []
     for cash in (4, 3):
@@ -233,7 +237,7 @@ def practice_case(data):
     return (f'<section class="service-proof practice-case" id="example" aria-labelledby="example-title">'
             f'<h2 id="example-title">{data["example"]}</h2><p>{data["prompt"]}</p>'
             f'<figure><dl>{"".join(rows)}</dl><figcaption>{data["basis"]}</figcaption></figure>'
-            f'<h3>{data["answer"]}</h3><p>{data["reason"]}</p></section>')
+            f'<h3>{data["answer"]}</h3><p>{data["reason"]}</p>{exercise_actions(lang, "payback", data["example"])}</section>')
 
 
 def coaching_links(markup, lang, career=False):
@@ -313,7 +317,7 @@ def page(slug, lang, cards):
         href = "../../" + case_path(key)
         examples.append(f'<li><h3><a data-event="service_case_open" data-placement="service-{slug}" href="{href}">{escape(case_title)}</a></h3><p>{escape(detail)}</p></li>')
     article = '<a href="../../blog/proverka-prognoza-prodavtsa/">Как проверить прогноз продавца перед покупкой бизнеса</a>' if slug == "deals" and not en else ""
-    evidence = coaching_topics(cards) + practice_case(data) if coaching else f'''<section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>'''
+    evidence = coaching_topics(cards) + practice_case(data, lang) if coaching else f'''<section class="service-proof"><h2>{label["proof"]}</h2><ul>{''.join(examples)}</ul><div class="service-reading"><a href="../../?areas={slug}#services">{label["more"]}</a>{article}</div></section>'''
     if coaching:
         spotlight, materials = coaching_materials(lang, data["materials"])
         evidence = materials + evidence
@@ -513,7 +517,7 @@ def main():
             link = case_contacts(lang, url, data["title"])
             if key == SPECIAL:
                 details = full_case_page(article, data, lang, url, site_script(lang), FACTS["efficiency"][lang]["name"])
-                details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>|<div class="case-contacts">.*?</div>)?</header>',
+                details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>|<div class="case-contacts"[^>]*>.*?</div>)?</header>',
                                          lambda match: match[1] + link + "</header>", details, flags=re.S)
                 if count != 1:
                     raise ValueError("Missing or duplicate P&L introduction")

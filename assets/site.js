@@ -339,12 +339,11 @@
     }
   };
 
-  document.querySelectorAll("[data-event]").forEach((element) => {
-    element.addEventListener("click", () => {
-      track(element.dataset.event, {
-        channel: element.dataset.channel || "",
-        placement: element.dataset.placement || ""
-      });
+  document.addEventListener("click", event => {
+    const element = event.target.closest("[data-event]");
+    if (element) track(element.dataset.event, {
+      channel: element.dataset.channel || "",
+      placement: element.dataset.placement || ""
     });
   });
 
@@ -371,28 +370,85 @@
     }
   }
 
-  // Keep the selected public case when switching language or changing channels.
+  // Use only known public topics. The query string never supplies free text for a draft.
   const topics = document.getElementById("coaching-topics");
-  const topicKey = new URLSearchParams(location.search).get("case");
-  if (topics && topicKey) {
-    const catalogue = JSON.parse(topics.textContent);
-    if (Object.hasOwn(catalogue, topicKey)) {
-      const title = catalogue[topicKey];
-      const topic = root.lang === "en" ? "Case coaching on “" + title + "”" : "Разбор кейса «" + title + "»";
-      const canonical = document.querySelector('link[rel="canonical"]').href;
-      const source = new URL("../../cases/" + topicKey + "/", canonical).href;
-      contact.querySelector("h2").textContent = topic;
-      const other = document.querySelector(".service-lang a");
-      other.search = "?case=" + topicKey;
-      for (const link of contact.querySelectorAll("a[data-channel]")) {
-        const email = link.dataset.channel === "email";
-        const br = email ? "\r\n" : "\n";
-        const message = new URL(link.href).searchParams.get(email ? "body" : "text");
-        const body = encodeURIComponent(message + br + br + topic + br + source);
-        link.href = email
-          ? link.href.split("?")[0] + "?subject=" + encodeURIComponent(topic) + "&body=" + body
-          : link.href.split("?")[0] + "?text=" + body;
+  const projectTarget = document.getElementById("project");
+  if (topics || projectTarget) {
+    const en = root.lang === "en";
+    const canonical = document.querySelector('link[rel="canonical"]').href;
+    const other = document.querySelector(".service-lang a");
+    const params = new URLSearchParams(location.search);
+    const exercises = {
+      pharmacy: ["Рентабельность аптечной сети", "Pharmacy chain profitability"],
+      payback: ["Окупаемость производственной линии", "Production line payback"]
+    };
+    const worksheets = {
+      "fmcg-buy-side": ["Долговая нагрузка при покупке завода", "Debt capacity in an acquisition"],
+      "product-mix-margin": ["Маржа за час работы упаковочной линии", "Contribution per packing hour"],
+      "steel-transformation": ["План выпуска стали", "Steel production planning"],
+      "b2b-saas": ["План продаж подписок", "Subscription sales planning"],
+      "procurement-ai": ["Приёмка ИИ в закупках", "Testing AI in procurement"],
+      "agribusiness-digital-portfolio": ["Приоритеты цифровых проектов", "Digital project prioritisation"],
+      "yandex-sales": ["Отставание от плана продаж", "Sales shortfall analysis"],
+      "developer-workforce": ["Загрузка и численность команды", "Workload and staffing"]
+    };
+    const example = params.get("example");
+    const exercise = topics && Object.hasOwn(exercises, example);
+    const slug = topics ? params.get("case") : new URL(canonical).pathname.split("/").at(-2);
+    const catalogue = topics ? JSON.parse(topics.textContent) : worksheets;
+    const valid = Object.hasOwn(catalogue, slug);
+    const sheet = valid && Object.hasOwn(worksheets, slug) && (projectTarget || params.get("sheet") === "1");
+    if (exercise || valid) {
+      const pair = exercise ? exercises[example] : sheet ? worksheets[slug] : null;
+      const title = pair ? pair[Number(en)] : catalogue[slug];
+      const project = Boolean(projectTarget) || (exercise && params.get("intent") === "project");
+      const label = project ? (en ? "Discuss a project" : "Обсудить проект") : (en ? "Book a session" : "Записаться на занятие");
+      const subject = (project ? (en ? "Project enquiry" : "Обсуждение проекта") : (en ? "Case coaching" : "Разбор кейса"))
+        + (en ? " – " + title : " «" + title + "»");
+      const source = exercise ? canonical + (example === "pharmacy" ? "#pharmacy" : "#example")
+        : projectTarget ? canonical : new URL("../../cases/" + slug + "/", canonical).href;
+      const panel = projectTarget ? projectTarget.parentElement : contact;
+      const channels = [...panel.querySelectorAll("a[data-channel]")];
+      const original = channels.map(link => link.href);
+      const projectCopy = en
+        ? "Hi Konstantin,\n\nI’d like to discuss a similar project. What information would help you assess the scope?"
+        : "Константин, добрый день!\n\nХочу обсудить похожий проект. Какие данные подготовить для оценки объёма работ?";
+      function setDrafts() {
+        const useExample = !projectTarget || location.hash === "#project";
+        other.hash = ["#contact", "#project", "#project-options"].includes(location.hash) ? location.hash : "";
+        channels.forEach((link, index) => {
+          const href = original[index];
+          if (!useExample) { link.href = href; return; }
+          const email = link.dataset.channel === "email";
+          const message = project ? projectCopy : new URL(href).searchParams.get(email ? "body" : "text");
+          const draft = message + "\n\n" + subject + "\n" + source;
+          const body = encodeURIComponent(email ? draft.replace(/\r?\n/g, "\r\n") : draft);
+          link.href = href.split("?")[0] + (email ? "?subject=" + encodeURIComponent(subject) + "&body=" : "?text=") + body;
+        });
       }
+      if (projectTarget) {
+        projectTarget.lastChild.textContent = title;
+      } else {
+        other.search = exercise ? "?example=" + example + (project ? "&intent=project" : "")
+          : "?case=" + slug + (sheet ? "&sheet=1" : "");
+        const heading = contact.querySelector("h2");
+        heading.textContent = subject;
+        if (pair) {
+          const action = document.createElement("strong");
+          action.className = "enquiry-label";
+          action.textContent = label;
+          heading.before(action);
+          heading.textContent = title;
+          contact.querySelector("p").textContent = project
+            ? (en ? "Tell me about the decision you face and the numbers you want to check." : "Опишите, какое решение предстоит принять и какие цифры хотите проверить")
+            : (en ? "Send me your question and a time that works for you. I’ll reply with the fee and available times."
+              : "Пришлите вопрос и удобное время. В ответ я предложу время занятия и назову стоимость");
+          contact.parentElement.prepend(contact);
+          document.querySelector('.service-intro a[href="#contact"]').textContent = label;
+        }
+      }
+      setDrafts();
+      window.addEventListener("hashchange", setDrafts);
     }
   }
 
@@ -965,8 +1021,8 @@
       if (!link || !current || !results || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const article = new URL(link.href);
       const expected = current.querySelector('a[href^="cases/"]');
-      if (article.origin !== location.origin || !/^cases\/[a-z0-9-]+\/$/.test(link.getAttribute("href")) ||
-          expected?.href !== article.href) return;
+      if (article.origin !== location.origin || !/^cases\/[a-z0-9-]+\/(?:#project)?$/.test(link.getAttribute("href")) ||
+          expected?.pathname !== article.pathname) return;
       const anchor = projectOf(current).querySelector("summary");
       const top = anchor === opener ? openerY : null;
       history.replaceState({ ...history.state, innerTop: inner.scrollTop }, "");

@@ -796,7 +796,8 @@ def check_case_metadata(doc, url, work_id):
             or works[0].get("mainEntityOfPage") != {"@id": pages[0].get("@id")}):
         note(f"Дефект {url}: идентификатор кейса должен совпадать с каталогом")
     title = next(n.text() for n in doc.elements if n.tag == "h1")
-    links = [n.attrs["href"] for n in doc.classes("case-contact") if n.attrs.get("data-placement") == "case"]
+    links = [n.attrs["href"] for n in doc.classes("case-contact")
+             if n.attrs.get("data-placement") == "case" and n.attrs.get("data-channel") == "telegram"]
     if len(links) != 1 or not unquote(links[0]).endswith(f"\n\n{title}\n{url}"):
         note(f"Дефект {url}: консультация требует названия и адреса кейса")
     resources = [n.attrs.get("href", "") for n in doc.elements if n.tag == "link"
@@ -969,6 +970,12 @@ def check_samples():
             page = read(dest + "index.html")
             if not dest.startswith(prefix+"cases/") or page.count('class="work-sample"') != 1:
                 note(f"Дефект {dest}: проверьте адрес и пример проекта")
+            slug = dest.rstrip("/").split("/")[-1]
+            links = Document(page)
+            panel = links.ids.get("project")
+            actions = [e.attrs["href"] for group in links.classes("sample-links") for e in group.descendants() if e.tag == "a"]
+            if not panel or actions != [f"../../cases/{slug}/#project", f"../../services/mentoring/?case={slug}&sheet=1#contact"]:
+                note(f"Дефект {dest}: проверьте тему проекта и занятия в примере")
             for ext in ("pdf","png"):
                 name = f"{key}-{lang}.{ext}"
                 if not (paths / name).is_file() or f"files/examples/{name}" not in page:
@@ -1011,7 +1018,7 @@ if "--self-check" in sys.argv:
         detects("документ на месте знака школы", coach_check, coach, "logos/experts.svg", "sample.jpg", "документах об обучении")
         detects("публичная запись о направлении", coach_check, coach, 'id="training"', 'id="other"', "направления в окне")
         detects("потеря листа атласа", coach_check, coach, 'data-page="', 'data-missing="', "четыре учебных листа")
-        detects("потеря темы занятия", margin_check, special, "mentoring/?case=", "mentoring/?other=", "к занятию")
+        detects("потеря темы занятия", margin_check, special, 'data-placement="case-mentoring" href="../../services/mentoring/?case=', 'data-placement="case-mentoring" href="../../services/mentoring/?other=', "к занятию")
         detects("пустое письмо", coach_check, coach, "&amp;body=", "&amp;other=", "черновик письма")
         detects("потеря списка тем", coach_check, coach, 'id="coaching-topics"', 'id="other"', "темы занятий")
         detects("потеря сценария", coach_check, coach, 'class="payback-row"', 'class="row"', "сравнения двух сценариев")

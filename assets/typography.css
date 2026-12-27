@@ -102,3 +102,77 @@ body #caseModal a.work-sample { grid-column:1 / -1; margin-block: 14px; }
 @media print {
   body a.work-sample {break-inside:avoid; padding: 8pt; grid-template-columns: 55pt 1fr; }
 }
+
+/* Pair the two next steps with the worksheet, keeping PDF and case links intact. */
+body .sample-links {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+  grid-column:1 / -1;
+}
+body a.work-sample:has(+ .sample-links) { margin-bottom:10px; }
+body .sample-links a, #how .sample-library .sample-links a, #case-atlas .sample-links a {
+  display:flex;
+  position:relative;
+  flex:1 1 11rem;
+  align-items:center;
+  justify-content:center;
+  padding:12px 14px;
+  min-height:46px;
+  border-radius:9px;
+  background:#e2eee6;
+  color:#103e31;
+  font:600 1rem/1.26 "Source Sans Pro",Arial,sans-serif;
+  text-decoration:none;
+  text-align:center;
+  text-wrap:balance;
+  white-space:normal;
+  cursor:pointer;
+}
+body .sample-links a:first-child, #how .sample-library .sample-links a:first-child, #case-atlas .sample-links a:last-child,
+body .practice-case .sample-links a:last-child { background:#124b38; color:white; }
+#case-atlas .sample-links a:first-child, body .practice-case .sample-links a:first-child { background:#e2eee6; color:#103e31; }
+body .sample-links a:is(:hover,:focus-visible) { filter:brightness(.93); }
+body .sample-links a:focus-visible { outline:3px solid #124b38; outline-offset:2px; }
+#how .sample-library .sample-links { padding-bottom:8px; }
+#how .sample-library .sample-links a { flex-basis:100%; }
+#case-atlas .sample-links, body .practice-case .sample-links { margin-top:16px; }
+#case-atlas img { max-height:max(36vh, 100dvh - 24rem); }
+body .case-contacts #project { display:none; }
+body .case-contacts #project:target {
+  display:grid;
+  flex-basis:100%;
+  gap:5px;
+  margin-bottom:7px;
+  font:600 clamp(1.3rem,3vw,1.8rem)/1.17 "Source Sans Pro",Arial,sans-serif;
+  text-wrap:balance;
+  outline:none;
+  scroll-margin-top:100px;
+}
+body .case-contacts #project small { font-size:1rem; font-weight:400; }
+body .case-contacts:has(#project) .case-contact svg { width:18px; height:18px; }
+body .service-contact { scroll-margin-top:92px; }
+@media (max-width:540px) {
+  body .sample-links a { flex-basis:8rem; padding-inline:8px; font-size:.98rem; }
+  #how .sample-library .sample-links a { flex-basis:8rem; }
+  body .case-contacts:has(#project) a[data-event="career_open"] { flex-basis:100%; }
+}
+@media print { body .sample-links { display:none; } }
+
+body .service-contact:has(.enquiry-label) { margin-top:0; margin-bottom:clamp(20px,4vw,48px); }
+body .service-contact .enquiry-label { display:block; font-size:1rem; color:#175841; margin-bottom:10px; }
+body .service-contact:has(.enquiry-label) h2 { font-size:clamp(1.6rem,3.8vw,2.4rem); line-height:1.13; }
+body .case-contacts:has(#project:target) { padding:clamp(16px,3vw,26px); background:#103c30; color:white; border-radius:12px; }
+body .case-contacts:has(#project:target) #project { scroll-margin-top:64px; }
+body .case-contacts:has(#project:target) a[data-event="career_open"] { display:none; }
+body .case-contacts:has(#project:target) a[data-channel] { min-height:48px; color:#103c30; background:white; }
+body .case-contacts:has(#project:target) a:focus-visible { outline:2px solid white; }
+body .case-contacts:has(#project:target) .case-contact svg { display:none; }
+body .case-contacts:has(#project:target) small { color:#bfe4d2; }
+#project-options { scroll-margin-top:104px; }
+@media (max-width:540px) {
+  #case-atlas .sample-links a { flex-basis:7.5rem; padding:10px 6px; font-size:.96rem; }
+  #case-atlas .sample-links { margin-top:10px; }
+  #case-atlas img { margin-block:6px; }
+}
