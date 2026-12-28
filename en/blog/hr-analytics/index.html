@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change the roster or hire more people? – HR analytics in Apache Superset – Konstantin Babadzhanyan</title>
+<meta name="description" content="How I led the development of a workforce dashboard in Apache Superset, tested the numbers with AI and designed a feedback loop for staffing decisions">
+<meta name="theme-color" content="#124b38">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://babadzhanyan.github.io/portfolio/en/blog/hr-analytics/">
+<link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/blog/hr-analytics/">
+<link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/blog/hr-analytics/">
+<link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/blog/hr-analytics/">
+<link rel="icon" type="image/png" href="../../../favicon-32.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta property="og:title" content="Change the roster or hire more people?">
+<meta property="og:description" content="How I led the development of a workforce dashboard in Apache Superset, tested the numbers with AI and designed a feedback loop for staffing decisions">
+<meta property="og:url" content="https://babadzhanyan.github.io/portfolio/en/blog/hr-analytics/">
+<meta property="og:image" content="https://babadzhanyan.github.io/portfolio/assets/hr-case/coverage-en.png">
+<meta property="og:image:alt" content="Twelve teams over twelve months. Line A recorded 11.1 hours of overtime per person in November against a company average of 5.5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../../assets/hr-case/case.css?v=20261228.1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Change the roster or hire more people?", "description": "How I led the development of a workforce dashboard in Apache Superset, tested the numbers with AI and designed a feedback loop for staffing decisions", "image": ["https://babadzhanyan.github.io/portfolio/assets/hr-case/coverage-en.png"], "inLanguage": "en", "url": "https://babadzhanyan.github.io/portfolio/en/blog/hr-analytics/", "mainEntityOfPage": "https://babadzhanyan.github.io/portfolio/en/blog/hr-analytics/", "author": {"@type": "Person", "name": "Konstantin Babadzhanyan", "url": "https://babadzhanyan.github.io/portfolio/en/career/"}, "about": [{"@type": "Thing", "name": "Management reporting"}, {"@type": "Thing", "name": "Apache Superset"}], "articleSection": "Workforce analytics"}</script>
+<script defer src="../../../assets/hr-case/case.js?v=20261228.1"></script>
+</head>
+<body>
+<a class="skip" href="#story">Skip to article</a>
+<header class="mast"><nav class="wrap" aria-label="Portfolio">
+  <a class="author" aria-label="Konstantin Babadzhanyan" href="../../index.html"><svg width='31' height='31' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><path fill='#103c30' d='M1 4h11v11.2C12 23 8 29 1 32z'/><path fill='#145945' d='M14 18V13C14 6 19 2 26 2h7L22 14q-3 4-8 4'/><path fill='#2d7458' d='M12 22c3-4 9-5 13-1l8 9h-8c-5 0-9-3-13-8'/></svg><span>Konstantin Babadzhanyan</span><span class="short-name">K. Babadzhanyan</span></a>
+  <div class="contents"><a href="#demo">Signals</a><a href="#feedback">Decision</a><a href="#ai">AI in development</a></div>
+  <div class="utility"><a class="cv" href="../../../files/CV_Babadzhanyan_EN.pdf">CV</a><div class="langs"><a lang="ru" hreflang="ru" href="../../../blog/hr-analytics/index.html">RU</a><a lang="en" hreflang="en" href="../../../en/blog/hr-analytics/index.html" aria-current="page">EN</a></div></div>
+</nav><div class="reading" aria-hidden="true"></div></header>
+<main id="story" tabindex="-1"><article>
+  <div class="wrap opening">
+    <div>
+      <div class="tag">Workforce analytics<span>/</span>Apache Superset</div>
+      <h1>Change the roster or hire more people?</h1>
+    </div>
+    <div class="lead">
+      <p>I designed a workforce dashboard for a manufacturer and led the team that built it. It shows directors where overtime persists and what to check before hiring</p>
+      <a class="textlink" href="#ai">How I used AI to test the numbers</a>
+    </div>
+  </div>
+  <section id="demo" aria-label="Walkthrough using fictional data">
+    <div class="wrap">
+      <div id="workspace">
+        <div class="gallery-top"><h2>Signals for the operations director</h2><span class="badge">Fictional data</span></div>
+        <div class="selectors" aria-label="Dashboard views"><a id="tab-coverage" href="#view-coverage" data-view="coverage">Teams</a><a id="tab-decision" href="#view-decision" data-view="decision">Divisions</a><a id="tab-shifts" href="#view-shifts" data-view="shifts">Shifts</a><a id="tab-overview" href="#view-overview" data-view="overview">Overview</a><a id="tab-signals" href="#view-signals" data-view="signals">Trends</a></div>
+        <div class="shots"><figure id="view-coverage" class="view">
+          <figcaption><div class="measure">10 months</div><h3>Line A above average</h3><p>Line A recorded 11.1 overtime hours per person in November against a company average of 5.5. The gap has persisted since February</p></figcaption>
+          <a href="../../../assets/hr-case/coverage-en.png" class="enlarge" data-zoom data-label="Teams" aria-label="Enlarge – Teams"><img width="1920" height="1584" fetchpriority="high" src="../../../assets/hr-case/coverage-en.png" alt="Twelve teams over twelve months. Line A recorded 11.1 hours of overtime per person in November against a company average of 5.5"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>View full screen</span></span></a>
+        </figure><figure id="view-decision" class="view">
+          <figcaption><div class="measure">+720 h</div><h3>Year-on-year change</h3><p>November overtime rose from 4,560 to 5,280 hours. Production alone added 1,320 hours. The waterfall shows how changes across four divisions add up to the net increase</p></figcaption>
+          <a href="../../../assets/hr-case/decision-en.png" class="enlarge" data-zoom data-label="Divisions" aria-label="Enlarge – Divisions"><img width="1920" height="1365" loading="lazy" decoding="async" src="../../../assets/hr-case/decision-en.png" alt="November overtime bridge. Production +1,320 hours, logistics −720, services +360 and management −240 across 12 comparable departments"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>View full screen</span></span></a>
+        </figure><figure id="view-shifts" class="view">
+          <figcaption><div class="measure">12 gaps</div><h3>Unfilled assignments</h3><p>The plan called for 240 assignments. Attendance totalled 232. Three lines still needed cover for 12 assignments, while four extra people turned up elsewhere</p></figcaption>
+          <a href="../../../assets/hr-case/shifts-en.png" class="enlarge" data-zoom data-label="Shifts" aria-label="Enlarge – Shifts"><img width="1920" height="1221" loading="lazy" decoding="async" src="../../../assets/hr-case/shifts-en.png" alt="Line A was short five assignments, Line B four and Line C three. Actual coverage was 95 percent"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>View full screen</span></span></a>
+        </figure><figure id="view-overview" class="view">
+          <figcaption><div class="measure">5.5 h</div><h3>Overtime per employee</h3><p>In November, production averaged 9.5 hours of overtime per employee. The company average was 5.5. Comparing hours per person accounts for differences in team size</p></figcaption>
+          <a href="../../../assets/hr-case/overview-en.png" class="enlarge" data-zoom data-label="Overview" aria-label="Enlarge – Overview"><img width="1920" height="1302" loading="lazy" decoding="async" src="../../../assets/hr-case/overview-en.png" alt="Workforce overview with 960 employees on payroll and 900 active, alongside turnover, overtime, absence and sales"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>View full screen</span></span></a>
+        </figure><figure id="view-signals" class="view">
+          <figcaption><div class="measure">12 months</div><h3>Tracking the change</h3><p>Overtime and the share of working hours lost both rose in November. I check whether those changes occurred in the same teams</p></figcaption>
+          <a href="../../../assets/hr-case/signals-en.png" class="enlarge" data-zoom data-label="Trends" aria-label="Enlarge – Trends"><img width="1920" height="1449" loading="lazy" decoding="async" src="../../../assets/hr-case/signals-en.png" alt="Twelve months of five indicators, with colour highlighting months worth investigating"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>View full screen</span></span></a>
+        </figure></div>
+      </div>
+    </div>
+  </section>
+  <section id="feedback" class="wrap article-section">
+    <div class="tag">A feedback loop for Line A</div>
+    <h2>How to test a new roster</h2>
+    <p class="lede">Overtime on Line A has exceeded the company average for ten months. I’d start by testing the roster. What if orders peak in the last hour of each shift?</p>
+    <div class="cycle">
+      <div><span class="by">At the operations review</span><h3>Find the gap</h3>
+        <p>The line manager and HR compare output, the roster and attendance by hour. Peaks around handovers point to a possible scheduling issue</p>
+        <a class="textlink" href="#view-shifts" data-open="shifts">Check attendance</a></div>
+      <div><span class="by">For two weeks</span><h3>Test one change</h3>
+        <p>We change the shift start time on one line. After two weeks, we compare overtime per 1,000 units with two similar weeks before the trial</p></div>
+      <div><span class="by">At the next review</span><h3>Decide what to keep</h3>
+        <p>Keep the new roster if overtime per unit falls, output meets plan and workloads on nearby lines stay stable. If gaps persist, compare hiring costs with overtime pay</p></div>
+    </div>
+    <p class="trial-note">This is a proposed two-week trial. Once the team makes its decision, it keeps tracking the same measures every week</p>
+  </section>
+  <section id="work" class="wrap article-section">
+    <div class="spread">
+      <div><p class="tag">Driver analysis</p><h2>Where the extra 720 hours came from</h2></div>
+      <div class="text">
+        <p>I compared two Novembers across the same 12 departments. Production and services added 1,680 hours between them. Logistics and management cut overtime by a combined 960 hours</p>
+        <p>I then separated two drivers. How many people worked overtime, and how many extra hours did each of them work?</p>
+        <a class="textlink" href="#view-decision" data-open="decision">See the breakdown by division</a>
+      </div>
+    </div>
+    <div class="factor">
+       <div class="factor-head"><strong>Contribution by driver</strong><span>November example</span></div>
+       <div class="bar" aria-hidden="true"><div>+456</div><div>+264</div></div>
+       <div class="drivers">
+         <div><h3>24 more employees</h3>
+         <p>The number of employees working overtime rose from 240 to 264. At the previous average, that adds 24 × 19 = 456 hours</p></div>
+         <div><h3>One more hour per person</h3>
+         <p>Average overtime rose from 19 to 20 hours among those who worked extra hours. Across 264 people, that adds another 264 hours</p></div>
+       </div>
+       <details class="equation"><summary>Check the calculation</summary>
+          <div class="math"><div><span>November 2023</span><strong>240 × 19 = 4,560 h</strong></div><div><span>November 2024</span><strong>264 × 20 = 5,280 h</strong></div><div><span>Change</span><strong>456 + 264 = 720 h</strong></div></div>
+          <p>I change the headcount first, then the hours per person. This counts the interaction between the two factors once</p>
+       </details>
+    </div>
+  </section>
+  <section id="screens" class="process"><div class="wrap article-section">
+    <div class="spread">
+      <div><p class="tag">My role and user needs</p><h2>From prototype to sign-off</h2></div>
+      <div class="text">
+       <p>I started with the decisions three people had to make. The director chooses which line needs attention. The line manager assigns people to shifts to meet the production plan. HR finds qualified cover</p>
+       <p>I linked headcount, hours and payroll in the prototype. HR and I agreed on a baseline for each metric. At sign-off I checked that totals matched the detailed records for the same period</p>
+      </div>
+    </div>
+    <figure class="prototype"><a href="../../../assets/hr-case/mockup-en.png" class="enlarge" data-zoom data-label="Dashboard prototype" aria-label="Enlarge – Dashboard prototype"><img width="1830" height="705" loading="lazy" decoding="async" src="../../../assets/hr-case/mockup-en.png" alt="The prototype connects headcount, attendance, time lost, overtime and payroll. Overtime is expanded"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>View full screen</span></span></a>
+      <figcaption>Original prototype with fictional data. The expanded overtime card groups employees by their cumulative hours</figcaption>
+    </figure>
+    <div class="result"><p class="tag">Delivery</p><p>The client accepted the first datasets. HR received <strong>five reporting views</strong> and two workbooks to track deadlines</p></div>
+    <a class="textlink related" href="../../cases/manufacturing-management-reporting/">Explore the wider reporting project</a>
+  </div></section>
+  <section class="wrap article-section" id="ai">
+    <p class="tag">AI-assisted development</p>
+    <h2>How I turned feedback into tests</h2>
+    <p class="lede">I turned feedback on the prototype into questions the dashboard had to answer. For each one, I set out an example and its expected result. I used AI to prototype the screens, generate test data and rerun the checks after each change</p>
+    <div class="qa-spot">
+      <div>
+        <p class="by">Test case with fictional data</p>
+        <h3>Eight people short. Why do we need twelve replacements?</h3>
+        <p>Four extra assignments in logistics bring the company-wide gap down from twelve to eight. The line manager still needs to know which positions require cover</p>
+        <a class="textlink" data-open="shifts" href="#view-shifts">See the Superset view</a>
+      </div>
+      <div class="balance">
+         <div><span>Planned assignments</span><strong>240</strong></div>
+         <div><span>Actual assignments</span><strong>232</strong></div>
+         <div><span>Company-wide gap</span><strong>8</strong></div>
+         <div><span>Extra in logistics</span><strong>+4</strong></div>
+         <div><span>Open on production lines</span><strong>12</strong></div>
+         <p>Line A – 5, Line B – 4, Line C – 3</p>
+      </div>
+    </div>
+    <div class="audit">
+      <div><h3>What I asked AI to check</h3>
+        <p>I split the review across AI agents. Some looked for inconsistencies in formulas and filters. Others tested how the screen responded to changes in period and department</p></div>
+      <div><h3>What I signed off</h3>
+        <p>I checked the result by hand. Here, 228 of the 240 planned assignments are covered, or 95%. For the heatmap, I checked that readers could distinguish zero overtime, missing records and partial months</p></div>
+    </div>
+  </section>
+  <section id="roles" class="wrap article-section">
+    <div class="tag">Chief of Staff. Example for the operations review</div>
+    <h2>From signal to action</h2>
+    <p class="lede">My brief would tell the director where the pressure is, who will investigate and when the team will report back</p>
+    <aside id="brief">
+     <div class="brief-label"><span>Director’s brief</span><small>Illustrative example</small></div>
+     <div>
+      <h3>Start with Line A</h3>
+      <p>Line A averaged <strong>11.1 overtime hours</strong> per person in November against a company average of <strong>5.5</strong>. It has been above average for ten months in a row</p>
+      <p>I’d ask the line manager and HR to compare output, rosters and attendance by shift for November. At the next review we can decide whether to adjust the schedule or add capacity</p>
+     </div>
+    </aside>
+    <p class="source">The images show the project prototype and a separate Apache Superset instance running the project’s dashboard templates. Figures, dates and team names are fictional. Screen labels have been translated from Russian</p>
+  </section>
+  <footer class="contact"><div class="wrap">
+    <h2>Which metric keeps coming up in your meetings?</h2>
+    <p>Send me one question from your last operations review, using illustrative figures. I’ll suggest the first comparison to make and how to tell whether a change worked</p>
+    <div class="actions"><a class="primary" data-event="cta_click" data-channel="telegram" data-placement="blog-article" href="https://t.me/kostya_younker?text=Hi%20Konstantin%2C%0A%0AI%E2%80%99d%20like%20to%20discuss%20HR%20reporting%20for%20our%20company.%20How%20would%20you%20approach%20a%20similar%20dashboard%20for%20our%20team%3F%0Ahttps%3A%2F%2Fbabadzhanyan.github.io%2Fportfolio%2Fen%2Fblog%2Fhr-analytics%2F">Discuss on Telegram</a><a class="textlink" href="mailto:babadzhanyan.k.s@gmail.com?subject=Workforce%20analytics%20for%20manufacturing&amp;body=Hi%20Konstantin%2C%0A%0AI%E2%80%99d%20like%20to%20discuss%20HR%20reporting%20for%20our%20company.%20How%20would%20you%20approach%20a%20similar%20dashboard%20for%20our%20team%3F%0Ahttps%3A%2F%2Fbabadzhanyan.github.io%2Fportfolio%2Fen%2Fblog%2Fhr-analytics%2F">Send an email</a></div>
+    <div class="footlinks"><a href="../../index.html#services">All projects</a><a href="../../career/index.html">Experience and CV</a></div>
+  </div></footer>
+</article></main>
+<dialog id="lightbox" aria-label="Dashboard screenshot"><div class="light-head"><strong id="caption"></strong><button type="button" id="magnify" aria-label="Toggle zoom"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Zoom</span></button><button type="button" id="close" aria-label="Close"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="light-image" tabindex="0"><img alt="" id="photo"></div></dialog>
+<script data-v="20261228.1">
+if(location.protocol==='https:') {
+  const current=document.currentScript.dataset.v;
+  fetch('../../../version.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    if(d.assets && d.assets!==current && sessionStorage.getItem('v-reload')!==d.assets) {
+      sessionStorage.setItem('v-reload',d.assets);
+      location.reload();
+    }
+  }).catch(()=>{});
+}
+</script>
+</body></html>

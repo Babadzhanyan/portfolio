@@ -1,0 +1,90 @@
+/* Keep every view readable as a static figure when scripts are unavailable. */
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const en = document.documentElement.lang === 'en';
+  const tr = (ru, english) => en ? english : ru;
+  const group=document.querySelector('.selectors'),controls=all('[data-view]');
+  const names=controls.map(a=>a.dataset.view);
+  const fromUrl=()=>location.hash.replace('#view-','');
+  function select(key){
+    controls.forEach(a=>{
+      const current=a.dataset.view===key;
+      a.setAttribute('aria-selected',String(current));
+      a.tabIndex=current?0:-1;
+      $('view-'+a.dataset.view).hidden=!current;
+    });
+  }
+  group.setAttribute('role','tablist');
+  controls.forEach((a,i)=>{
+    const panel=$('view-'+a.dataset.view);
+    a.setAttribute('role','tab');
+    a.setAttribute('aria-controls',panel.id);
+    panel.setAttribute('role','tabpanel');
+    panel.setAttribute('aria-labelledby',a.id);
+    a.addEventListener('keydown',e=>{
+      const n=controls.length;
+      const at={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1,' ':i}[e.key];
+      if(at===undefined)return;
+      e.preventDefault();controls[at].focus();controls[at].click();
+    });
+  });
+  function activate(key,step=false){
+    if(!names.includes(key))return;
+    select(key);
+    if(location.protocol!=='file:'){
+      if(step && fromUrl()!==key)history.pushState(null,'','#view-'+key);
+      else history.replaceState(null,'','#view-'+key);
+    }
+  }
+  controls.forEach(a=>a.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();activate(a.dataset.view);
+  }));
+  function jump(key){
+    const link=$('tab-'+key);
+    link.focus({preventScroll:true});
+    $('workspace').scrollIntoView({block:'start'});
+  }
+  all('[data-open]').forEach(a=>a.addEventListener('click',e=>{
+    if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();activate(a.dataset.open,true);jump(a.dataset.open);
+  }));
+  const first=fromUrl();
+  select(names.includes(first)?first:'coverage');
+  document.documentElement.classList.add('interactive');
+  if(names.includes(first))window.addEventListener('load',()=>jump(first),{once:true});
+  window.addEventListener('hashchange',()=>{const k=fromUrl();if(names.includes(k)){select(k);jump(k)}});
+  const box=$('lightbox'),photo=$('photo');
+  let revealBottom=false;
+  function zoom(enabled,point) {
+    box.classList.toggle('zoomed',enabled);
+    $('magnify').setAttribute('aria-pressed',String(enabled));
+    $('magnify').querySelector('span').textContent=enabled ? tr('Целиком','Fit') : tr('Крупнее','Zoom');
+    const scroller=photo.parentElement;
+    if(enabled&&point){
+      scroller.scrollTo(point.x*photo.width-scroller.clientWidth/2,point.y*photo.height-scroller.clientHeight/2);
+    }else{
+      scroller.scrollTo(0,enabled&&revealBottom?photo.height:0);
+    }
+  }
+  if (typeof box.showModal==='function') {
+    all('[data-zoom]').forEach(a=>a.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+      e.preventDefault();
+      const img=a.querySelector('img');
+      revealBottom=!!a.closest('#view-coverage,#view-decision,#view-signals');
+      photo.src=img.src;
+      box.style.setProperty('--ratio',img.width && img.height ? img.getAttribute('width')/img.getAttribute('height') : 1.5);
+      photo.alt=a.querySelector('img').alt;
+      $('caption').textContent=a.dataset.label;
+      a.focus({preventScroll:true});
+      box.showModal();zoom(false);$('close').focus({preventScroll:true});
+    }));
+    $('magnify').addEventListener('click',()=>zoom(!box.classList.contains('zoomed')));
+    photo.addEventListener('click',e=>zoom(!box.classList.contains('zoomed'),{x:e.offsetX/photo.width,y:e.offsetY/photo.height}));
+    $('close').addEventListener('click',()=>box.close());
+    box.addEventListener('click',e=>{if(e.target===box)box.close();});
+  }
+})();

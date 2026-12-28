@@ -924,8 +924,8 @@
           permalink.before(text);
         }
         slots.facts.prepend(outcome);
-        const chart = slots.facts.querySelector(".pnl-case-example");
-        if (chart) outcome.after(chart);
+        const example = slots.facts.querySelector(".pnl-case-example, .case-preview");
+        if (example) outcome.after(example);
         const programme = slots.facts.querySelector(".case-relations");
         if (programme && !card.dataset.parentCase) outcome.after(programme);
       }
@@ -1017,8 +1017,13 @@
 
     // Persist only a known project and its card position. No return URL is accepted.
     modal.addEventListener("click", event => {
-      const link = event.target.closest('a[href^="cases/"]');
-      if (!link || !current || !results || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="cases/"], a.hr-preview');
+      if (!link || !current || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (link.classList.contains("hr-preview")) {
+        history.replaceState({ ...history.state, innerTop: inner.scrollTop }, "");
+        return;
+      }
+      if (!results) return;
       const article = new URL(link.href);
       const expected = current.querySelector('a[href^="cases/"]');
       if (article.origin !== location.origin || !/^cases\/[a-z0-9-]+\/(?:#project)?$/.test(link.getAttribute("href")) ||

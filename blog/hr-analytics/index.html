@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Изменить график смен или расширить штат? – HR-аналитика в Apache Superset – Константин Бабаджанян</title>
+<meta name="description" content="HR-дашборд в Apache Superset для производства. Как найти причину переработок, проверить новый график смен и использовать ИИ при разработке отчётности">
+<meta name="theme-color" content="#124b38">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://babadzhanyan.github.io/portfolio/blog/hr-analytics/">
+<link rel="alternate" hreflang="ru" href="https://babadzhanyan.github.io/portfolio/blog/hr-analytics/">
+<link rel="alternate" hreflang="en" href="https://babadzhanyan.github.io/portfolio/en/blog/hr-analytics/">
+<link rel="alternate" hreflang="x-default" href="https://babadzhanyan.github.io/portfolio/blog/hr-analytics/">
+<link rel="icon" type="image/png" href="../../favicon-32.png">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Изменить график смен или расширить штат?">
+<meta property="og:description" content="HR-дашборд в Apache Superset для производства. Как найти причину переработок, проверить новый график смен и использовать ИИ при разработке отчётности">
+<meta property="og:url" content="https://babadzhanyan.github.io/portfolio/blog/hr-analytics/">
+<meta property="og:image" content="https://babadzhanyan.github.io/portfolio/assets/hr-case/coverage-ru.png">
+<meta property="og:image:alt" content="Тепловая карта переработок по 12 подразделениям. На линии А в ноябре 11,1 часа на человека при среднем 5,5">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../../assets/hr-case/case.css?v=20261228.1">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Изменить график смен или расширить штат?", "description": "HR-дашборд в Apache Superset для производства. Как найти причину переработок, проверить новый график смен и использовать ИИ при разработке отчётности", "image": ["https://babadzhanyan.github.io/portfolio/assets/hr-case/coverage-ru.png"], "inLanguage": "ru", "url": "https://babadzhanyan.github.io/portfolio/blog/hr-analytics/", "mainEntityOfPage": "https://babadzhanyan.github.io/portfolio/blog/hr-analytics/", "author": {"@type": "Person", "name": "Константин Бабаджанян", "url": "https://babadzhanyan.github.io/portfolio/career/"}, "about": [{"@type": "Thing", "name": "Управленческая отчётность"}, {"@type": "Thing", "name": "Apache Superset"}], "articleSection": "HR-аналитика"}</script>
+<script defer src="../../assets/hr-case/case.js?v=20261228.1"></script>
+</head>
+<body>
+<a class="skip" href="#story">К статье</a>
+<header class="mast"><nav class="wrap" aria-label="Портфолио">
+  <a class="author" aria-label="Константин Бабаджанян" href="../../index.html"><svg width='31' height='31' aria-hidden='true' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'><path fill='#103c30' d='M1 4h11v11.2C12 23 8 29 1 32z'/><path fill='#145945' d='M14 18V13C14 6 19 2 26 2h7L22 14q-3 4-8 4'/><path fill='#2d7458' d='M12 22c3-4 9-5 13-1l8 9h-8c-5 0-9-3-13-8'/></svg><span>Константин Бабаджанян</span><span class="short-name">К. Бабаджанян</span></a>
+  <div class="contents"><a href="#demo">Сигналы</a><a href="#feedback">Решение</a><a href="#ai">Разработка с ИИ</a></div>
+  <div class="utility"><a class="cv" href="../../files/CV_Babadzhanyan_RU.pdf">Резюме</a><div class="langs"><a lang="ru" hreflang="ru" href="../../blog/hr-analytics/index.html" aria-current="page">RU</a><a lang="en" hreflang="en" href="../../en/blog/hr-analytics/index.html">EN</a></div></div>
+</nav><div class="reading" aria-hidden="true"></div></header>
+<main id="story" tabindex="-1"><article>
+  <div class="wrap opening">
+    <div>
+      <div class="tag">HR-аналитика<span>/</span>Apache Superset</div>
+      <h1>Изменить график смен или расширить штат?</h1>
+    </div>
+    <div class="lead">
+      <p>Я спроектировал HR-дашборд и руководил командой разработки. Директор видит, где люди регулярно работают сверхурочно и что проверить до найма</p>
+      <a class="textlink" href="#ai">Как я проверял расчёты с помощью ИИ</a>
+    </div>
+  </div>
+  <section id="demo" aria-label="Разбор на демонстрационных данных">
+    <div class="wrap">
+      <div id="workspace">
+        <div class="gallery-top"><h2>Сигналы для руководителя</h2><span class="badge">Условные данные</span></div>
+        <div class="selectors" aria-label="Экраны дашборда"><a id="tab-coverage" href="#view-coverage" data-view="coverage">Участки</a><a id="tab-decision" href="#view-decision" data-view="decision">Отделения</a><a id="tab-shifts" href="#view-shifts" data-view="shifts">Смены</a><a id="tab-overview" href="#view-overview" data-view="overview">Сводка</a><a id="tab-signals" href="#view-signals" data-view="signals">Динамика</a></div>
+        <div class="shots"><figure id="view-coverage" class="view">
+          <figcaption><div class="measure">10 месяцев</div><h3>Линия А выше среднего</h3><p>В ноябре на линии А в среднем 11,1 часа переработки на человека, по компании 5,5. Разрыв держится с февраля</p></figcaption>
+          <a href="../../assets/hr-case/coverage-ru.png" class="enlarge" data-zoom data-label="Участки" aria-label="Увеличить – Участки"><img width="1920" height="1584" fetchpriority="high" src="../../assets/hr-case/coverage-ru.png" alt="Тепловая карта переработок по 12 подразделениям. На линии А в ноябре 11,1 часа на человека при среднем 5,5"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Открыть целиком</span></span></a>
+        </figure><figure id="view-decision" class="view">
+          <figcaption><div class="measure">+720 ч</div><h3>Прирост переработок за год</h3><p>В ноябре сотрудники отработали сверхурочно 5 280 часов. Годом ранее было 4 560. Только производство добавило 1 320 часов. Где сократилась нагрузка?</p></figcaption>
+          <a href="../../assets/hr-case/decision-ru.png" class="enlarge" data-zoom data-label="Отделения" aria-label="Увеличить – Отделения"><img width="1920" height="1365" loading="lazy" decoding="async" src="../../assets/hr-case/decision-ru.png" alt="Водопад за ноябрь. Производство +1 320 часов, логистика −720, сервис +360, управление −240. Сопоставимы все 12 подразделений"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Открыть целиком</span></span></a>
+        </figure><figure id="view-shifts" class="view">
+          <figcaption><div class="measure">12 выходов</div><h3>Дефицит по позициям</h3><p>План на день – 240 выходов, факт – 232. На трёх линиях нужны 12 замен. На других позициях вышли четыре человека сверх плана</p></figcaption>
+          <a href="../../assets/hr-case/shifts-ru.png" class="enlarge" data-zoom data-label="Смены" aria-label="Увеличить – Смены"><img width="1920" height="1221" loading="lazy" decoding="async" src="../../assets/hr-case/shifts-ru.png" alt="Дефицит на трёх производственных линиях составил 5, 4 и 3 выхода. Покрытие потребности 95 процентов"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Открыть целиком</span></span></a>
+        </figure><figure id="view-overview" class="view">
+          <figcaption><div class="measure">5,5 ч</div><h3>Переработки на сотрудника</h3><p>В ноябре на производстве в среднем 9,5 часа переработки на человека, по компании 5,5. Так можно сравнить команды разного размера</p></figcaption>
+          <a href="../../assets/hr-case/overview-ru.png" class="enlarge" data-zoom data-label="Сводка" aria-label="Увеличить – Сводка"><img width="1920" height="1302" loading="lazy" decoding="async" src="../../assets/hr-case/overview-ru.png" alt="Сводка по численности, текучести, переработкам, отсутствиям и продажам. В штате 960 человек, работают 900"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Открыть целиком</span></span></a>
+        </figure><figure id="view-signals" class="view">
+          <figcaption><div class="measure">12 мес.</div><h3>Показатели в динамике</h3><p>В ноябре выросли и переработки, и доля потерянного времени. Проверяю, совпадают ли эти изменения в одних и тех же подразделениях</p></figcaption>
+          <a href="../../assets/hr-case/signals-ru.png" class="enlarge" data-zoom data-label="Динамика" aria-label="Увеличить – Динамика"><img width="1920" height="1449" loading="lazy" decoding="async" src="../../assets/hr-case/signals-ru.png" alt="Динамика пяти показателей за 12 месяцев. Цвет помогает найти месяцы, которые стоит проверить"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Открыть целиком</span></span></a>
+        </figure></div>
+      </div>
+    </div>
+  </section>
+  <section id="feedback" class="wrap article-section">
+    <div class="tag">Обратная связь на примере линии А</div>
+    <h2>Как проверить новый график</h2>
+    <p class="lede">Десять месяцев подряд на линии А переработок больше, чем в среднем по компании. Я бы начал с гипотезы о графике. Что, если пик заказов приходится на последний час смены?</p>
+    <div class="cycle">
+      <div><span class="by">На планёрке</span><h3>Найти разрыв</h3>
+        <p>Начальник линии и HR сверяют выпуск, график и явку по часам. Если пики повторяются на стыке смен, есть повод проверить расписание</p>
+        <a class="textlink" href="#view-shifts" data-open="shifts">Сверить явку</a></div>
+      <div><span class="by">На две недели</span><h3>Проверить гипотезу</h3>
+        <p>На одной линии сдвигаем начало смены. Через две недели сравниваем часы переработки на тысячу единиц продукции с двумя похожими неделями до пилота</p></div>
+      <div><span class="by">На следующем разборе</span><h3>Принять решение</h3>
+        <p>Если переработки на единицу снизились, план выполнен и нагрузка на соседних линиях стабильна, закрепляем график. Если дефицит остался, сравниваем стоимость найма и сверхурочных</p></div>
+    </div>
+    <p class="trial-note">Это пример двухнедельного пилота. После решения команда продолжает следить за теми же показателями каждую неделю</p>
+  </section>
+  <section id="work" class="wrap article-section">
+    <div class="spread">
+      <div><p class="tag">Факторный анализ</p><h2>Почему прибавилось 720 часов</h2></div>
+      <div class="text">
+        <p>Сравниваю ноябрь двух лет по одним и тем же 12 подразделениям. Производство и сервис вместе добавили 1 680 часов. Логистика и управление сократили переработки на 960 часов</p>
+        <p>Теперь проверяю, как изменилась нагрузка. Сколько человек работали сверхурочно и сколько дополнительных часов пришлось на каждого?</p>
+        <a class="textlink" href="#view-decision" data-open="decision">Посмотреть вклад отделений</a>
+      </div>
+    </div>
+    <div class="factor">
+       <div class="factor-head"><strong>Вклад каждого фактора</strong><span>Демо за ноябрь</span></div>
+       <div class="bar" aria-hidden="true"><div>+456</div><div>+264</div></div>
+       <div class="drivers">
+         <div><h3>Ещё 24 сотрудника</h3>
+         <p>Число сотрудников с переработками выросло с 240 до 264. При прежней нагрузке это 24 × 19 = 456 дополнительных часов</p></div>
+         <div><h3>Ещё час на человека</h3>
+         <p>Средняя нагрузка на сотрудника с переработками выросла с 19 до 20 часов. Для 264 человек это ещё 264 часа</p></div>
+       </div>
+       <details class="equation"><summary>Проверить расчёт</summary>
+          <div class="math"><div><span>Ноябрь 2023</span><strong>240 × 19 = 4 560 ч</strong></div><div><span>Ноябрь 2024</span><strong>264 × 20 = 5 280 ч</strong></div><div><span>Изменение</span><strong>456 + 264 = 720 ч</strong></div></div>
+          <p>Сначала меняю численность, затем часы на человека. Так я учитываю совместный эффект один раз</p>
+       </details>
+    </div>
+  </section>
+  <section id="screens" class="process"><div class="wrap article-section">
+    <div class="spread">
+      <div><p class="tag">Моя роль и задачи пользователей</p><h2>От макета до приёмки</h2></div>
+      <div class="text">
+       <p>Сначала разобрал, какие решения принимают три человека. Директор выбирает участок для разбора. Руководитель участка распределяет людей по сменам, чтобы выполнить план. HR ищет сотрудников нужной квалификации</p>
+       <p>В макете связал численность, рабочее время и расходы на персонал. С HR определил базу сравнения для каждого показателя. При приёмке сверил суммы в сводке и детализации за один период</p>
+      </div>
+    </div>
+    <figure class="prototype"><a href="../../assets/hr-case/mockup-ru.png" class="enlarge" data-zoom data-label="Макет дашборда" aria-label="Увеличить – Макет дашборда"><img width="1830" height="705" loading="lazy" decoding="async" src="../../assets/hr-case/mockup-ru.png" alt="Макет связывает штат, явку, потерянное время, переработки и бюджет оплаты труда. Открыта расшифровка переработок"><span class="lens"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Открыть целиком</span></span></a>
+      <figcaption>Исходный макет на демонстрационных данных. В блоке переработок видно, сколько сотрудников попадает в каждую группу по накопленным часам</figcaption>
+    </figure>
+    <div class="result"><p class="tag">Результат проекта</p><p>Заказчик принял первые наборы данных. Кадровая служба получила <strong>пять разделов отчётности</strong> и две рабочие книги для контроля сроков</p></div>
+    <a class="textlink related" href="../../cases/manufacturing-management-reporting/">Как устроена отчётность на производстве</a>
+  </div></section>
+  <section class="wrap article-section" id="ai">
+    <p class="tag">Разработка с ИИ</p>
+    <h2>Как я превращал замечания в тесты</h2>
+    <p class="lede">Я собирал обратную связь по макету и формулировал вопрос руководителя. Для каждого вопроса готовил контрольный пример с верным ответом. С помощью ИИ менял макет и повторял тесты после каждой правки</p>
+    <div class="qa-spot">
+      <div>
+        <p class="by">Пример проверки на демоданных</p>
+        <h3>По сводке разрыв в 8 выходов. Почему нужны 12 замен?</h3>
+        <p>Если сложить явку по всей компании, четыре дополнительных выхода в логистике сократят видимый разрыв с двенадцати до восьми. Начальнику линии важно знать, какие позиции остались открыты</p>
+        <a class="textlink" data-open="shifts" href="#view-shifts">Посмотреть экран «Смены»</a>
+      </div>
+      <div class="balance">
+         <div><span>План на день</span><strong>240</strong></div>
+         <div><span>Фактические выходы</span><strong>232</strong></div>
+         <div><span>Разница по компании</span><strong>8</strong></div>
+         <div><span>Сверх плана в логистике</span><strong>+4</strong></div>
+         <div><span>Нужно закрыть на линиях</span><strong>12</strong></div>
+         <p>Линия А – 5, линия Б – 4, линия В – 3</p>
+      </div>
+    </div>
+    <div class="audit">
+      <div><h3>Что я поручил ИИ</h3>
+        <p>Разделил проверки между агентами. Одни искали расхождения в формулах и фильтрах, другие проверяли, как меняется экран при выборе периода и подразделения</p></div>
+      <div><h3>Как принимал результат</h3>
+        <p>Сверял итог с ручным расчётом. Из 240 плановых выходов закрыты 228, покрытие составляет 95%. На тепловой карте отдельно проверял, можно ли отличить ноль часов от пропуска или частично загруженного месяца</p></div>
+    </div>
+  </section>
+  <section id="roles" class="wrap article-section">
+    <div class="tag">Chief of Staff. Пример для планёрки</div>
+    <h2>От сигнала к поручению</h2>
+    <p class="lede">В записке директору я бы указал, где сосредоточена нагрузка, кто проверит причину и когда команда вернётся с выводом</p>
+    <aside id="brief">
+     <div class="brief-label"><span>Записка директору</span><small>Учебный пример</small></div>
+     <div>
+      <h3>Начать с линии А</h3>
+      <p>В ноябре на линии А пришлось <strong>11,1 часа</strong> переработки на человека при среднем по компании <strong>5,5 часа</strong>. Линия выше среднего десять месяцев подряд</p>
+      <p>Предлагаю поручить начальнику участка и HR сверить выпуск, графики и фактическую явку по сменам за ноябрь. На следующей планёрке решим, достаточно ли изменить расписание или нужны дополнительные люди</p>
+     </div>
+    </aside>
+    <p class="source">В статье использованы макет проекта и снимки его экранов из отдельной копии Apache Superset. Все показатели, периоды и названия подразделений в примере вымышлены</p>
+  </section>
+  <footer class="contact"><div class="wrap">
+    <h2>Какой показатель вызывает споры у вашей команды?</h2>
+    <p>Пришлите один спорный показатель с планёрки на условных цифрах. Предложу, что проверить первым и как оценить результат решения</p>
+    <div class="actions"><a class="primary" data-event="cta_click" data-channel="telegram" data-placement="blog-article" href="https://t.me/kostya_younker?text=%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD%2C%20%D0%B4%D0%BE%D0%B1%D1%80%D1%8B%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%0A%0A%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20HR-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D1%83%20%D0%B4%D0%BB%D1%8F%20%D0%BD%D0%B0%D1%88%D0%B5%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D0%B8.%20%D0%9A%D0%B0%D0%BA%20%D0%BB%D1%83%D1%87%D1%88%D0%B5%20%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%83%20%D0%BD%D0%B0%D0%B4%20%D0%B4%D0%B0%D1%88%D0%B1%D0%BE%D1%80%D0%B4%D0%BE%D0%BC%3F%0Ahttps%3A%2F%2Fbabadzhanyan.github.io%2Fportfolio%2Fblog%2Fhr-analytics%2F">Обсудить в Telegram</a><a class="textlink" href="mailto:babadzhanyan.k.s@gmail.com?subject=HR-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B8%D0%B7%D0%B2%D0%BE%D0%B4%D1%81%D1%82%D0%B2%D0%B5&amp;body=%D0%9A%D0%BE%D0%BD%D1%81%D1%82%D0%B0%D0%BD%D1%82%D0%B8%D0%BD%2C%20%D0%B4%D0%BE%D0%B1%D1%80%D1%8B%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%21%0A%0A%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20HR-%D0%B0%D0%BD%D0%B0%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D1%83%20%D0%B4%D0%BB%D1%8F%20%D0%BD%D0%B0%D1%88%D0%B5%D0%B9%20%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D0%B8.%20%D0%9A%D0%B0%D0%BA%20%D0%BB%D1%83%D1%87%D1%88%D0%B5%20%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D1%83%20%D0%BD%D0%B0%D0%B4%20%D0%B4%D0%B0%D1%88%D0%B1%D0%BE%D1%80%D0%B4%D0%BE%D0%BC%3F%0Ahttps%3A%2F%2Fbabadzhanyan.github.io%2Fportfolio%2Fblog%2Fhr-analytics%2F">Написать на почту</a></div>
+    <div class="footlinks"><a href="../../index.html#services">Все проекты</a><a href="../../career/index.html">Опыт и резюме</a></div>
+  </div></footer>
+</article></main>
+<dialog id="lightbox" aria-label="Снимок дашборда"><div class="light-head"><strong id="caption"></strong><button type="button" id="magnify" aria-label="Изменить масштаб"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6 M7 10h6 M10 7v6"/></svg><span>Крупнее</span></button><button type="button" id="close" aria-label="Закрыть"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="light-image" tabindex="0"><img alt="" id="photo"></div></dialog>
+<script data-v="20261228.1">
+if(location.protocol==='https:') {
+  const current=document.currentScript.dataset.v;
+  fetch('../../version.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
+    if(d.assets && d.assets!==current && sessionStorage.getItem('v-reload')!==d.assets) {
+      sessionStorage.setItem('v-reload',d.assets);
+      location.reload();
+    }
+  }).catch(()=>{});
+}
+</script>
+</body></html>

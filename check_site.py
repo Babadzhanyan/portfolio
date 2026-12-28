@@ -21,7 +21,8 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).parent
 PAGES = ["index.html", "en/index.html", "career/index.html", "en/career/index.html",
-         "blog/index.html", "blog/proverka-prognoza-prodavtsa/index.html", "404.html"]
+         "blog/index.html", "blog/proverka-prognoza-prodavtsa/index.html", "404.html",
+         "blog/hr-analytics/index.html", "en/blog/hr-analytics/index.html"]
 FORBIDDEN = {"—": "длинное тире", "·": "средняя точка", "•": "маркер"}
 STREAMS = ("deals", "strategy", "transformation", "efficiency")
 INDUSTRIES = {"manufacturing", "consumer", "finance", "telecom", "transport",
@@ -710,7 +711,8 @@ def check_blog_contact(doc, page):
         note(f"Дефект {page}: кнопка блога требует одного события Telegram с меткой {placement}")
         return
     address = next(n.attrs["href"] for n in doc.elements if n.attrs.get("rel") == "canonical")
-    topic = "блога" if placement == "blog-index" else "прогноза продавца"
+    topic = {"blog/index.html": "блога", "blog/hr-analytics/index.html": "HR-аналитику",
+             "en/blog/hr-analytics/index.html": "HR reporting"}.get(page, "прогноза продавца")
     prefix = "https://t.me/kostya_younker?text="
     href = links[0].get("href", "")
     draft = unquote(href.removeprefix(prefix))
@@ -883,7 +885,7 @@ def check_search_pages():
             if section and not any(n.get("@id") == url + "#service" and
                                    n.get("provider", {}).get("@id") == base + "#person" for n in services_on_page):
                 note(f"Дефект {url}: требуется услуга с каноническим идентификатором и исполнителем")
-        if not section.startswith("blog/"):
+        if not section.startswith("blog/") or section == "blog/hr-analytics/":
             pair = {"ru": base + section, "en": base + "en/" + section, "x-default": base + section}
             if alternate != pair or mapped != pair:
                 note(f"Дефект {page.relative_to(ROOT)}: проверьте языковую пару страницы и карты сайта")
@@ -894,6 +896,7 @@ def check_search_pages():
         differing = sorted(str(page.relative_to(ROOT)) for page in actual_files ^ expected_files)
         note(f"Дефект каталога: состав страниц кейсов расходится с реестром {differing}")
     required = {base + lang + case_path(key) for key in CASE_IDS for lang in ("", "en/")} | set(resumes.values())
+    required.update(base + prefix + "blog/hr-analytics/" for prefix in ("", "en/"))
     if missing := sorted(required - listed):
         note(f"Дефект sitemap.xml: отсутствуют открытые кейсы или резюме {missing}")
     for prefix in ("", "en/"):
@@ -1026,7 +1029,7 @@ if "--self-check" in sys.argv:
         alternate = '<meta property="og:locale:alternate" content="ru_RU"/>'
         detects("дубль языка Open Graph", lambda markup: check_locales("en/index.html", Document(markup)),
                 en, alternate, alternate + '<meta content="ru_RU" property="og:locale:alternate"/>', "один og:locale:alternate")
-        for blog in ("blog/index.html", "blog/proverka-prognoza-prodavtsa/index.html"):
+        for blog in (p for p in PAGES if p.removeprefix("en/").startswith("blog/")):
             detects("событие блога", lambda markup: check_blog_contact(Document(markup), blog),
                     read(blog), 'data-event="cta_click"', '', "кнопка блога")
             detects("пустой диалог", lambda markup: check_blog_contact(Document(markup), blog),

@@ -7,6 +7,12 @@
   <language>ru</language>
   <atom:link href="https://babadzhanyan.github.io/portfolio/blog/rss.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>Изменить график смен или расширить штат?</title>
+    <link>https://babadzhanyan.github.io/portfolio/blog/hr-analytics/</link>
+    <guid isPermaLink="true">https://babadzhanyan.github.io/portfolio/blog/hr-analytics/</guid>
+    <description>Как я спроектировал HR-дашборд в Apache Superset и проверял расчёты с помощью ИИ. На учебном примере разбираю, как найти сигнал и проверить решение</description>
+  </item>
+  <item>
     <title>Как проверить прогноз продавца перед покупкой бизнеса</title>
     <link>https://babadzhanyan.github.io/portfolio/blog/proverka-prognoza-prodavtsa/</link>
     <guid isPermaLink="true">https://babadzhanyan.github.io/portfolio/blog/proverka-prognoza-prodavtsa/</guid>

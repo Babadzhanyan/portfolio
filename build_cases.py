@@ -133,6 +133,29 @@ def sample_for_case(case_id, lang, place):
     return sample_link(key, lang, prefix + ("../" if lang == "en" else ""), place, slug not in CASE_SHEETS)
 
 
+def hr_preview(key, lang, page=False, prefix=""):
+    if key != "case-rocket-data":
+        return ""
+    if page:
+        prefix = "../../"
+    assets = prefix + ("../" if lang == "en" else "") + "assets/hr-case/"
+    if lang == "en":
+        label = "HR dashboard in Apache Superset"
+        title = "Change the roster or hire more people?"
+        action = "Read the case study"
+    else:
+        label = "HR-дашборд в Apache Superset"
+        title = "Изменить график смен или расширить штат?"
+        action = "Читать разбор"
+    link = (f'<a class="work-sample hr-preview" href="{prefix}blog/hr-analytics/">'
+            f'<img alt="" loading="lazy" decoding="async" width="1920" height="1302" src="{assets}overview-{lang}.png">'
+            f'<span><small>{label}</small><strong>{title}</strong><b>{action}</b></span></a>')
+    if page:
+        return link
+    caption = "Further reading" if lang == "en" else "Подробнее о проекте"
+    return f'<div class="fact case-preview"><dt class="sr-only">{caption}</dt><dd>{link}</dd></div>'
+
+
 def sample_gallery(lang):
     en = lang == "en"
     base = "../" if en else ""
@@ -195,7 +218,8 @@ def link_catalogue(source, lang, career, base):
     captured = {}
 
     def add_link(match):
-        markup = EXHIBIT.sub('', PERMALINK.sub('', VISUAL_SLOT.sub('', re.sub(r'<div class="fact case-sample">.*?</dd></div>', '', match[0], flags=re.S))))
+        markup = re.sub(r'<div class="fact (?:case-sample|case-preview)">.*?</dd></div>', '', match[0], flags=re.S)
+        markup = EXHIBIT.sub('', PERMALINK.sub('', VISUAL_SLOT.sub('', markup)))
         data = card_content(markup)
         key = data['id']
         if key in captured:
@@ -220,8 +244,9 @@ def link_catalogue(source, lang, career, base):
             markup = PRIOR_VISUAL.sub('', markup, count=1)
             caption = 'Project exhibit' if lang == 'en' else 'Схема проекта'
             exhibit = f'<div class="fact fact--visual case-exhibit-slot"><dt class="sr-only">{caption}</dt><dd>{exhibit}</dd></div>'
+        preview = hr_preview(key, lang, prefix=prefix)
         return re.sub(r'(<div class="fact fact--result">.*?<dd>.*?)(</dd></div>)',
-                      lambda m: m[1] + link + m[2] + exhibit, markup, count=1, flags=re.S)
+                      lambda m: m[1] + link + m[2] + preview + exhibit, markup, count=1, flags=re.S)
 
     markup = CARDS.sub(add_link, RELATIONS.sub('', source))
     for key, data in captured.items():
@@ -450,7 +475,7 @@ def case_page(data, lang, base, services, author, shell, contacts):
             sections.append(f'<details class="case-materials"><summary>{labels[2]}</summary><ul>{"".join(listed)}</ul></details>')
     body = f'''<article class="case-study">
 <header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{contacts}</div></header>
-{project_links(data, lang, page=True)}
+{hr_preview(data['id'], lang, page=True)}{project_links(data, lang, page=True)}
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
 <div class="service-actions">{project_link(lang, name, url)}<a data-catalogue-return href="../../#{data['id']}">{labels[3]}</a>{coaching_link(lang, path.split('/')[1])}</div>
 </article>'''

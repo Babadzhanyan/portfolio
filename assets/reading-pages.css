@@ -19,7 +19,7 @@ body.design-system.editorial .blog-head .section-lead {
   margin-top: var(--space-related);
   font-size: var(--type-lead);
 }
-body.design-system.editorial .post-list { margin: var(--space-group) 0 0; }
+body.design-system.editorial .post-list { display: grid; gap: clamp(16px,2vw,24px); margin: var(--space-group) 0 0; }
 body.design-system.editorial .post-list .reading-feature {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr);

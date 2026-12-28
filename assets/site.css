@@ -1772,3 +1772,18 @@ body.refined [data-reveal].reading-arrived{animation:reading-arrival .48s ease-o
 @media print {
   .proof-visual .proof-org li:nth-child(2) { background: white; color: #124b38; }
 }
+
+/* The HR dashboard is landscape, unlike the portrait worksheets. */
+body a.work-sample.hr-preview {
+  grid-template-columns: min(43%, 22rem) minmax(0, 1fr);
+  gap: clamp(16px, 3vw, 32px);
+  margin-block: 24px;
+  padding: clamp(14px, 2vw, 20px);
+}
+body a.work-sample.hr-preview strong { text-wrap: balance; }
+body a.work-sample.hr-preview:focus-visible { outline: 3px solid #124b38; outline-offset: 3px; }
+#caseModal .case-preview { grid-column: 1 / -1; }
+body #caseModal .case-preview a.hr-preview { margin: 0; }
+@media (max-width: 38rem) {
+  body a.work-sample.hr-preview { grid-template-columns: minmax(0, 1fr); }
+}
