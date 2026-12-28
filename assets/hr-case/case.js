@@ -43,9 +43,12 @@
     e.preventDefault();activate(a.dataset.view);
   }));
   function jump(key){
-    const link=$('tab-'+key);
-    link.focus({preventScroll:true});
-    $('workspace').scrollIntoView({block:'start'});
+    const workspace=$('workspace'),panel=$('view-'+key);
+    // WebKit can apply its fragment scroll after the initial focus change.
+    const inset=panel.getBoundingClientRect().top-workspace.getBoundingClientRect().top;
+    panel.style.scrollMarginTop='calc(var(--mast) + '+inset+'px)';
+    $('tab-'+key).focus({preventScroll:true});
+    workspace.scrollIntoView({block:'start'});
   }
   all('[data-open]').forEach(a=>a.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
@@ -54,7 +57,7 @@
   const first=fromUrl();
   select(names.includes(first)?first:'coverage');
   document.documentElement.classList.add('interactive');
-  if(names.includes(first))window.addEventListener('load',()=>requestAnimationFrame(()=>jump(first)),{once:true});
+  if(names.includes(first))window.addEventListener('load',()=>document.fonts.ready.then(()=>{if(fromUrl()===first)jump(first)}),{once:true});
   window.addEventListener('hashchange',()=>{const k=fromUrl();if(names.includes(k)){select(k);jump(k)}});
   // Keep the section in view when switching languages, including after scrolling.
   const sections=all('article > section[id]').reverse();
@@ -65,7 +68,7 @@
     link.hash=keepView?tab.getAttribute('aria-controls'):section?.id||'';
   }));
   const box=$('lightbox'),photo=$('photo');
-  let revealBottom=false;
+  let focusY=0;
   function zoom(enabled,point) {
     box.classList.toggle('zoomed',enabled);
     $('magnify').setAttribute('aria-pressed',String(enabled));
@@ -74,7 +77,7 @@
     if(enabled&&point){
       scroller.scrollTo(point.x*photo.width-scroller.clientWidth/2,point.y*photo.height-scroller.clientHeight/2);
     }else{
-      scroller.scrollTo(0,enabled&&revealBottom?photo.height:0);
+      scroller.scrollTo(0,enabled?focusY*(photo.height-scroller.clientHeight):0);
     }
   }
   if (typeof box.showModal==='function') {
@@ -82,7 +85,9 @@
       if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
       e.preventDefault();
       const img=a.querySelector('img');
-      revealBottom=!!a.closest('#view-coverage,#view-decision,#view-signals');
+      const pos=getComputedStyle(img).objectPosition.split(' ')[1];
+      focusY=pos?.endsWith('%')?parseFloat(pos)/100:0;
+      if(a.closest('#view-shifts,.prototype'))focusY=0;
       photo.src=img.src;
       box.style.setProperty('--ratio',img.width && img.height ? img.getAttribute('width')/img.getAttribute('height') : 1.5);
       photo.alt=a.querySelector('img').alt;

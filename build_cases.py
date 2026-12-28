@@ -148,7 +148,7 @@ def hr_preview(key, lang, page=False, prefix=""):
         title = "Изменить график смен или расширить штат?"
         action = "Читать разбор"
     link = (f'<a class="work-sample hr-preview" href="{prefix}blog/hr-analytics/">'
-            f'<img alt="" loading="lazy" decoding="async" width="1920" height="1302" src="{assets}overview-{lang}.png">'
+            f'<img alt="" loading="lazy" decoding="async" width="1920" height="1470" src="{assets}overview-{lang}.png">'
             f'<span><small>{label}</small><strong>{title}</strong><b>{action}</b></span></a>')
     if page:
         return link
