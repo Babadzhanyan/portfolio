@@ -54,8 +54,16 @@
   const first=fromUrl();
   select(names.includes(first)?first:'coverage');
   document.documentElement.classList.add('interactive');
-  if(names.includes(first))window.addEventListener('load',()=>jump(first),{once:true});
+  if(names.includes(first))window.addEventListener('load',()=>requestAnimationFrame(()=>jump(first)),{once:true});
   window.addEventListener('hashchange',()=>{const k=fromUrl();if(names.includes(k)){select(k);jump(k)}});
+  // Keep the section in view when switching languages, including after scrolling.
+  const sections=all('article > section[id]').reverse();
+  all('.langs a').forEach(link=>link.addEventListener('click',()=>{
+    const section=scrollY>0 && sections.find(el=>el.getBoundingClientRect().top<=Math.max(80,innerHeight/4));
+    const tab=group.querySelector('[aria-selected="true"]');
+    const keepView=section?.id==='demo' || (!section && tab.dataset.view!=='coverage');
+    link.hash=keepView?tab.getAttribute('aria-controls'):section?.id||'';
+  }));
   const box=$('lightbox'),photo=$('photo');
   let revealBottom=false;
   function zoom(enabled,point) {

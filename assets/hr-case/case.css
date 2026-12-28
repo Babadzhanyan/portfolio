@@ -5,7 +5,8 @@
 @font-face{font-family:Book;src:url("../../fonts/SourceSerif4-cyrillic-500.woff2") format("woff2");font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045f,U+0490-0491,U+04b0-04b1,U+2116}
 :root{--ink:#15221e;--black:#121815;--green:#124b38;--dark:#0b3729;--gray:#526059;--sage:#edf4ef;--fern:#dce9e1;--warm:#8a491a;--sand:#fbf0df;--paper:#f9faf7;--white:#fff;--serif:Book,Georgia,serif;--sans:Source,"Helvetica Neue",Arial,sans-serif;--outer:clamp(18px,5vw,84px);--gap:clamp(30px,5vw,76px);--section:clamp(60px,7vw,104px);--soft:0 12px 48px -16px #11342822,0 1px 5px #11342809}
 *,*::after,*::before{box-sizing:border-box}
-html{background:var(--white);text-size-adjust:100%;-webkit-text-size-adjust:100%;scroll-padding-top:60px}
+html{background:var(--white);text-size-adjust:100%;-webkit-text-size-adjust:100%;--mast:60px}
+main :is([id],a,summary){scroll-margin-top:var(--mast)}
 body{margin:0;color:var(--ink);font:400 18px/1.48 var(--sans);-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums tabular-nums}
 a,button,input,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 a{text-decoration:none}
@@ -58,7 +59,7 @@ img{height:auto}
 .primary{background:var(--green);color:white;border-radius:8px;padding:14px 21px}
 .primary{min-height:52px;font-size:18px}
 .primary:hover{background:#0b3729}
-#workspace{position:relative;padding:clamp(24px,3vw,44px);border-radius:18px;color:white;background:linear-gradient(112deg,#0e422f,#0a322a 88%);scroll-margin-top:0}
+#workspace{position:relative;padding:clamp(24px,3vw,44px);border-radius:18px;color:white;background:linear-gradient(112deg,#0e422f,#0a322a 88%)}
 .gallery-top,.selectors,.factor-head,.light-head{display:flex;align-items:center;justify-content:space-between}
 .gallery-top{gap:15px;flex-wrap:wrap}
 .gallery-top h2{color:white;font-family:var(--sans);font-weight:600;font-size:clamp(23px,2.1vw,30px);letter-spacing:-.018em}
@@ -270,7 +271,7 @@ body:has(dialog[open]){overflow:hidden}
  .light-head{padding:6px 8px 6px 14px;font-size:17px;gap:6px}
 }
 @media(max-width:520px){
- html{scroll-padding-top:55px}
+ html{--mast:55px}
   .mast nav{gap:8px}
   .author{font-size:16px;gap:8px}
   .author svg{width:26px;height:26px}
