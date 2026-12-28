@@ -59,13 +59,28 @@
   document.documentElement.classList.add('interactive');
   if(names.includes(first))window.addEventListener('load',()=>document.fonts.ready.then(()=>{if(fromUrl()===first)jump(first)}),{once:true});
   window.addEventListener('hashchange',()=>{const k=fromUrl();if(names.includes(k)){select(k);jump(k)}});
-  // Keep the section in view when switching languages, including after scrolling.
-  const sections=all('article > section[id]').reverse();
+  // A different pilot assumption reverses the recommendation. Carry it across languages.
+  const transfer=$('transfer');
+  if(new URLSearchParams(location.search).get('pilot')==='transfer')transfer.checked=true;
+  function withPilot(href){
+    const url=new URL(href);
+    if(transfer.checked)url.searchParams.set('pilot','transfer');
+    else url.searchParams.delete('pilot');
+    return url;
+  }
+  if(location.protocol!=='file:')$('scenarios').addEventListener('change',()=>{
+    const url=withPilot(location.href);
+    url.hash='scenarios';
+    history.replaceState(null,'',url);
+  });
+  const sections=all('article > section[id],#pilot,#scenarios').reverse();
   all('.langs a').forEach(link=>link.addEventListener('click',()=>{
     const section=scrollY>0 && sections.find(el=>el.getBoundingClientRect().top<=Math.max(80,innerHeight/4));
     const tab=group.querySelector('[aria-selected="true"]');
     const keepView=section?.id==='demo' || (!section && tab.dataset.view!=='coverage');
-    link.hash=keepView?tab.getAttribute('aria-controls'):section?.id||'';
+    const url=withPilot(link.href);
+    url.hash=keepView?tab.getAttribute('aria-controls'):section?.id||'';
+    link.href=url.href;
   }));
   const box=$('lightbox'),photo=$('photo');
   let focusY=0;
