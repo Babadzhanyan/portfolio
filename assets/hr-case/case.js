@@ -1,6 +1,10 @@
 /* Keep every view readable as a static figure when scripts are unavailable. */
 (() => {
   'use strict';
+  if(new URLSearchParams(location.search).has('dashboard') && typeof openWorkforce==='function' && typeof workforceModel==='function'){
+    openWorkforce();
+    return;
+  }
   const $ = id => document.getElementById(id);
   const all = selector => [...document.querySelectorAll(selector)];
   const en = document.documentElement.lang === 'en';
@@ -57,7 +61,6 @@
   const first=fromUrl();
   select(names.includes(first)?first:'coverage');
   document.documentElement.classList.add('interactive');
-  if(names.includes(first))window.addEventListener('load',()=>document.fonts.ready.then(()=>{if(fromUrl()===first)jump(first)}),{once:true});
   window.addEventListener('hashchange',()=>{const k=fromUrl();if(names.includes(k)){select(k);jump(k)}});
   // A different pilot assumption reverses the recommendation. Carry it across languages.
   const transfer=$('transfer');
@@ -68,6 +71,52 @@
     else url.searchParams.delete('pilot');
     return url;
   }
+  // Keep the link at the same viewport offset even when translated rows change height.
+  const entries=new Map(all('figure [data-dashboard]').map(link=>[link.closest('figure').id,link]));
+  for(const [id,link] of entries){
+    link.dataset.entry=link.href;
+    link.addEventListener('click',e=>{
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      const visit={id,top:link.getBoundingClientRect().top,transfer:transfer.checked};
+      history.replaceState({hrReturn:visit},'');
+      try{sessionStorage.setItem('hr:return',JSON.stringify(visit))}catch(_){/* Back still has history.state. */}
+      link.href=withPilot(link.href).href;
+    });
+  }
+  window.addEventListener('pageshow',async e=>{
+    let visit=history.state?.hrReturn;
+    try{
+      const pending=JSON.parse(sessionStorage.getItem('hr:return'));
+      if(pending && location.hash==='#'+pending.id)visit=pending;
+      sessionStorage.removeItem('hr:return');
+    }catch(_){/* Keep direct links usable in private browsing. */}
+    const link=entries.get(visit?.id);
+    if(!link || !Number.isFinite(visit.top)){
+      if(!e.persisted && names.includes(first) && fromUrl()===first){
+        await document.fonts.ready;
+        jump(first);
+      }
+      return;
+    }
+    const key=visit.id.slice(5);
+    if(names.includes(key))select(key);
+    $(visit.transfer?'transfer':'steady').checked=true;
+    history.replaceState(null,'');
+    const url=withPilot(link.dataset.entry);
+    try{
+      const saved=new URLSearchParams(sessionStorage.getItem('hr:filters:'+visit.id)||'');
+      for(const [k,v] of saved)if(!['dashboard','lang','from','pilot'].includes(k))url.searchParams.set(k,v);
+    }catch(_){/* The original link still opens the correct section. */}
+    link.href=url.href;
+    await document.fonts.ready;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      // The entrance animation moves the card by four pixels during layout.
+      $(visit.id).getAnimations().forEach(animation=>animation.finish());
+      link.focus({preventScroll:true});
+      const top=Math.max(document.querySelector('.mast').offsetHeight,Math.min(visit.top,innerHeight-link.offsetHeight));
+      window.scrollBy({top:link.getBoundingClientRect().top-top,behavior:'instant'});
+    }));
+  });
   if(location.protocol!=='file:')$('scenarios').addEventListener('change',()=>{
     const url=withPilot(location.href);
     url.hash='scenarios';

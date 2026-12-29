@@ -380,10 +380,18 @@
   // Use only known public topics. The query string never supplies free text for a draft.
   const topics = document.getElementById("coaching-topics");
   const projectTarget = document.getElementById("project");
+  const serviceLanguage = document.querySelector(".service-lang a");
+  if (serviceLanguage && document.getElementById("portfolio-contact")) {
+    const syncSection = () => {
+      serviceLanguage.hash = ["#contact", "#portfolio-contact"].includes(location.hash) ? location.hash : "";
+    };
+    syncSection();
+    window.addEventListener("hashchange", syncSection);
+  }
   if (topics || projectTarget) {
     const en = root.lang === "en";
     const canonical = document.querySelector('link[rel="canonical"]').href;
-    const other = document.querySelector(".service-lang a");
+    const other = serviceLanguage;
     const params = new URLSearchParams(location.search);
     const exercises = {
       pharmacy: ["Рентабельность аптечной сети", "Pharmacy chain profitability"],
@@ -499,21 +507,30 @@
     const catalogueURL = new URL("../../", location.href);
     const referrer = new URL(document.referrer);
     const fallback = new URL(articleBack.href);
-    if (referrer.origin === location.origin && referrer.pathname === catalogueURL.pathname &&
+    const translated = referrer.pathname === serviceLanguage?.pathname;
+    const fromCatalogue = referrer.pathname.replace(/index\.html$/, "") === catalogueURL.pathname;
+    if (referrer.origin === location.origin && (fromCatalogue || translated) &&
         fallback.origin === location.origin && fallback.pathname === catalogueURL.pathname &&
         /^#case-[a-z0-9-]+$/.test(fallback.hash)) {
       try {
         const visit = history.state?.catalogueVisit || JSON.parse(sessionStorage.getItem(visitKey));
-        if (visit?.article === location.pathname && visit.id === fallback.hash.slice(1)) {
+        if (visit?.article === location.pathname && visit.id === fallback.hash.slice(1) &&
+            (!translated || visit.from === referrer.pathname)) {
+          const selection = translated ? new URLSearchParams(visit.filters) : referrer.searchParams;
           const allowed = {
             areas: ["strategy", "transformation", "efficiency", "deals"],
             industries: ["manufacturing", "consumer", "finance", "telecom", "transport", "realestate", "media", "technology", "public", "professional"]
           };
           for (const [key, values] of Object.entries(allowed)) {
-            const chosen = (referrer.searchParams.get(key) || "").split(",").filter(value => values.includes(value));
+            const chosen = (selection.get(key) || "").split(",").filter(value => values.includes(value));
             if (chosen.length) catalogueURL.searchParams.set(key, chosen.join(","));
           }
-          if (referrer.searchParams.get("all") === "1") catalogueURL.searchParams.set("all", "1");
+          if (selection.get("all") === "1") catalogueURL.searchParams.set("all", "1");
+          // Pass the validated filters and card offset only to this case's translation.
+          serviceLanguage?.addEventListener("click", () => {
+            const next = { ...visit, from: location.pathname, article: serviceLanguage.pathname, filters: catalogueURL.search };
+            try { sessionStorage.setItem(visitKey, JSON.stringify(next)); } catch (_) { /* Keep the canonical fallback. */ }
+          });
           catalogueURL.hash = "services";
           history.replaceState({ catalogueVisit: visit }, "");
           articleBack.addEventListener("click", () => {
@@ -685,7 +702,11 @@
     if (url.href !== location.href) history[mode + "State"](null, "", url);
   };
 
-  const finalChannels = [...document.querySelectorAll('.home-reading-contact-link[data-placement="final"]')];
+  const finalChannels = [...document.querySelectorAll(careerPage
+    ? '#contact [data-placement="career_contact"]:is([data-channel="email"],[data-channel="telegram"])'
+    : '.home-reading-contact-link[data-placement="final"]')];
+  if (careerPage) contact?.querySelector(".contact-lead")?.insertAdjacentHTML("afterend",
+    `<div class="contact-topic" hidden><strong></strong><button type="button">${english ? "Clear case" : "Убрать кейс"}</button></div>`);
   const initialDrafts = finalChannels.map(link => link.href);
   const contactTopic = contact?.querySelector(".contact-topic");
   let contactSelection = "";
@@ -699,8 +720,10 @@
     finalChannels.forEach((link, i) => {
       const initial = new URL(initialDrafts[i]);
       if (!topic) { link.href = initial.href; return; }
-      const message = initial.searchParams.get(link.dataset.channel === "email" ? "body" : "text");
-      setEnquiry(link, topic, message + "\n\n" + topic + "\n" + url);
+      const message = initial.searchParams.get(link.dataset.channel === "email" ? "body" : "text") ||
+        contact.querySelector("h2").textContent.trim();
+      const subject = initial.searchParams.get("subject");
+      setEnquiry(link, careerPage && subject ? subject + " – " + topic : topic, message + "\n\n" + topic + "\n" + url);
     });
   }
 
@@ -857,16 +880,23 @@
     }
     if (doScroll) catalogue?.scrollIntoView({ behavior: "instant", block: "start" });
   };
+  const casePrefix = careerPage ? "../cases/" : "cases/";
+  const caseLink = card => card.querySelector(`a[href^="${casePrefix}"]`);
+  function selectEnquiry(card) {
+    const link = caseLink(card);
+    const slug = link?.getAttribute("href").slice(casePrefix.length).match(/^([a-z0-9-]+)\/$/)?.[1];
+    if (!slug) return;
+    const name = (programmeSummaries.get(card) || card).querySelector(".case-title").textContent.trim().replace(/\s+/g, " ");
+    const base = document.querySelector('link[rel="canonical"]').href;
+    setContactTopic(name, new URL(link.getAttribute("href"), base).href, slug);
+  }
   readFilters();
   if (finalChannels.length && location.hash === "#contact") {
     // Match the translated card by its public path. Never put query text into a message.
     const slug = new URLSearchParams(location.search).get("case");
     if (slug) {
-      const match = studies.find(card => card.querySelector('a[href^="cases/"]')?.getAttribute("href") === "cases/" + slug + "/");
-      if (match) {
-        const name = (programmeSummaries.get(match) || match).querySelector(".case-title").textContent.trim();
-        setContactTopic(name, match.querySelector('a[href^="cases/"]').href, slug);
-      }
+      const match = studies.find(card => caseLink(card)?.getAttribute("href") === casePrefix + slug + "/");
+      if (match) selectEnquiry(match);
       const clean = new URL(location.href);
       clean.searchParams.delete("case");
       history.replaceState(history.state, "", clean);
@@ -876,7 +906,7 @@
 
   const restoreCatalogue = () => {
     const visit = history.state?.catalogueReturn;
-    const card = visit && studies.find(item => item.id === visit.id);
+    const card = visit && studies.find(item => item.id === (visit.opener || visit.id));
     if (!card || projectOf(card).hidden) return false;
     const summary = projectOf(card).querySelector("summary");
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1088,14 +1118,15 @@
       }
       if (!results) return;
       const article = new URL(link.href);
-      const expected = current.querySelector('a[href^="cases/"]');
+      // A project example may belong to another case. Return to the card that opened it.
+      const target = article.hash === "#project" ? studies.find(card => caseLink(card)?.pathname === article.pathname) : current;
       if (article.origin !== location.origin || !/^cases\/[a-z0-9-]+\/(?:#project)?$/.test(link.getAttribute("href")) ||
-          expected?.pathname !== article.pathname) return;
+          !target || caseLink(target)?.pathname !== article.pathname) return;
       const anchor = projectOf(current).querySelector("summary");
       const top = anchor === opener ? openerY : null;
       history.replaceState({ ...history.state, innerTop: inner.scrollTop }, "");
       try {
-        sessionStorage.setItem(visitKey, JSON.stringify({ id: current.id, article: article.pathname, top, width: innerWidth }));
+        sessionStorage.setItem(visitKey, JSON.stringify({ id: target.id, opener: current.id, article: article.pathname, top, width: innerWidth }));
       } catch (_) { /* Direct links also work in private sessions. */ }
     });
 
@@ -1192,6 +1223,7 @@
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (!contact) return;
       event.preventDefault();
+      if (careerPage && current) selectEnquiry(current);
       closeCase(true);
       location.hash = "contact";
       const contactHeading = contact.querySelector("h2");

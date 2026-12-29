@@ -132,29 +132,29 @@ MENTORING = {
         "materials": {
             "atlas": "My case interview atlas",
             "scope": "14 types of problems across 18 industries",
-            "open": "View pharmacy case in Russian",
+            "open": "View the pharmacy case",
             "heading": "How can a pharmacy chain restore profits?",
             "original": "Open full-size page",
             "close": "Close",
             "pages": [
                 [
                     "Brief",
-                    "Annual profit at a chain of 400 pharmacies fell from RUB 1.9 billion to RUB 1 billion. The board wants to bring it back to RUB 1.8 billion"
+                    "Annual operating profit across 400 pharmacies fell from RUB 1.9bn to RUB 1bn. How can the chain reach RUB 1.8bn by the end of 2028?"
                 ],
                 [
                     "Structure",
-                    "First identify what drove the decline. Then compare growth options by impact, investment and payback period"
+                    "Identify why profit fell. Compare five options against a RUB 3bn budget and a three-year payback limit for each initiative"
                 ],
                 [
                     "Analysis",
-                    "Lower gross margin explains 80% of the drop in operating profit, RUB 720 million out of RUB 900 million. Of the 400 pharmacies, 120 posted a combined loss of RUB 150 million"
+                    "Lower gross margin explains 80% of the decline, or RUB 720m out of RUB 900m. Separately, 120 pharmacies lost RUB 150m in the latest year"
                 ],
                 [
                     "Answer",
-                    "In this practice case, the proposed plan would add RUB 850 million in annual profit for an investment of RUB 1.1 billion"
+                    "Investing RUB 1.1bn could lift annual operating profit to RUB 1.85bn. If nearby stores retain just 15% of affected sales, profit falls short of target by RUB 110m"
                 ]
             ],
-            "label": "Practice case in Russian",
+            "label": "Practice case",
             "practice": "Consulting and teaching experience",
             "projects": "Defending a recommendation",
             "project": "We use examples from deals I’ve worked on and software teams I lead to explain what a decision is worth and when the investment will pay off",
@@ -195,10 +195,11 @@ def coaching_materials(lang, text):
                 f'aria-hidden="true"><path d="M4 4l12 12M4 16L16 4" fill="none" stroke="currentColor" '
                 f'stroke-width="2" stroke-linecap="round"/></svg></button></form></header>{content}</dialog>')
 
+    atlas_root = root + ("en/" if lang == "en" else "")
     pages = []
     for key, (title, finding) in zip(("brief", "structure", "margin", "decision"), text["pages"], strict=True):
-        pages.append(f'<button type="button" data-page="{root}atlas-{key}.png" data-finding="{escape(finding)}">{escape(title)}</button>')
-    sample = root + "atlas-margin.png"
+        pages.append(f'<button type="button" data-page="{atlas_root}atlas-{key}.png" data-finding="{escape(finding)}">{escape(title)}</button>')
+    sample = atlas_root + ("atlas-brief.png" if lang == "en" else "atlas-margin.png")
     preview = (f'<a id="pharmacy" class="atlas-preview" href="{sample}" data-mentor="case-atlas" aria-haspopup="dialog">'
                f'<strong>{text["atlas"]}</strong><span>{text["scope"]}</span>'
                f'<img src="{sample}" alt="" width="1680" height="1189" fetchpriority="high" decoding="sync">'

@@ -773,8 +773,11 @@ def check_enquiry_links(doc, url, *, coaching=False):
                     {"yakov.svg", "mts.svg", "experts.svg", "crafting-cases.png"} for n in region.descendants())):
                 note(f"Дефект {url}: уберите данные о датах, формате и документах об обучении")
         sheets = [n.attrs["data-page"] for n in doc.elements if "data-page" in n.attrs]
-        if [Path(p).name for p in sheets] != [f"atlas-{k}.png" for k in ("brief", "structure", "margin", "decision")] or any(
-                not (ROOT / "img" / Path(p).name).is_file() for p in sheets):
+        english = any(n.tag == "html" and n.attrs.get("lang") == "en" for n in doc.elements)
+        prefix = "../../../img/en/" if english else "../../img/"
+        directory = ROOT / ("img/en" if english else "img")
+        if sheets != [f"{prefix}atlas-{k}.png" for k in ("brief", "structure", "margin", "decision")] or any(
+                not (directory / Path(p).name).is_file() for p in sheets):
             note(f"Дефект {url}: для атласа нужны четыре учебных листа")
         body = parse_qs(urlsplit(mail[0]["href"]).query).get("body", []) if mail else []
         if len(body) != 1 or "\n\n" not in body[0].replace("\r\n", "\n") or "?" not in body[0]:
@@ -1033,6 +1036,8 @@ if "--self-check" in sys.argv:
         detects("документ на месте знака школы", coach_check, coach, "logos/experts.svg", "sample.jpg", "документах об обучении")
         detects("публичная запись о направлении", coach_check, coach, 'id="training"', 'id="other"', "направления в окне")
         detects("потеря листа атласа", coach_check, coach, 'data-page="', 'data-missing="', "четыре учебных листа")
+        detects("русский лист в английском атласе", coach_check, coach, 'data-page="../../../img/en/atlas-brief.png"',
+                'data-page="../../../img/atlas-brief.png"', "четыре учебных листа")
         detects("потеря темы занятия", margin_check, special, 'data-placement="case-mentoring" href="../../services/mentoring/?case=', 'data-placement="case-mentoring" href="../../services/mentoring/?other=', "к занятию")
         detects("пустое письмо", coach_check, coach, "&amp;body=", "&amp;other=", "черновик письма")
         detects("потеря списка тем", coach_check, coach, 'id="coaching-topics"', 'id="other"', "темы занятий")
