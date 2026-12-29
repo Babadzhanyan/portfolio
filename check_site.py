@@ -298,6 +298,18 @@ def check_dialog(page, doc):
 def check_home(page, html):
     doc = Document(html)
     check_section_headings(page, doc)
+    channels = [a.attrs for a in doc.elements if a.attrs.get("data-draft") == "consultation"]
+    if sorted(a.get("data-channel", "") for a in channels) != ["email", "telegram"]:
+        note(f"Дефект {page}: нужны два канала в окне проекта")
+    final = [a.attrs for a in doc.elements if a.attrs.get("data-placement") == "final"]
+    if sorted(a.get("data-channel", "") for a in final) != ["email", "telegram", "whatsapp"]:
+        note(f"Дефект {page}: проверьте три контакта")
+    for a in final:
+        query = parse_qs(urlsplit(a["href"]).query)
+        mail = a["data-channel"] == "email"
+        body = query.get("body" if mail else "text", [""])[0].replace("\r", "")
+        if "\n\n" not in body or (mail and not query.get("subject")):
+            note(f"Дефект {page}: нужен черновик обращения")
     mentor = [a.attrs for a in doc.elements if a.tag == "a" and a.attrs.get("id") == "mentoring"]
     if (len(mentor) != 1 or mentor[0].get("href") != "services/mentoring/"
             or mentor[0].get("data-event") != "service_open" or "data-channel" in mentor[0]
@@ -1063,6 +1075,8 @@ if "--self-check" in sys.argv:
             check_portfolio_metric("en", {"metric": metric, "caption": value}, fig)
         detects("отнесение портфеля к одному клиенту", proof, caption, caption, "value for one client", "ко всей независимой практике")
         home = lambda source: check_home("index.html", source)
+        detects("каналы проекта", home, ru, 'data-draft="consultation" data-channel="email"', 'data-draft="other"', "два канала")
+        detects("черновик контакта", home, ru, 'data-placement="final" href="https://t.me/kostya_younker?text=', 'data-placement="final" href="https://t.me/kostya_younker?other=', "черновик обращения")
         detects("переход к занятию", home, ru, 'id="mentoring"', 'id="other"', "кнопка менторства")
         career = lambda source: check_career("career/index.html", source)
         career_html = read("career/index.html")

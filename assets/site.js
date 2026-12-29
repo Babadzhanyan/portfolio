@@ -370,6 +370,13 @@
     }
   }
 
+  // Rebuild every link from the recipient only. Switching cases must replace the old draft.
+  function setEnquiry(link, subject, message, recipient = link.href) {
+    const email = link.dataset.channel === "email";
+    const body = encodeURIComponent(email ? message.replace(/\r?\n/g, "\r\n") : message);
+    link.href = recipient.split("?")[0] + (email ? "?subject=" + encodeURIComponent(subject) + "&body=" : "?text=") + body;
+  }
+
   // Use only known public topics. The query string never supplies free text for a draft.
   const topics = document.getElementById("coaching-topics");
   const projectTarget = document.getElementById("project");
@@ -413,17 +420,21 @@
       const projectCopy = en
         ? "Hi Konstantin,\n\nI’d like to discuss a similar project. What information would help you assess the scope?"
         : "Константин, добрый день!\n\nХочу обсудить похожий проект. Какие данные подготовить для оценки объёма работ?";
+      const projectLink = document.querySelector('a[href="#project-options"]');
+      const coaching = document.querySelector(".case-coaching");
+      const caseLesson = coaching?.href;
       function setDrafts() {
         const useExample = !projectTarget || location.hash === "#project";
         other.hash = ["#contact", "#project", "#project-options"].includes(location.hash) ? location.hash : "";
+        if (projectLink) projectLink.setAttribute("href", useExample ? "#project" : "#project-options");
+        if (coaching) coaching.href = useExample ? caseLesson + "&sheet=1#contact" : caseLesson;
         channels.forEach((link, index) => {
           const href = original[index];
           if (!useExample) { link.href = href; return; }
           const email = link.dataset.channel === "email";
           const message = project ? projectCopy : new URL(href).searchParams.get(email ? "body" : "text");
           const draft = message + "\n\n" + subject + "\n" + source;
-          const body = encodeURIComponent(email ? draft.replace(/\r?\n/g, "\r\n") : draft);
-          link.href = href.split("?")[0] + (email ? "?subject=" + encodeURIComponent(subject) + "&body=" : "?text=") + body;
+          setEnquiry(link, subject, draft, href);
         });
       }
       if (projectTarget) {
@@ -457,6 +468,7 @@
   const projectOf = card => card.dataset.parentCase ? document.getElementById(card.dataset.parentCase) : card;
   const members = new Map(cases.map(card => [card, [card]]));
   studies.filter(card => card.dataset.parentCase).forEach(card => members.get(projectOf(card)).push(card));
+  let enquiryCase = "";
   // Язык сохраняет фильтры и адрес текущего раздела
   if (cases.length) document.querySelectorAll(".lang-toggle a[hreflang], a[data-language-switch]").forEach(link => {
     const destination = link.getAttribute("href");
@@ -467,6 +479,7 @@
         if (current.searchParams.has(key)) target.searchParams.set(key, current.searchParams.get(key));
       });
       target.hash = current.hash;
+      if (target.hash === "#contact" && enquiryCase) target.searchParams.set("case", enquiryCase);
       link.href = target.href;
     };
     ["pointerdown", "click", "auxclick", "contextmenu"].forEach(event => link.addEventListener(event, syncLanguageTarget));
@@ -672,6 +685,25 @@
     if (url.href !== location.href) history[mode + "State"](null, "", url);
   };
 
+  const finalChannels = [...document.querySelectorAll('.home-reading-contact-link[data-placement="final"]')];
+  const initialDrafts = finalChannels.map(link => link.href);
+  const contactTopic = contact?.querySelector(".contact-topic");
+  let contactSelection = "";
+  contactTopic?.querySelector("button").addEventListener("click", () => setContactTopic(""));
+  function setContactTopic(topic, url, slug = "") {
+    enquiryCase = slug;
+    if (contactTopic) {
+      contactTopic.hidden = !topic;
+      contactTopic.querySelector("strong").textContent = topic;
+    }
+    finalChannels.forEach((link, i) => {
+      const initial = new URL(initialDrafts[i]);
+      if (!topic) { link.href = initial.href; return; }
+      const message = initial.searchParams.get(link.dataset.channel === "email" ? "body" : "text");
+      setEnquiry(link, topic, message + "\n\n" + topic + "\n" + url);
+    });
+  }
+
   const applyFilters = (mode = null, preserveHash = false) => {
     const chosen = selectedAreas.size > 0 || selectedIndustries.size > 0;
     const featured = Boolean(results) && !chosen && !allProjects;
@@ -733,6 +765,17 @@
     }
     const names = industryInputs.filter(input => input.checked).map(input => input.closest("label").querySelector("span").textContent);
     if (industryToggle) industryToggle.title = names.join(", ");
+    if (finalChannels.length) {
+      const areas = streamTabs.filter(tab => selectedAreas.has(tab.dataset.stream))
+        .map(tab => tab.querySelector(".stream-tab-name").textContent.trim());
+      const source = new URL(document.querySelector('link[rel="canonical"]').href);
+      if (areas.length) source.searchParams.set("areas", [...selectedAreas].join(","));
+      if (names.length) source.searchParams.set("industries", [...selectedIndustries].join(","));
+      if (source.search !== contactSelection) {
+        contactSelection = source.search;
+        setContactTopic([...areas, ...names].join(", "), source.href + "#services");
+      }
+    }
     if (count) {
       if (featured) count.textContent = english ? "Featured work" : "Избранные проекты";
       else if (names.length) count.textContent = names[0] + (names.length > 1 ? " +" + (names.length - 1) : "") + "\u00a0(" + total + ")";
@@ -815,6 +858,20 @@
     if (doScroll) catalogue?.scrollIntoView({ behavior: "instant", block: "start" });
   };
   readFilters();
+  if (finalChannels.length && location.hash === "#contact") {
+    // Match the translated card by its public path. Never put query text into a message.
+    const slug = new URLSearchParams(location.search).get("case");
+    if (slug) {
+      const match = studies.find(card => card.querySelector('a[href^="cases/"]')?.getAttribute("href") === "cases/" + slug + "/");
+      if (match) {
+        const name = (programmeSummaries.get(match) || match).querySelector(".case-title").textContent.trim();
+        setContactTopic(name, match.querySelector('a[href^="cases/"]').href, slug);
+      }
+      const clean = new URL(location.href);
+      clean.searchParams.delete("case");
+      history.replaceState(history.state, "", clean);
+    }
+  }
   window.addEventListener("popstate", readFilters);
 
   const restoreCatalogue = () => {
@@ -874,6 +931,7 @@
       deals: english ? "Deals & investment" : "Сделки и\u00a0инвестиции"
     }[slug] || "");
 
+    const enquiryTopic = modal.querySelector(".case-enquiry-topic");
     const share = modal.querySelector(".case-modal-share");
     const shareStatus = document.getElementById("shareStatus");
     const shareLabel = share?.textContent;
@@ -896,12 +954,17 @@
       const casePath = card.querySelector('a[href^="cases/"]')?.getAttribute("href");
       const base = document.querySelector('link[rel="canonical"]')?.href;
       const reference = base && /^cases\/[a-z0-9-]+\/$/.test(casePath)
-        ? encodeURIComponent("\n" + new URL(casePath, base).href) : "";
+        ? new URL(casePath, base).href : "";
       const title = slots.title.textContent.trim().replace(/\s+/g, " ");
+      if (enquiryTopic) enquiryTopic.textContent = title;
+      if (title && reference) setContactTopic(title, reference, casePath.split("/")[1]);
       modal.querySelectorAll("[data-draft]").forEach(link => {
         if (link.dataset.draft === "consultation") {
-          link.href = link.dataset.caseDraft && title && reference
-            ? link.dataset.caseDraft + encodeURIComponent(title) + reference : "#contact";
+          const recipient = finalChannels.find(item => item.dataset.channel === link.dataset.channel);
+          const intro = link.parentElement.dataset.intro;
+          if (recipient && intro && title && reference) {
+            setEnquiry(link, title, decodeURIComponent(intro) + "\n\n" + title + "\n" + reference, recipient.href);
+          } else link.href = "#contact";
           return;
         }
         if (link.dataset.draft === "mentoring") {

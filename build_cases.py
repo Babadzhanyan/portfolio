@@ -299,10 +299,9 @@ def link_catalogue(source, lang, career, base):
     return markup, captured
 
 
-def case_consultation(lang):
-    intro = ("Hello Konstantin,\n\nI’d like to discuss a similar project" if lang == "en"
-             else "Константин, добрый день!\n\nХочу обсудить похожую задачу")
-    return "https://t.me/kostya_younker?text=" + quote(intro + "\n\n", safe="")
+def project_intro(lang):
+    return ("Hi Konstantin,\n\nI’d like to discuss a similar project. What would you need to estimate the scope and timeline?"
+            if lang == "en" else "Константин, добрый день!\n\nХочу обсудить похожий проект. Что подготовить для оценки объёма работ и сроков?")
 
 
 def coaching_link(lang, slug=None):
@@ -317,13 +316,13 @@ def coaching_link(lang, slug=None):
 def case_contacts(lang, url, title):
     label = "Discuss on Telegram" if lang == "en" else "Обсудить в Telegram"
     role = "Discuss a role" if lang == "en" else "Предложить роль"
-    draft = case_consultation(lang) + quote(f"{title}\n{url}", safe="")
+    draft = "https://t.me/kostya_younker?text=" + quote(f"{project_intro(lang)}\n\n{title}\n{url}", safe="")
     sampled = url.rstrip("/").split("/")[-1] in CASE_SHEETS
-    intro = mail = ""
+    intro = ""
     if sampled:
         caption = "Discuss a project" if lang == "en" else "Обсудить проект"
         intro = f'<span id="project" tabindex="-1"><small>{caption}</small>{escape(title)}</span>'
-        mail = case_email(lang, title, url).replace('class="service-button"', 'class="case-contact"')
+    mail = case_email(lang, title, url)
     return ('<div class="case-contacts" id="project-options">' + intro +
             '<a class="case-contact" data-event="contact_click" data-channel="telegram" '
             f'data-placement="case" href="{draft}">'
@@ -354,17 +353,14 @@ def decision_method(key, lang):
 
 def case_email(lang, subject, url):
     label = "Discuss by email" if lang == "en" else "Обсудить по почте"
-    body = ("Hello Konstantin,\n\nI’d like to discuss a similar project" if lang == "en" else
-            "Константин, добрый день!\n\nХочу обсудить похожую задачу")
-    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(subject, safe="") + "&amp;body=" + quote(body + "\n" + url, safe="")
-    return f'''<a class="service-button" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{label}</a>'''
+    body = f"{project_intro(lang)}\n\n{subject}\n{url}".replace("\n", "\r\n")
+    mail = "mailto:babadzhanyan.k.s@gmail.com?subject=" + quote(subject, safe="") + "&amp;body=" + quote(body, safe="")
+    return f'''<a class="case-contact" href="{mail}" data-event="contact_click" data-channel="email" data-placement="case"><svg aria-hidden="true" focusable="false" class="action-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM3 6l9 7 9-7"/></svg>{label}</a>'''
 
 
-def project_link(lang, name, url):
-    if url.rstrip("/").split("/")[-1] in CASE_SHEETS:
-        label = "Discuss a project" if lang == "en" else "Обсудить проект"
-        return f'<a class="service-button" href="#project-options">{label}</a>'
-    return case_email(lang, name, url)
+def project_link(lang):
+    label = "Discuss a project" if lang == "en" else "Обсудить проект"
+    return f'<a class="service-button" href="#project-options">{label}</a>'
 
 
 def full_case_page(article, data, lang, url, script, service_name):
@@ -413,7 +409,7 @@ def full_case_page(article, data, lang, url, script, service_name):
     if count != 1:
         raise ValueError("Missing or duplicate P&L service link")
     article, count = re.subn(r'(<nav class="pnl-next"[^>]*>)<a class="service-button"[^>]*>.*?</a>',
-                             lambda m: m[1] + project_link(lang, data["title"], url), article, flags=re.S)
+                             lambda m: m[1] + project_link(lang), article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L contact button")
     slug = case_path(data["id"]).split("/")[1]
@@ -477,7 +473,7 @@ def case_page(data, lang, base, services, author, shell, contacts):
 <header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{contacts}</div></header>
 {hr_preview(data['id'], lang, page=True)}{project_links(data, lang, page=True)}
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
-<div class="service-actions">{project_link(lang, name, url)}<a data-catalogue-return href="../../#{data['id']}">{labels[3]}</a>{coaching_link(lang, path.split('/')[1])}</div>
+<div class="service-actions">{project_link(lang)}<a data-catalogue-return href="../../#{data['id']}">{labels[3]}</a>{coaching_link(lang, path.split('/')[1])}</div>
 </article>'''
     return shell(lang, path, title, summary, graph, body, "article", area)
 

@@ -343,6 +343,34 @@ body.editorial-site #caseModal .case-modal-foot {
   padding: 0;
   align-items: stretch;
 }
+body.editorial-site #caseModal .case-enquiry-topic {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  margin: 4px 0 6px;
+  font-size: 1.125rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+#contact .contact-topic:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-top: 16px;
+}
+#contact .contact-topic button {
+  min-height: 44px;
+  background: white;
+  color: var(--control-ink);
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--control-radius);
+  font: 600 .9375rem/1.26 var(--text);
+  cursor: pointer;
+}
+body.editorial-site #caseModal .case-modal-foot[data-intro] .case-modal-contact {
+  flex: 1 1 28%;
+}
 body.editorial-site #caseModal .case-modal-contact[data-draft="mentoring"] {
   background: var(--editorial-surface);
   color: var(--control-ink);
@@ -372,6 +400,8 @@ body.editorial-site #caseModal :is(.case-modal-contact[data-draft="mentoring"], 
     overflow-wrap: anywhere;
   }
   body.editorial-site #caseModal .case-modal-contact { grid-column: span 3; }
+  body.editorial-site #caseModal .case-modal-foot[data-intro] .case-modal-share { grid-column: span 3; }
+  body.editorial-site #caseModal .case-modal-foot[data-intro] .case-modal-nav { grid-column: 1 / -1; margin: 0; }
   body.editorial-site #caseModal .case-modal-share { grid-column: span 2; margin: 0; }
   body.editorial-site #caseModal .case-modal-nav {
     display: grid;

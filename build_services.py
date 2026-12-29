@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from nbsp import typeset
-from build_cases import VERSION, sample_actions, sample_gallery, sample_link, SERVICE_SHEETS, CARDS, SPECIAL, full_case_page, case_consultation, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
+from build_cases import VERSION, sample_actions, sample_gallery, sample_link, SERVICE_SHEETS, CARDS, SPECIAL, full_case_page, project_intro, case_page, case_path, link_catalogue, sitemap_with_cases, case_contacts, coaching_link
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = "https://babadzhanyan.github.io/portfolio/"
@@ -445,6 +445,38 @@ def offers(lang):
             '<div class="practice-offers">' + "\n".join(links) + '</div></div></section>')
 
 
+def project_contacts(source, lang):
+    en = lang == "en"
+    subject = "Project enquiry" if en else "Обсуждение проекта"
+    request = ("Hi Konstantin,\n\nI’d like to discuss a project with you. What would you need to estimate the scope and timeline?"
+               if en else "Константин, добрый день!\n\nХочу обсудить с вами проект. Что подготовить для оценки объёма работ и сроков?")
+    def contact(match):
+        tag, channel, address = match.groups()
+        query = ("subject=" + quote(subject, safe="") + "&amp;body=" + quote(request.replace("\n", "\r\n"), safe="")
+                 if channel == "email" else "text=" + quote(request, safe=""))
+        return f'{tag}{address}?{query}"'
+    source, count = re.subn(r'(<a class="home-reading-contact-link" data-channel="(\w+)"[^>]* href=")([^?"]+)[^"]*"', contact, source)
+    if count != 3:
+        raise ValueError(f"Expected three project channels for {lang}")
+    clear = "Different project" if en else "Другая задача"
+    topic = f'<div class="contact-topic" hidden><strong></strong><button type="button">{clear}</button></div>'
+    source, count = re.subn(r'(?:<div class="contact-topic" hidden>.*?</button></div>)?<div class="contact-options">',
+                            lambda m: topic + '<div class="contact-options">', source)
+    if count != 1:
+        raise ValueError(f"Expected one contact section for {lang}")
+    intro = quote(project_intro(lang), safe="")
+    channels = [("telegram", "Discuss on Telegram" if en else "Обсудить в Telegram"),
+                ("email", "Discuss by email" if en else "Обсудить по почте")]
+    links = "\n".join(f'<a class="case-modal-contact" data-draft="consultation" data-channel="{key}" '
+                      f'data-event="cta_click" data-placement="case-consultation" href="#contact">{label}</a>'
+                      for key, label in channels)
+    source, count = re.subn(r'<div class="case-modal-foot"[^>]*>.*?(?=<a class="case-modal-contact" data-draft="mentoring")',
+                            lambda m: f'<div class="case-modal-foot" data-intro="{intro}">\n<strong class="case-enquiry-topic"></strong>\n{links}\n', source, flags=re.S)
+    if count != 1:
+        raise ValueError(f"Expected one project dialog for {lang}")
+    return source
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify rendered files against their source")
@@ -459,10 +491,7 @@ def main():
                                 lambda m: coaching_link(lang), source)
         if count != 1:
             raise ValueError(f"Expected one coaching action in {home}")
-        source, count = re.subn(r'(<a\b[^>]*\bdata-draft="consultation")(?: data-case-draft="[^"]*")?',
-                                lambda m: f'{m[1]} data-case-draft="{case_consultation(lang)}"', source)
-        if count != 1:
-            raise ValueError(f"Expected one project consultation button in {home}")
+        source = project_contacts(source, lang)
         start = "<!-- consulting services -->"
         end = "<!-- /consulting services -->"
         before, sep, tail = source.partition(start)
