@@ -405,7 +405,7 @@ function openWorkforce() {
     }),{...end,base:0}];
     const max=Math.max(1,...blocks.map(r=>r.base+Math.abs(r.value))),min=Math.min(0,...blocks.map(r=>r.base));
     return scroll(`<div class="wf-falls" style="--n:${blocks.length}">${blocks.map(r=>{
-      const content=`<span class="wf-plot"><i style="bottom:${100*(r.base-min)/(max-min)}%;height:${100*Math.abs(r.value)/(max-min)}%"><b>${r.step?sign(r.value):num(r.value)}</b></i></span><span>${r.caption}</span>`;
+      const content=`<span class="wf-plot"><i style="--offset:${100*(r.base-min)/(max-min)}%;--v:${100*Math.abs(r.value)/(max-min)}%"><b>${r.step?sign(r.value):num(r.value)}</b></i></span><span>${r.caption}</span>`;
       return drill(content,r.what||what,r.sel||sel,r.month??current,r.step?r.value<0?'minus':'plus':'total',r.extra);
     }).join('')}</div>`);
   }

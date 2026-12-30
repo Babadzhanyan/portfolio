@@ -177,12 +177,24 @@
 .wf-stack .wf-plot i{width:100%;border-radius:0}
 .wf-stack i:nth-of-type(3){background:var(--reddish)}
 .wf-stack i:last-child{border-radius:4px 4px 0 0}
-.wf-falls .wf-plot i{border-radius:2px;max-width:100px;background:#174e3c}
+.wf-falls .wf-plot i{bottom:var(--offset);height:var(--v);border-radius:2px;max-width:100px;background:#174e3c}
 .wf-falls button.plus i{background:#df8141}
 .wf-falls button.minus i{background:#40a78e}
 .wf-falls button:not(:last-child) .wf-plot i:after{content:"";position:absolute;width:calc(46% + 6px);height:1px;background:#a6bab0;left:100%;top:0}
 .wf-falls button.minus .wf-plot i:after{top:100%}
 .wf-falls .wf-plot b{font-size:16px}
+.wf-card:is([data-widget="bridge"],[data-widget="openings"]){container-type:inline-size}
+@container (max-width:989px){
+ .wf-falls{min-width:0;grid-template-columns:1fr;padding:0}
+ .wf-falls>button{display:grid;grid-template-columns:clamp(100px,36%,160px) minmax(0,1fr);gap:8px;min-height:44px;padding:0 62px 0 0}
+ .wf-falls>button>span:last-child{grid-area:1/1;text-align:left;overflow-wrap:anywhere}
+ .wf-falls>button:focus-visible{outline-offset:-3px}
+ .wf-falls .wf-plot{height:100%;align-items:center;justify-content:flex-start;border:0;background:repeating-linear-gradient(to right,#edf3ef 0 1px,transparent 1px 25%)}
+ .wf-falls .wf-plot i{position:static;flex:none;margin-left:var(--offset);width:var(--v);max-width:none;height:14px}
+ .wf-falls button:not(:last-child) .wf-plot i:after{top:calc(50% + 7px);left:calc(var(--offset) + var(--v));height:calc(100% - 14px);width:1px}
+ .wf-falls button.minus .wf-plot i:after{left:var(--offset)}
+ .wf-falls .wf-plot b{top:50%;bottom:auto;left:calc(100% + 4px);width:58px;transform:translateY(-50%);text-align:right;background:none}
+}
 .wf-rank{margin-top:16px}
 .wf-rank button{display:grid;align-items:center;width:100%;text-align:left;gap:11px;grid-template-columns:minmax(100px,.75fr) 1.75fr max-content;padding:6px 4px;min-height:38px;border-radius:6px}
 .wf-rank button:hover,.wf-pyramid button:hover{background:#f2f7f3}
