@@ -77,13 +77,7 @@
   .pnl-waterfall { break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 .pnl-study > .wrap { max-width: 1000px; }
-.pnl-study .pnl-intro { margin: clamp(26px, 6vw, 72px) 0 clamp(30px, 5vw, 58px); }
-.pnl-study .pnl-topic { margin: 0 0 8px; color: #35624b; font-size: 1rem; font-weight: 600; }
-.pnl-study h1 { margin: 0; max-width: 29ch; font-size: clamp(2.1rem, 5vw, 3.8rem); line-height: 1.1; text-wrap: balance; }
-@media (max-width: 25rem) {
-  .pnl-study h1 { max-width: 100%; font-size: clamp(1.65rem, 8.5vw, 2.1rem); overflow-wrap: anywhere; }
-}
-.pnl-study .pnl-lead { max-width: 72ch; margin: 16px 0 0; font-size: clamp(1.13rem, 2.2vw, 1.4rem); line-height: 1.42; }
+.pnl-study .study-heading { margin-top: clamp(20px, 3.8vw, 52px); }
 .pnl-study .pnl-decision { margin-bottom: 22px; }
 .pnl-study :is(.pnl-decision, .pnl-result) h2 { margin: 0; font-size: clamp(1.55rem, 2.65vw, 2.2rem); }
 .pnl-study :is(.pnl-decision, .pnl-result) p { max-width: 76ch; margin: 8px 0 0; }

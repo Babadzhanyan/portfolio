@@ -615,14 +615,21 @@ def check_case_exhibits():
         for view in ("", "career/"):
             markup = read(prefix + view + "index.html")
             catalogues.append({re.search(r'<details\b[^>]*\bid="([^"]+)"', m[0])[1]: m[0] for m in CARDS.finditer(markup)})
-        for key in CASE_IDS - {SPECIAL}:
+        for key in CASE_IDS:
             label = prefix + case_path(key)
             standalone = read(label + "index.html")
+            method = Document(standalone).classes("decision-tree")
+            branches = [e for tree in method for e in tree.children if e.tag == "dl"]
+            if (len(method) != 1 or standalone.count('id="test-question"') != 1 or len(branches) != 3
+                    or any([n.tag for n in branch.descendants() if n.tag in ("dt", "dd")] != ["dt", "dd"] * 2 for branch in branches)):
+                note(f"Дефект {label}: требуются вопрос и три ветви по две пары заголовков и пояснений")
+            if standalone.count('class="study-heading"') != 1 or standalone.count('class="study-conversation"') != 1:
+                note(f"Дефект {label}: требуется одна обложка и один блок контактов")
+            if key == SPECIAL:
+                continue
             main_card = catalogues[0][key]
-            method = Document(standalone).classes("case-method")
-            if (len(method) != 1 or len([e for e in method[0].descendants() if e.tag == "dd"]) != 6
-                    or key not in illustrated | reused):
-                note(f"Дефект {label}: требуется схема и разбор вопроса с шестью шагами")
+            if key not in illustrated | reused:
+                note(f"Дефект {label}: требуется схема проекта")
             if key in reused:
                 proof = [proof_figure.findall(markup) for markup in (main_card, catalogues[1][key], standalone)]
                 if len(proof[0]) != 1 or not proof[0] == proof[1] == proof[2]:
@@ -983,12 +990,28 @@ def check_samples():
         index = read(prefix + "index.html")
         if index.count('data-placement="home-book"') != 1 or f'files/examples/examples-{lang}.pdf' not in index:
             note(f"Дефект {lang}: проверьте сборник примеров")
+        if index.count('class="example-row"') != len(SHEETS) or 'href="#how"' not in index:
+            note(f"Дефект {lang}: проверьте вход в примеры и число задач")
+        home_actions = {a.attrs.get("data-placement"): a.attrs for a in Document(index).elements if a.tag == "a"}
+        for key, panel in (("shifts", "shifts"), ("coverage", "overview"), ("decision", "overtime")):
+            target = f"blog/hr-analytics/index.html?dashboard={panel}&amp;from=home-{key}"
+            button = home_actions.get(f"home-hr-{key}", {})
+            url = target.replace("&amp;", "&") + ("&team=0" if key == "coverage" else "")
+            if (button.get("href") != url or button.get("data-event") != "sample_open"
+                    or f'assets/hr-case/{key}-{lang}.png' not in index or f'id="scene-{key}"' not in index):
+                note(f"Дефект {lang}: проверьте экран дашборда {key}")
         for key, draft in SHEETS.items():
+            if index.count(f'id="example-{key}"') != 1:
+                note(f"Дефект {lang}: требуется одна точка возврата к примеру {key}")
             dest = draft[lang]["url"].split("/portfolio/")[-1]
             page = read(dest + "index.html")
             if not dest.startswith(prefix+"cases/") or page.count('class="work-sample"') != 1:
                 note(f"Дефект {dest}: проверьте адрес и пример проекта")
             slug = dest.rstrip("/").split("/")[-1]
+            for intent, href in (("project", f"cases/{slug}/#project"), ("lesson", f"services/mentoring/?case={slug}&sheet=1#contact")):
+                link = home_actions.get(f"gallery-{key}-{intent}", {})
+                if link.get("href") != href or link.get("data-event") != "service_open":
+                    note(f"Дефект {lang}: проверьте тему перехода {key} {intent} на главной")
             links = Document(page)
             panel = links.ids.get("project")
             actions = [e.attrs["href"] for group in links.classes("sample-links") for e in group.descendants() if e.tag == "a"]

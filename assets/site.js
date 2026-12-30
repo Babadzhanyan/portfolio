@@ -174,6 +174,64 @@
   let caseHook = null;
   let streamHook = null;
 
+  // Keep the open example in the current history entry, including on a cold Back.
+  const gallery = document.querySelector("#how .client-examples");
+  gallery?.addEventListener("click", event => {
+    const row = event.target.closest(".example-row, .hr-scene");
+    if (!row || !event.target.closest("summary, a[href]")) return;
+    const closing = row.open && event.target.closest("summary");
+    const state = { ...history.state };
+    const link = event.target.closest('.hr-scene a[data-event="sample_open"]');
+    if (link && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+      const visit = { id: row.id, top: link.getBoundingClientRect().top, width: innerWidth,
+        preview: link.classList.contains("hr-screen"), areas: [...selectedAreas].join(","),
+        industries: [...selectedIndustries].join(","), all: allProjects ? "1" : "" };
+      state.hrHome = visit;
+      try { sessionStorage.setItem("hr:home", JSON.stringify(visit)); } catch (_) { /* Back still has history.state. */ }
+    }
+    history.replaceState(state, "", closing ? "#how" : "#" + row.id);
+  });
+  gallery?.addEventListener("change", event => {
+    const panel = event.target.getAttribute("aria-controls");
+    if (panel) history.replaceState(history.state, "", "#" + panel);
+  });
+
+  if (gallery) window.addEventListener("pageshow", async () => {
+    let visit = history.state?.hrHome;
+    try {
+      visit ||= JSON.parse(sessionStorage.getItem("hr:home"));
+      sessionStorage.removeItem("hr:home");
+      for (const scene of gallery.querySelectorAll(".hr-scene")) {
+        const saved = sessionStorage.getItem("hr:filters:" + scene.id);
+        if (saved === null) continue;
+        const url = new URL(scene.querySelector("a.primary").href);
+        // An empty selection means the visitor explicitly cleared the initial team.
+        for (const k of [...url.searchParams.keys()]) if (k !== "dashboard" && k !== "from") url.searchParams.delete(k);
+        for (const [k,v] of new URLSearchParams(saved)) {
+          if (/^(day|org|division|team|crew|role|level|rank|group|age|band|service|sex|country|year|shiftTeam|shift|job|status)$/.test(k) && /^\d{1,4}$/.test(v)
+              || k === "month" && /^\d{4}-\d{2}$/.test(v)
+              || k === "measure" && /^(overtime|absence|turn|working|above)$/.test(v)) url.searchParams.set(k, v);
+        }
+        for (const a of scene.querySelectorAll('a[data-event="sample_open"]')) a.href = url.href;
+      }
+    } catch (_) { /* Keep the original links if session storage is disabled. */ }
+    if (!visit || location.hash !== "#" + visit.id) return;
+    const scene = document.getElementById(visit.id);
+    if (!scene?.matches("#how .hr-scene")) return;
+    const state = { ...history.state };
+    delete state.hrHome;
+    history.replaceState(state, "");
+    await document.fonts.ready;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (location.hash !== "#" + scene.id) return;
+      const link = scene.querySelector(visit.preview ? ".hr-screen" : "a.primary");
+      scene.querySelector("a.primary").focus({ preventScroll: true });
+      if (visit.width === innerWidth && Number.isFinite(visit.top)) {
+        window.scrollBy({top: link.getBoundingClientRect().top - visit.top, behavior: "instant"});
+      } else link.scrollIntoView({block: "center", behavior: "instant"});
+    }));
+  });
+
   const openHashTarget = (scrollToTarget = false) => {
     if (!window.location.hash || window.location.hash.length < 2) return;
     if (window.location.hash.startsWith("#stream-") && streamHook) {
@@ -187,6 +245,11 @@
       return;
     }
     if (!target) return;
+    if (target.matches("#how .hr-scene")) {
+      const radio = document.getElementById(target.id.replace("scene-", "show-"));
+      if (radio) radio.checked = true;
+      target = target.closest("#how");
+    }
     if (target.dataset.caseTarget) {
       target = document.getElementById(target.dataset.caseTarget) || target;
       if (target.classList.contains("case-card")) history.replaceState(null, "", `#${target.id}`);
@@ -388,6 +451,13 @@
     syncSection();
     window.addEventListener("hashchange", syncSection);
   }
+  if (serviceLanguage && !projectTarget && document.getElementById("test-question")) {
+    const followCaseSection = () => {
+      serviceLanguage.hash = ["#project-options", "#test-question"].includes(location.hash) ? location.hash : "";
+    };
+    followCaseSection();
+    window.addEventListener("hashchange", followCaseSection);
+  }
   if (topics || projectTarget) {
     const en = root.lang === "en";
     const canonical = document.querySelector('link[rel="canonical"]').href;
@@ -433,7 +503,7 @@
       const caseLesson = coaching?.href;
       function setDrafts() {
         const useExample = !projectTarget || location.hash === "#project";
-        other.hash = ["#contact", "#project", "#project-options"].includes(location.hash) ? location.hash : "";
+        other.hash = ["#contact", "#project", "#project-options", "#test-question"].includes(location.hash) ? location.hash : "";
         if (projectLink) projectLink.setAttribute("href", useExample ? "#project" : "#project-options");
         if (coaching) coaching.href = useExample ? caseLesson + "&sheet=1#contact" : caseLesson;
         channels.forEach((link, index) => {
@@ -1015,6 +1085,13 @@
           const text = document.createElement("span");
           text.append(...[...permalink.parentNode.childNodes].filter(node => node !== permalink));
           permalink.before(text);
+          const detailLink = permalink.querySelector("a[data-question]");
+          if (detailLink) {
+            const question = document.createElement("span");
+            question.className = "case-preview-question";
+            question.textContent = detailLink.dataset.question;
+            permalink.prepend(question);
+          }
         }
         slots.facts.prepend(outcome);
         const example = slots.facts.querySelector(".pnl-case-example, .case-preview");

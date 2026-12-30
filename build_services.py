@@ -546,11 +546,7 @@ def main():
             url = PUBLIC + ("en/" if lang == "en" else "") + case_path(key)
             link = case_contacts(lang, url, data["title"])
             if key == SPECIAL:
-                details = full_case_page(article, data, lang, url, site_script(lang), FACTS["efficiency"][lang]["name"])
-                details, count = re.subn(r'(<p class="pnl-lead">.*?</p>)(?:<a class="case-contact".*?</a>|<div class="case-contacts"[^>]*>.*?</div>)?</header>',
-                                         lambda match: match[1] + link + "</header>", details, flags=re.S)
-                if count != 1:
-                    raise ValueError("Missing or duplicate P&L introduction")
+                details = full_case_page(article, data, lang, url, site_script(lang), FACTS["efficiency"][lang]["name"], link)
                 pages[folder / case_path(key) / "index.html"] = details
             else:
                 pages[folder / case_path(key) / "index.html"] = case_page(data, lang, PUBLIC, FACTS, LABELS[lang]['name'], document, link)

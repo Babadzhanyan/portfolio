@@ -1177,3 +1177,143 @@ DECISIONS = {
         "Run a pilot and compare changes in selling time and revenue with those of a similar team"
     ]),
 }
+
+
+# Three specific decision branches, shared by the Russian and English case layouts.
+BRANCHES = {
+    "agri-market-model": (
+        ("Экономика поставки", "Сравнение маршрутов", "Выбор поставщика"),
+        ("Cost to serve", "Route comparison", "Supplier choice")),
+    "agribusiness-digital-portfolio": (
+        ("Загрузка команды", "Готовность к приёмке", "Приоритет проекта"),
+        ("Team capacity", "Readiness for acceptance", "Project priority")),
+    "ai-recruitment": (
+        ("Требования к аналитику", "Проверка по одной задаче", "Приглашение на интервью"),
+        ("Skills required", "A common work sample", "Interview shortlist")),
+    "apparel-sell-side": (
+        ("Условия продажи", "Сравнение предложений", "Риски для собственника"),
+        ("Terms of sale", "Comparing offers", "Seller exposure")),
+    "b2b-saas": (
+        ("Источники роста", "Причины отказов", "Вклад в целевую выручку"),
+        ("Sources of growth", "Why prospects decline", "Revenue gap")),
+    "bakery-distributor-bi": (
+        ("Объём продаж", "Сопоставимые периоды", "Вклад торговых точек"),
+        ("Sales volume", "Comparable periods", "Outlet performance")),
+    "bank-lean-construction": (
+        ("Структура затрат", "Проверка смет", "Окупаемость внедрения"),
+        ("Cost structure", "Checking estimates", "Payback")),
+    "boutique-competitive-research": (
+        ("Запрос клиента", "Сравнение предложений", "Позиционирование"),
+        ("Client need", "Competing offers", "Market position")),
+    "coal-fleet-efficiency": (
+        ("Время работы машин", "Причины простоев", "Резерв мощности"),
+        ("Machine hours", "Causes of downtime", "Available capacity")),
+    "consumer-buy-side": (
+        ("Устойчивая прибыль", "Проверка прогноза", "Условия покупки"),
+        ("Recurring earnings", "Testing the forecast", "Purchase terms")),
+    "defi-fundraising": (
+        ("Профиль фонда", "История инвестиций", "Приоритет переговоров"),
+        ("Fund profile", "Investment track record", "Outreach priorities")),
+    "developer-workforce": (
+        ("Нагрузка по функциям", "Нормы времени", "План численности"),
+        ("Workload by function", "Time per task", "Staffing plan")),
+    "development-financial-model": (
+        ("График вложений", "Денежный поток", "Пик финансирования"),
+        ("Investment timing", "Cash flow", "Peak funding need")),
+    "fmcg-buy-side": (
+        ("Денежный поток завода", "Цена и сумма кредита", "Запас по платежам"),
+        ("Plant cash flow", "Price and debt capacity", "Debt service headroom")),
+    "glonass-incentives": (
+        ("Связь целей и премий", "Пересчёт по кварталам", "Выбор формулы"),
+        ("Incentive drivers", "Quarterly comparison", "Bonus formula")),
+    "glonass-international": (
+        ("Спрос по странам", "Проверка у покупателей", "Состав предложения"),
+        ("Local demand", "Buyer validation", "Offer design")),
+    "glonass-logistics": (
+        ("Задачи участников рейса", "Повторный ввод данных", "Состав сервиса"),
+        ("Shipper and carrier needs", "Duplicate data entry", "Service scope")),
+    "glonass-office": (
+        ("Задачи проектного офиса", "Инвестиционная заявка", "Решение комитета"),
+        ("Office mandate", "Investment proposal", "Committee decision")),
+    "glonass-satellite": (
+        ("Потребность в связи", "Тарифы и объём услуг", "Разрыв до цели"),
+        ("Connectivity needs", "Pricing and volume", "Revenue gap")),
+    "glonass-strategy": (
+        ("Источники EBITDA", "Вклад за пять лет", "Состав портфеля"),
+        ("EBITDA drivers", "Five-year contribution", "Portfolio mix")),
+    "glonass-uav": (
+        ("Сегменты рынка", "Частота полётов", "Выбор пилотного клиента"),
+        ("Market segments", "Flight frequency", "Pilot customer")),
+    "hotel-valuation": (
+        ("Объём строительства", "Обоснование сметы", "Бюджет для переговоров"),
+        ("Construction scope", "Estimate validation", "Budget for negotiations")),
+    "it-pricing-benchmark": (
+        ("Состав тарифов", "Цена сопоставимых услуг", "Границы пакета"),
+        ("Services included", "Like-for-like prices", "Plan limits")),
+    "kazakhstan-media-bi": (
+        ("Источники выручки", "Вклад сегментов", "Фокус продаж"),
+        ("Revenue drivers", "Segment contribution", "Sales priorities")),
+    "manufacturing-management-reporting": (
+        ("Путь данных из 1С", "Сверка с документами", "Приёмка отчёта"),
+        ("Data flow from 1C", "Source reconciliation", "Report acceptance")),
+    "middle-east-sustainability": (
+        ("Цели инвестиций", "Сопоставимый эффект", "Отбор инициатив"),
+        ("Investment goals", "Comparing impact", "Project selection")),
+    "mos-product-funnel": (
+        ("Путь пользователя", "Сравнение переходов", "Точка потери заявок"),
+        ("User journey", "Step conversion", "Where users drop off")),
+    "nationwide-price-monitoring": (
+        ("Охват рынка", "Сопоставимость цен", "Выбор источников"),
+        ("Market coverage", "Price comparability", "Source selection")),
+    "online-sales-strategy": (
+        ("Путь заказа", "Причины задержек", "Приоритет изменений"),
+        ("Order journey", "Sources of delay", "Improvement priorities")),
+    "procurement-ai": (
+        ("Качество карточек", "Сравнение правок", "Условия приёмки"),
+        ("Record quality", "Editing effort", "Acceptance criteria")),
+    "product-mix-margin": (
+        ("Вклад партии", "Маржа за час упаковки", "Выбор заказа"),
+        ("Contribution per batch", "Margin per packing hour", "Order selection")),
+    "pulp-hse-workforce": (
+        ("Нагрузка службы", "Время на документы", "Численность команды"),
+        ("Safety team workload", "Time spent on paperwork", "Staffing needs")),
+    "qsr-customer-experience": (
+        ("Путь гостя", "Сравнение очередей", "Выбор пилота"),
+        ("Guest journey", "Queue comparison", "Pilot selection")),
+    "regional-transport-strategy": (
+        ("Время в пути", "Сравнение маршрутов", "Условия запуска"),
+        ("Journey time", "Route comparison", "Launch criteria")),
+    "steel-transformation": (
+        ("Потери выпуска", "Сопоставимые смены", "Пересмотр плана"),
+        ("Lost output", "Comparable shifts", "Revising the target")),
+    "taxi-launch-model": (
+        ("Экономика поездки", "Условия оплаты", "Порог окупаемости"),
+        ("Trip economics", "Driver compensation", "Break-even point")),
+    "telecom-analyst-training": (
+        ("Навыки аналитика", "Проверка отчёта", "Обратная связь"),
+        ("Analyst skills", "Report validation", "Feedback")),
+    "uzbek-bank-kpi": (
+        ("Цели банка", "Отклонения от плана", "Приоритет разбора"),
+        ("Bank targets", "Variance to plan", "Review priorities")),
+    "veterinary-records": (
+        ("Полнота записей", "Контрольная выборка", "Готовность к анализу"),
+        ("Record completeness", "Sample audit", "Readiness for analysis")),
+    "video-streaming-product-strategy": (
+        ("Задача зрителя", "Тест сценария", "Выбор функции"),
+        ("Viewer needs", "Usability test", "Feature selection")),
+    "warehouse-sublease-model": (
+        ("Экономика склада", "Доход с метра", "Порог загрузки"),
+        ("Warehouse costs", "Income per square metre", "Break-even occupancy")),
+    "yandex-client-development": (
+        ("Цели рекламодателя", "Группа сравнения", "Расширение программы"),
+        ("Advertiser goals", "Comparison group", "Programme expansion")),
+    "yandex-client-portfolios": (
+        ("Профиль рекламодателя", "Сравнение портфелей", "Принцип распределения"),
+        ("Advertiser profile", "Portfolio comparison", "Assignment rule")),
+    "yandex-sales": (
+        ("Источники роста", "Динамика размещений", "Приоритет клиентов"),
+        ("Sales drivers", "Ad placement trends", "Account priorities")),
+    "yandex-sales-efficiency": (
+        ("Время на продажи", "Потенциал выручки", "Проверка прогноза"),
+        ("Time spent selling", "Revenue potential", "Forecast validation")),
+}

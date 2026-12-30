@@ -101,17 +101,27 @@ function openWorkforce() {
   const story=$('#story'),langs=[...document.querySelectorAll('.langs a')];
   const langURL=langs.map(a=>a.href);
   const fromCard=params.get('from');
+  const fromHome=/^home-(shifts|coverage|decision)$/.exec(fromCard);
   const source=fromCard==='explore'?(page==='absence'?'miss':page):fromCard;
   const card=document.getElementById('view-'+source);
-  const origin=card?.querySelector('[data-dashboard]')?card.id:fromCard==='explore'?'explore':'demo';
+  const origin=fromHome?'scene-'+fromHome[1]:card?.querySelector('[data-dashboard]')?card.id:fromCard==='explore'?'explore':'demo';
   // Language switches stay in the same visit, so Back still reaches the article.
-  if(card)for(const link of langs)link.addEventListener('click',e=>{
+  if(card||fromHome)for(const link of langs)link.addEventListener('click',e=>{
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
     location.replace(link.href);
   });
-  const returnURL=new URL(location.href);returnURL.search=file?'?lang='+(en?'en':'ru'):'';returnURL.hash=origin;
-  if(params.get('pilot')==='transfer')returnURL.searchParams.set('pilot','transfer');
+  const returnURL=new URL(fromHome?'../../':'',location.href);
+  returnURL.search=file?'?lang='+(en?'en':'ru'):'';
+  returnURL.hash=origin;
+  if(fromHome){
+    try{
+      const visit=JSON.parse(sessionStorage.getItem('hr:home'));
+      if(visit?.id===origin)for(const k of ['areas','industries','all']){
+        if(visit[k])returnURL.searchParams.set(k,visit[k]);
+      }
+    }catch(_){/* The scene anchor alone still works. */}
+  }else if(params.get('pilot')==='transfer')returnURL.searchParams.set('pilot','transfer');
   const selection=()=>{
     const p=new URLSearchParams();
     if(current!==23)p.set('month',md(current));
@@ -129,7 +139,7 @@ function openWorkforce() {
     if(origin!=='demo')p.set('from',source);
     url.search=p;url.hash='';return url.href;
   };
-  const back=`<a data-article href="${escape(returnURL.href)}">${icon('back')}${t('К статье','Case study')}</a>`;
+  const back=`<a data-article href="${escape(returnURL.href)}">${icon('back')}${fromHome?t('К примерам','Back to examples'):t('К статье','Case study')}</a>`;
   document.body.classList.add('wf-mode');
   $('.mast .contents').remove();
   $('.mast .utility').insertAdjacentHTML('afterbegin',back);
@@ -626,7 +636,7 @@ function openWorkforce() {
     if(page==='overview')$('[data-widget=teams]').insertAdjacentHTML('beforeend',focusLine()+unitSummary());
     const total=shift?M.shiftSummary(slotData()).need:summary().staff;
     $('#wf-live').textContent=pages[page]+', '+monthName(current)+', '+(shift?t('план ','required '):t('в штате ','headcount '))+total;
-    if(card){
+    if(card||fromHome){
       try{sessionStorage.setItem('hr:filters:'+origin,selection().toString())}catch(_){/* Storage is optional. */}
     }
     langs.forEach((a,i)=>a.href=address(langURL[i]));

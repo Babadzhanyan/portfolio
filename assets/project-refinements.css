@@ -285,7 +285,18 @@ body.editorial-site #caseModal .case-modal-facts > .fact--result dd {
   color: var(--control-ink);
   font-weight: 600;
 }
-body.editorial-site #caseModal .case-permalink { display: flex; margin: 14px 0 0; }
+body.editorial-site #caseModal .case-permalink {
+  display:flex; flex-wrap:wrap; align-items:center;
+  gap:12px 22px; margin:16px 0 0;
+}
+body.editorial-site #caseModal .case-permalink .case-preview-question {
+  flex:1 1 19rem; color:#345245;
+  font:400 1.03rem/1.36 var(--text); text-wrap:pretty;
+}
+body.editorial-site #caseModal .case-permalink a { flex:none; }
+@media (max-width:36rem) {
+  body.editorial-site #caseModal .case-permalink a { width:100%; }
+}
 body.editorial-site #caseModal :is(.case-permalink a, .case-modal-contact) {
   display: inline-flex;
   align-items: center;

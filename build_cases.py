@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 from html import escape, unescape
-from case_exhibits import case_exhibit, DECISIONS
+from case_exhibits import case_exhibit, DECISIONS, BRANCHES
 from urllib.parse import quote, urlsplit
 from xml.etree import ElementTree as ET
 
@@ -150,6 +150,9 @@ def hr_preview(key, lang, page=False, prefix=""):
     link = (f'<a class="work-sample hr-preview" href="{prefix}blog/hr-analytics/">'
             f'<img alt="" loading="lazy" decoding="async" width="1920" height="1470" src="{assets}overview-{lang}.png">'
             f'<span><small>{label}</small><strong>{title}</strong><b>{action}</b></span></a>')
+    demo = "Open dashboard" if lang == "en" else "Открыть дашборд"
+    link += (f'<div class="sample-links"><a class="hr-preview" data-event="sample_open" data-placement="case-hr-shifts" href="{prefix}blog/hr-analytics/index.html?dashboard=shifts&amp;from=shifts">'
+             f'{demo}</a></div>')
     if page:
         return link
     caption = "Further reading" if lang == "en" else "Подробнее о проекте"
@@ -159,30 +162,129 @@ def hr_preview(key, lang, page=False, prefix=""):
 def sample_gallery(lang):
     en = lang == "en"
     base = "../" if en else ""
-    lead = ("These one-page worksheets use illustrative figures" if en else
-            "Задачи из проектов с расчётами на условных данных")
-    collection = "All 8 worksheets in one PDF" if en else "Все 8 примеров в одном PDF"
-    featured = [
-        ("deal", "Покупка завода", "Проверка долговой нагрузки", "Plant acquisition", "Debt service capacity"),
-        ("margin", "Маржа производства", "Выбор между двумя заказами", "Production margins", "Comparing two orders"),
-        ("steel", "Выпуск стали", "Проверка суточного плана", "Steel output", "Testing a change in output"),
+    article = "blog/hr-analytics/index.html"
+
+    def t(ru, english):
+        return english if en else ru
+
+    views = [
+        ("shifts", "shifts", "Смены", "Shifts",
+         "Где нужны 12 замен?", "Where are the 12 gaps in the roster?",
+         "30 ноября на смену вышли 232 человека. Четверо работали в логистике сверх плана. Остальные 228 закрыли плановые позиции",
+         "On 30 November, 232 people clocked in. Four filled extra positions in logistics, leaving 228 to cover scheduled positions",
+         "228 из 240", "228 of 240",
+         "Смена укомплектована на 95%. На линии А нужно пять замен, на Б – четыре, на В – три. Начальник смены подбирает людей по квалификации",
+         "Coverage is 95%. Line A needs five replacements, B needs four and C needs three. The shift lead matches available staff to each role"),
+        ("coverage", "overview", "Участки", "Teams",
+         "Где проверить график в первую очередь?", "Which team needs a roster review first?",
+         "В ноябре на одного сотрудника линии А пришлось 11,1 часа сверхурочной работы. В среднем по компании – 5,5 часа",
+         "In November, overtime averaged 11.1 hours per person on line A. The company average was 5.5 hours",
+         "10 месяцев", "10 months",
+         "На линии А переработки выше среднего с февраля. Здесь стоит испытать новый график и сравнить часы переработки на тысячу изделий с соседними линиями",
+         "Line A has been above average since February. Pilot a new roster here and track overtime per thousand units on adjacent lines too"),
+        ("decision", "overtime", "Переработки", "Overtime",
+         "Что стоит за ростом переработок?", "What drove the rise in overtime?",
+         "В ноябре сотрудники отработали сверхурочно 5 280 часов против 4 560 годом ранее. На производстве прибавилось 1 320 часов, в сервисе ещё 360",
+         "November overtime rose to 5,280 hours from 4,560 a year earlier. Production added 1,320 hours and service teams added 360",
+         "+720 часов", "+720 hours",
+         "Логистика и управление сократили переработки на 960 часов. Проверить график на производстве и повторить сравнение при том же объёме выпуска",
+         "Logistics and administration cut 960 hours. Review production schedules and compare hours again at the same output volume"),
     ]
-    blocks = []
-    for key, title, action, title_en, action_en in featured:
+    switches, panels = [], []
+    for i, (key, page, ru, eng, q, question, why, reason, n, number, act, action) in enumerate(views):
+        href = f"{article}?dashboard={page}&amp;from=home-{key}"
+        if key == "coverage":
+            href += "&amp;team=0"
+        title = t(q, question)
+        switches.append(f'<input type="radio" name="hr-scenario" id="show-{key}" aria-controls="scene-{key}"'
+                        f'{" checked" if not i else ""}><label for="show-{key}">{t(ru, eng)}</label>')
+        panels.append(
+            f'<div id="scene-{key}" class="hr-scene">'
+            f'<h4>{title}</h4>'
+            f'<a class="hr-screen" href="{href}" data-event="sample_open" data-placement="home-hr-{key}-preview" tabindex="-1" aria-hidden="true">'
+            f'<img src="{base}assets/hr-case/{key}-{lang}.png?v={VERSION}" alt="" loading="lazy" decoding="async"></a>'
+            f'<div class="hr-reason">{t(why, reason)}</div>'
+            f'<div class="hr-answer"><strong>{t(n, number)}</strong>{t(act, action)}</div>'
+            f'<div class="example-links"><a class="primary" href="{href}" data-event="sample_open" data-placement="home-hr-{key}">{t("Открыть дашборд", "Open dashboard")}</a>'
+            f'<a href="{article}#screens" data-event="service_open" data-placement="home-hr-{key}-story">{t("Как я его разработал", "How I built it")}</a></div></div>')
+
+    examples = [
+        ("margin", "Производство", "Production",
+         "Какой заказ поставить на упаковку?", "Which order gets the packing line?",
+         "За два часа упаковки разделка даёт 24 тыс. рублей маржи, другой заказ – 30 тыс. При полной загрузке линии выбираем заказ с большей маржой за час",
+         "Two hours of packing time yield RUB 24,000 in contribution from poultry cuts or RUB 30,000 from another order. At full capacity, give the line to the order with the higher contribution per hour",
+         "Моя команда выделила четыре направления роста маржи. Для первого пилота мы предложили сменить упаковку",
+         "My team identified four ways to improve margins and proposed a packaging change for the first pilot"),
+        ("deal", "Сделка", "Acquisition",
+         "Какой платёж выдержит завод?", "How much debt can the plant service?",
+         "При денежном потоке 12 млн рублей за квартал и коэффициенте покрытия 1,5 лимит платежа составляет 8 млн рублей. Из запланированных 10 млн рублей стоит перенести 2 млн рублей",
+         "Quarterly cash flow of RUB 12m and a coverage ratio of 1.5 cap debt service at RUB 8m. Defer RUB 2m of the planned RUB 10m payment",
+         "Инвестиционный и кредитный комитеты одобрили обоснование покупки молочного бизнеса стоимостью около $16 млн",
+         "The investment and credit committees approved the acquisition case for a dairy business valued at about $16m"),
+        ("steel", "Металлургия", "Steel",
+         "Когда пересмотреть годовой план?", "When should the mill revise its annual target?",
+         "Рост с 20 до 21 плавки даёт ещё 50 тонн в сутки. Включать 16 тыс. тонн в годовой план стоит, когда все смены смогут держать этот темп 320 суток в рамках бюджета",
+         "Moving from 20 to 21 heats adds 50 tonnes a day. Plan for 16,000 extra tonnes a year once all shifts can sustain this pace for 320 days within budget",
+         "Команда увеличила годовой темп выпуска стали на 100 тыс. тонн, или 10%",
+         "The team increased annualised steel output by 100,000 tonnes, or 10%"),
+        ("growth", "Подписки", "Subscriptions",
+         "Как дата запуска влияет на план продаж?", "How does the launch date affect the sales target?",
+         "Для 6 млн рублей выручки при цене 5 тыс. рублей в месяц нужны 100 подписок с января, 200 с июля или 400 с октября. План продаж зависит от числа оплаченных месяцев",
+         "At RUB 5,000 per month, RUB 6m in revenue takes 100 subscriptions starting in January, 200 in July or 400 in October. Base sales targets on paid months",
+         "Акционеры утвердили стратегию с целью увеличить выручку с $24 млн до $120 млн к 2030 году",
+         "Shareholders approved a strategy targeting revenue growth from $24m to $120m by 2030"),
+        ("ai", "ИИ в закупках", "AI in procurement",
+         "Когда запускать ИИ для заполнения карточек?", "When are AI-generated product records ready to use?",
+         "В 200 полях число правок снизилось с 24 до 8. Один артикул указывал на другой товар. Условие запуска после повторной проверки – 40 верных артикулов и до 10 правок",
+         "Corrections fell from 24 to 8 per 200 fields. One product code pointed to the wrong item. Retest before rollout and require 40 correct codes and at most 10 edits",
+         "Команда запустила внутренний чат и инструмент для закупок. Закупщики проверяют карточки на своих примерах",
+         "The team launched an internal chat and a procurement tool. Buyers check drafts against their own examples"),
+        ("portfolio", "Цифровизация", "Digital portfolio",
+         "Что запустить первым при одной команде?", "Which project should a shared team start first?",
+         "За полгода старт с отчётности даёт 570 тыс. рублей экономии, с закупок – 540 тыс. рублей. Закупки выйдут вперёд при экономии свыше 120 тыс. рублей в месяц",
+         "Starting with reporting saves RUB 570,000 over six months versus RUB 540,000 for procurement. Prioritise procurement if monthly savings exceed RUB 120,000",
+         "Руководство получило проект ИТ-стратегии на 2027–2029 годы и модель сравнения инициатив по ожидаемому эффекту",
+         "Management received a draft IT strategy for 2027–2029 and a model to rank initiatives by expected impact"),
+        ("sales", "Продажи", "Sales",
+         "Где проще вернуть выручку?", "Which accounts offer the best chance to recover sales?",
+         "За одно и то же время можно вернуть 320 тыс. рублей от новых клиентов или 300 тыс. от действующих. Расчёт опирается на 80% от 400 тыс. рублей и 50% от 600 тыс.",
+         "For the same effort, start with new accounts. Recovering 80% of RUB 400,000 yields RUB 320,000. Existing accounts offer RUB 300,000 at a 50% recovery rate on RUB 600,000",
+         "Подразделение увеличило годовые продажи медийной рекламы на $2,8 млн",
+         "The business unit increased annual display advertising sales by $2.8m"),
+        ("team", "Численность", "Staffing",
+         "Сколько людей добавить на пике?", "How much cover does the team need at peak demand?",
+         "На 1 080 заявок нужно 540 часов при ресурсе 480 часов. На месяц хватит половины ставки. При стабильных 1 200 заявках потребуется полная ставка",
+         "A peak of 1,080 requests takes 540 hours against 480 available. Add half a role for the month. At a sustained 1,200 requests, add a full role",
+         "Модели для семи функций показали потенциал сокращения численности на 10–30%",
+         "Workforce models for seven functions identified a potential 10–30% reduction in staffing requirements"),
+    ]
+    assert {row[0] for row in examples} == set(SHEETS)
+    rows = []
+    for key, ru, eng, q, question, demo, calc, result, outcome in examples:
         sample = SHEETS[key][lang]
         url = sample['url'].split('/portfolio/')[-1].removeprefix('en/')
         path = f'{base}files/examples/{key}-{lang}'
-        details = 'View project' if en else 'Кейс'
-        blocks.append(
-            f'<li><img width="900" height="1612" loading="lazy" decoding="async" src="{path}.png?v={VERSION}" alt="">'
-            f'<span><strong>{title_en if en else title}</strong><span>{action_en if en else action}</span></span>'
-            f'<div class="sample-actions"><a class="sample-page" data-event="sample_open" data-placement="home-{key}" '
-            f'href="{path}.pdf?v={VERSION}" aria-label="{"Open PDF" if en else "Открыть PDF"} – {title_en if en else title}">'
-            f'<b>{"Open PDF" if en else "Открыть PDF"}</b></a>'
-            f'<a class="sample-project" href="{url}" aria-label="{details} – {title_en if en else title}">{details}</a></div>{sheet_actions(key, lang, "gallery")}</li>')
-    return (f'<div class="sample-library"><p>{lead}</p><ul>{"".join(blocks)}</ul>'
-            f'<a class="sample-book" data-event="sample_open" data-placement="home-book" '
-            f'href="{base}files/examples/examples-{lang}.pdf?v={VERSION}">{collection}</a></div>')
+        rows.append(
+            f'<details class="example-row" id="example-{key}"><summary><span>{t(ru, eng)}</span>{t(q, question)}</summary>'
+            f'<div class="example-body"><img width="900" height="1612" loading="lazy" src="{path}.png?v={VERSION}" alt="">'
+            f'<div><small>{t("Условный расчёт", "Illustrative figures")}</small>'
+            f'<strong>{escape(sample["title"])}</strong>{t(demo, calc)}'
+            f'<div class="example-links"><a class="primary" href="{path}.pdf?v={VERSION}" data-placement="home-{key}" data-event="sample_open">'
+            f'{t("Открыть расчёт", "View calculation")} <span>PDF</span></a></div></div>'
+            f'<div><small>{t("Результат проекта", "Project outcome")}</small>{t(result, outcome)}'
+            f'<div class="example-links"><a href="{url}" data-event="service_open" data-placement="gallery-{key}-case">'
+            f'{t("Разбор проекта", "Case study")}</a></div></div>'
+            f'{sheet_actions(key, lang, "gallery")}</div></details>')
+    return (
+        f'<div class="client-examples"><div class="example-meta"><h3>{t("HR-дашборд в Apache Superset", "HR dashboard in Apache Superset")}</h3>'
+        f'<span>{t("Демоданные за ноябрь 2024 года", "Sample data for November 2024")}</span></div>'
+        f'<fieldset><legend class="sr-only">{t("Выберите раздел дашборда", "Select a dashboard view")}</legend>'
+        f'{"".join(switches)}{"".join(panels)}</fieldset>'
+        f'<div class="hr-delivery">{t("В проекте кадровая служба получила пять разделов отчётности и две рабочие книги. В демо можно менять фильтры, раскрывать строки и выгружать данные", "The HR team received five reporting sections and two workbooks. Try the filters, drill down into individual rows or export the sample data")}</div>'
+        f'<div class="example-meta"><h3>{t("Модели и расчёты", "Models and calculations")}</h3>'
+        f'<a href="{base}files/examples/examples-{lang}.pdf?v={VERSION}" data-event="sample_open" data-placement="home-book">'
+        f'{t("Все 8 примеров в PDF", "All 8 examples in one PDF")}</a></div>'
+        f'{"".join(rows)}</div>')
 
 
 def plain(markup):
@@ -236,8 +338,9 @@ def link_catalogue(source, lang, career, base):
             if f'href="{prefix}{case_path(key)}"' not in markup:
                 raise ValueError("Missing link to the full P&L case")
             return markup
-        label = 'Открыть страницу проекта' if lang == 'ru' else 'Open case study'
-        link = f'<p class="case-permalink"><a href="{prefix}{case_path(key)}">{label}</a></p>'
+        label = 'Открыть разбор' if lang == 'ru' else 'Explore the case'
+        question = DECISIONS[case_path(key).split('/')[1]][int(lang == "en")][0]
+        link = f'<p class="case-permalink"><a href="{prefix}{case_path(key)}" data-question="{escape(question)}">{label}</a></p>'
         exhibit = case_exhibit(key, lang)
         if exhibit:
             # Reuse the visual area at full width. Keep the result and its link concise.
@@ -336,19 +439,26 @@ def decision_method(key, lang):
     en = lang == 'en'
     slug = case_path(key).split('/')[1]
     question, *steps = DECISIONS[slug][int(en)]
-    labels = (("Drivers", "First priority", "Test plan", "Analysis", "Decision rule", "Next step") if en else
-              ("Факторы", "Приоритет", "План проверки", "Анализ", "Критерий решения", "Следующий шаг"))
-    if len(steps) != len(labels) or not question.endswith('?') or len(set(steps)) != len(steps):
+    if len(steps) != 6 or not question.endswith("?") or len(set(steps)) != len(steps):
         raise ValueError(f"Incomplete decision analysis for {key} {lang}")
     def copy(text):
         text = escape(text)
         if not en:
             text = re.sub(r'\b(в|во|к|ко|с|со|у|из|и|а|о|об|от|до|за|на|по|для|при|или|под|над|без|через|перед) (?=\S)', r'\1' + '\u00a0', text, flags=re.I)
         return text
-    items = ''.join(f'<div><dt>{name}</dt><dd>{copy(step)}</dd></div>' for name, step in zip(labels, steps))
-    intro = 'How I would test the decision' if en else 'Пример разбора решения'
-    return (f'<section class="case-method" aria-labelledby="test-question"><div class="method-kicker">{intro}</div>'
-            f'<h2 id="test-question">{copy(question)}</h2><dl>{items}</dl></section>')
+    # Each pair links one part of the decision to its test or next action.
+    headings = BRANCHES[slug][int(en)]
+    followups = ("Where to start", "How to test it", "Next step") if en else ("С чего начать", "Как проверить", "Следующий шаг")
+    branches = []
+    for i, (name, followup) in enumerate(zip(headings, followups)):
+        branches.append(
+            f'<dl><div><dt>{copy(name)}</dt><dd>{copy(steps[2*i])}</dd></div>'
+            f'<div><dt>{followup}</dt><dd>{copy(steps[2*i+1])}</dd></div></dl>')
+    intro = 'Illustrative decision tree' if en else 'Пример разбора решения'
+    return ('<section class="case-method" id="test-question" tabindex="-1" aria-labelledby="decision-title">'
+            f'<div class="decision-root"><div class="method-kicker">{intro}</div>'
+            f'<h2 id="decision-title">{copy(question)}</h2></div>'
+            f'<div class="decision-tree">{"".join(branches)}</div></section>')
 
 
 def case_email(lang, subject, url):
@@ -363,7 +473,21 @@ def project_link(lang):
     return f'<a class="service-button" href="#project-options">{label}</a>'
 
 
-def full_case_page(article, data, lang, url, script, service_name):
+def study_heading(data, lang, service, area):
+    en = lang == "en"
+    explore = "Decision tree" if en else "Схема решения"
+    return f'''<header class="study-heading"><div><a class="service-parent" href="../../services/{area}/">{escape(service)}</a>
+<h1>{escape(data["title"])}</h1></div>
+<div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(data["result"])}</p></div>
+<div class="study-jumps">{project_link(lang)}<a href="#test-question">{explore}</a></div></header>'''
+
+
+def study_contact(lang, contacts):
+    title = "Discuss a similar project" if lang == "en" else "Обсудить похожую задачу"
+    return f'<div class="study-conversation"><h2>{title}</h2>{contacts}</div>'
+
+
+def full_case_page(article, data, lang, url, script, service_name, contacts):
     """Keep the custom P&L article and its chart, with the same headline and outcome as the card."""
     home = url.removesuffix(case_path(data["id"]))
     work_id = home + "#" + data["id"]
@@ -387,31 +511,26 @@ def full_case_page(article, data, lang, url, script, service_name):
         raise ValueError("Missing or duplicate P&L article schema")
     if article.count("assets/site.js") != 1:
         raise ValueError("Missing or duplicate P&L site script")
-    for pattern, key, expected in (
-        (r'(<h1>).*?(</h1>)', "title", 1),
-        (r'(<p class="pnl-lead">).*?(</p>)', "result", 1),
-        (r'(<meta (?:name="description"|property="og:description") content=")[^"]*(")', "result", 2),
-    ):
-        article, count = re.subn(pattern, lambda m: m[1] + escape(data[key]) + m[2], article, flags=re.S)
-        if count != expected:
-            raise ValueError(f"Unexpected P&L article field: {pattern}")
-    pattern = r'(?:<section class="case-method".*?</section>\s*)?(<nav class="pnl-next")'
+    article, count = re.subn(r'(<meta (?:name="description"|property="og:description") content=")[^"]*(")',
+                             lambda m: m[1] + escape(data['result']) + m[2], article)
+    if count != 2:
+        raise ValueError("Missing or duplicate P&L descriptions")
+
+    # Keep the authored comparison, waterfall and notes intact between the shared blocks.
+    intro = r'<header class="(?:pnl-intro|study-heading)">.*?</header>(?:<section class="case-relations">.*?</section>)?'
+    article, count = re.subn(intro, lambda m: study_heading(data, lang, service_name, "efficiency"), article, flags=re.S)
+    if count != 1:
+        raise ValueError("Missing or duplicate P&L introduction")
     article = SHEET_LINK.sub("", article)
-    # Anchor the insertion to the navigation itself so a second build replaces the first.
-    article, count = re.subn(pattern,
-                             lambda m: sample_for_case(data["id"], lang, "article") + decision_method(data['id'], lang) + '\n' + m[1], article, flags=re.S)
+    end = (r'(?:<section class="case-method".*?</section>\s*)?'
+           r'(?:<div class="study-conversation">.*?</div></div>\s*)?'
+           r'(?:<section class="case-relations">.*?</section>\s*)?'
+           r'(<nav class="pnl-next"[^>]*>)(?:<a class="service-button"[^>]*>.*?</a>)?')
+    tail = (sample_for_case(data["id"], lang, "article") + decision_method(data["id"], lang)
+            + study_contact(lang, contacts) + project_links(data, lang, page=True))
+    article, count = re.subn(end, lambda m: tail + '\n' + m[1], article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L navigation")
-    # The P&L article has its own navigation. Keep the case topic when opening a mentoring session.
-    parent = f'<a class="service-parent pnl-topic" href="../../services/efficiency/">{escape(service_name)}</a>'
-    article, count = re.subn(r'(<header class="pnl-intro">)(?:<p class="pnl-topic">[^<]*</p>|<a class="service-parent pnl-topic"[^>]*>[^<]*</a>)',
-                             lambda m: m[1] + parent, article)
-    if count != 1:
-        raise ValueError("Missing or duplicate P&L service link")
-    article, count = re.subn(r'(<nav class="pnl-next"[^>]*>)<a class="service-button"[^>]*>.*?</a>',
-                             lambda m: m[1] + project_link(lang), article, flags=re.S)
-    if count != 1:
-        raise ValueError("Missing or duplicate P&L contact button")
     slug = case_path(data["id"]).split("/")[1]
     link = f'href="../../#{data["id"]}"'
     if article.count(link) != 1:
@@ -421,11 +540,6 @@ def full_case_page(article, data, lang, url, script, service_name):
                              lambda m: m[1] + coaching_link(lang, slug) + "</nav>", article, flags=re.S)
     if count != 1:
         raise ValueError("Missing or duplicate P&L navigation")
-    family = project_links(data, lang, page=True)
-    article, count = re.subn(r'(<header class="pnl-intro">.*?</header>)(?:<section class="case-relations">.*?</section>)?',
-                             lambda m: m[1] + family, article, count=1, flags=re.S)
-    if count != 1:
-        raise ValueError("Missing P&L page header")
     return article
 
 
@@ -439,8 +553,6 @@ def case_page(data, lang, base, services, author, shell, contacts):
     labels = (("Client brief", "My role", "Client materials", "View in portfolio")
               if en else ("Задача заказчика", "Мой вклад", "Материалы для заказчика", "Посмотреть в портфолио"))
     area = data['areas'][0]
-    service = escape(services[area][lang]['name'])
-    service_url = f"../../services/{area}/"
     work_id = home + "#" + data['id']
     graph = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title, "inLanguage": lang,
@@ -470,10 +582,12 @@ def case_page(data, lang, base, services, author, shell, contacts):
         if listed:
             sections.append(f'<details class="case-materials"><summary>{labels[2]}</summary><ul>{"".join(listed)}</ul></details>')
     body = f'''<article class="case-study">
-<header><a class="service-parent" href="{service_url}">{service}</a><h1>{escape(name)}</h1><div class="case-outcome"><div class="case-outcome-label">{'Outcome' if en else 'Результат'}</div><p class="service-lead case-study-summary">{escape(summary)}</p>{contacts}</div></header>
-{hr_preview(data['id'], lang, page=True)}{project_links(data, lang, page=True)}
+{study_heading(data, lang, services[area][lang]['name'], area)}
+{hr_preview(data['id'], lang, page=True)}
 {case_exhibit(data['id'], lang) or data['public_figure']}{"".join(sections)}
-<div class="service-actions">{project_link(lang)}<a data-catalogue-return href="../../#{data['id']}">{labels[3]}</a>{coaching_link(lang, path.split('/')[1])}</div>
+{study_contact(lang, contacts)}
+{project_links(data, lang, page=True)}
+<div class="service-actions"><a data-catalogue-return href="../../#{data['id']}">{labels[3]}</a>{coaching_link(lang, path.split('/')[1])}</div>
 </article>'''
     return shell(lang, path, title, summary, graph, body, "article", area)
 
